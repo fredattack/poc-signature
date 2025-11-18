@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // Use web-compatible theme for landing app
+      '@signature/ui/theme': path.resolve(__dirname, '../../packages/ui/src/theme/index.web.ts'),
       '@signature/ui': path.resolve(__dirname, '../../packages/ui/src'),
       // Exclude React Native for web
       'react-native': path.resolve(__dirname, './src/polyfills/react-native-web.ts'),
@@ -15,6 +17,9 @@ export default defineConfig({
   },
   optimizeDeps: {
     exclude: ['react-native'],
+    esbuildOptions: {
+      resolveExtensions: ['.web.ts', '.web.tsx', '.web.js', '.ts', '.tsx', '.js'],
+    },
   },
   server: {
     port: 4481,
