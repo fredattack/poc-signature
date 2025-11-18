@@ -1,0 +1,16 @@
+{
+  "extends": "@signature/typescript-config/react.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@signature/shared": ["../../packages/shared/src"],
+      "@signature/shared/*": ["../../packages/shared/src/*"],
+      "@signature/ui": ["../../packages/ui/src"],
+      "@signature/ui/*": ["../../packages/ui/src/*"]
+    },
+    "types": ["vite/client"]
+  },
+  "include": ["src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}

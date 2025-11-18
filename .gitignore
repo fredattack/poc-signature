@@ -53,3 +53,8 @@ android/.gradle/
 # Secrets
 *.pem
 credentials.json
+
+# Monorepo
+.turbo/
+package.json.backup
+pnpm-lock.yaml

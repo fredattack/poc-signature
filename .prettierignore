@@ -23,3 +23,11 @@ coverage/
 package-lock.json
 yarn.lock
 pnpm-lock.yaml
+
+# Migration and documentation files
+MIGRATION_*.md
+README_*.md
+**/package.json
+**/tsconfig*.json
+**/app.json
+docs/**/*.md
