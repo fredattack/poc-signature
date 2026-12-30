@@ -1,5 +1,12 @@
-import React from 'react';
-import { colors, spacing, typography, radius, fontFamily } from '../theme/index.web';
+import React, { useId } from 'react';
+import {
+  colors,
+  contour,
+  layout,
+  radii,
+  spacing,
+  typography,
+} from '../theme/tokens.web';
 
 export interface InputProps {
   label?: string;
@@ -24,72 +31,71 @@ export const Input: React.FC<InputProps> = ({
   className = '',
   rows,
 }) => {
-  const containerStyles: React.CSSProperties = {
-    marginBottom: `${spacing.lg}px`,
-  };
+  const id = useId();
+  const errorId = `${id}-error`;
 
-  const labelStyles: React.CSSProperties = {
-    display: 'block',
-    fontSize: '14px',
-    fontWeight: 600,
-    color: colors.text.secondary,
-    marginBottom: `${spacing.sm}px`,
-    fontFamily: fontFamily.default,
-  };
-
-  const inputStyles: React.CSSProperties = {
-    width: '100%',
-    backgroundColor: disabled ? colors.pearl[50] : colors.background.secondary,
-    borderColor: error ? colors.error.base : colors.pearl[200],
-    borderWidth: error ? '2px' : '1px',
-    borderStyle: 'solid',
-    borderRadius: `${radius.mild}px`,
-    padding: `${spacing.md}px`,
-    minHeight: rows ? undefined : '56px',
-    color: colors.text.primary,
-    fontSize: '16px',
-    fontFamily: fontFamily.default,
-    outline: 'none',
-    transition: 'all 0.2s ease-in-out',
-    resize: rows ? 'vertical' : 'none',
-  };
-
-  const errorStyles: React.CSSProperties = {
-    fontSize: '12px',
-    color: colors.error.base,
-    marginTop: `${spacing.xs}px`,
-    fontFamily: fontFamily.default,
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    onChange(e.target.value);
+  const field = {
+    id,
+    value,
+    placeholder,
+    disabled,
+    onChange: (
+      event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    ) => onChange(event.target.value),
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? errorId : undefined,
+    style: {
+      ...typography.body,
+      backgroundColor: disabled
+        ? colors.surface.backgroundTint
+        : colors.surface.card,
+      border: `${contour.thin}px solid ${
+        error ? colors.feedback.critical : colors.border.contour
+      }`,
+      borderRadius: radii.mild,
+      color: colors.text.primary,
+      minHeight: layout.inputHeight,
+      opacity: disabled ? 0.64 : 1,
+      padding: `${spacing.xs}px ${spacing.sm}px`,
+      resize: rows ? 'vertical' : 'none',
+      width: '100%',
+    } as React.CSSProperties,
   };
 
   return (
-    <div className={className} style={containerStyles}>
-      {label && <label style={labelStyles}>{label}</label>}
-
-      {rows ? (
-        <textarea
-          value={value}
-          onChange={handleChange}
-          placeholder={placeholder}
-          disabled={disabled}
-          rows={rows}
-          style={inputStyles}
-        />
-      ) : (
-        <input
-          type={type}
-          value={value}
-          onChange={handleChange}
-          placeholder={placeholder}
-          disabled={disabled}
-          style={inputStyles}
-        />
+    <div className={className} style={{ marginBottom: spacing.md }}>
+      {label && (
+        <label
+          htmlFor={id}
+          style={{
+            ...typography.caption,
+            color: colors.text.secondary,
+            display: 'block',
+            marginBottom: spacing.xs,
+          }}
+        >
+          {label}
+        </label>
       )}
 
-      {error && <div style={errorStyles}>{error}</div>}
+      {rows ? (
+        <textarea rows={rows} {...field} />
+      ) : (
+        <input type={type} {...field} />
+      )}
+
+      {error && (
+        <div
+          id={errorId}
+          style={{
+            ...typography.caption,
+            color: colors.feedback.critical,
+            marginTop: spacing.micro,
+          }}
+        >
+          {error}
+        </div>
+      )}
     </div>
   );
 };

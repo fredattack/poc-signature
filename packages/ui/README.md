@@ -1,204 +1,65 @@
 # @signature/ui
 
-Shared UI package for SignatureApp monorepo. Contains design system, theme configuration, and reusable components.
+Shared design system of the SignatureApp monorepo. The rules are in
+[docs/02-UX-UI](../../docs/02-UX-UI/README.md); this package holds their code.
 
-## 📦 What's Inside
+## Theme (`src/theme`)
 
-### Theme (`/src/theme`)
-- **Design Tokens**: Colors, typography, spacing, elevation, motion
-- **Theme Provider**: React context for theme management
-- **Color System**: Light and dark mode palettes
-- **Typography**: Type scales and font configurations
-- **Spacing**: Consistent spacing system
+| File                | For    | Content                                                                 |
+| ------------------- | ------ | ----------------------------------------------------------------------- |
+| `foundations.ts`    | both   | palette, colours, spacing, radii, outline widths, motion                |
+| `tokens.ts`         | mobile | foundations, plus fonts, type scale and elevation for React Native      |
+| `ThemeProvider.tsx` | mobile | light and dark mode, `useThemeTokens()`                                 |
+| `tokens.web.ts`     | web    | foundations, plus fonts, type scale, outlines and shadows as CSS values |
+| `global.css`        | web    | font files, base styles, focus and hover states                         |
 
-### Components (`/src/components`)
-- Reusable UI components (to be added during apps migration)
-- Platform-agnostic components that work on both React Native and web
+Change a colour in `foundations.ts` and in `docs/02-UX-UI/tokens.json` together.
+`global.css` repeats four colours, because plain CSS cannot read the tokens.
 
-## 🎨 Design System
+### Mobile
 
-### Colors
+```tsx
+import { useThemeTokens } from '@signature/ui/theme';
 
-```typescript
-import { colors, lightColors, darkColors } from '@signature/ui/theme';
-
-// Brand colors
-colors.brand.primary        // #8A9A5B (Sage Green)
-colors.brand.secondary      // #D4C5B1 (Warm Beige)
-colors.brand.accent         // #A8C3BC (Water Green)
-
-// Semantic colors
-colors.surface.background
-colors.surface.card
-colors.text.primary
-colors.text.secondary
-colors.feedback.success
-colors.feedback.warning
-colors.feedback.critical
-colors.feedback.info
+const { colors, tokens } = useThemeTokens();
 ```
 
-### Typography
+### Web
 
-```typescript
-import { typography } from '@signature/ui/theme';
+```tsx
+// main.tsx, once
+import '@signature/ui/theme/global.css';
 
-// Type scales
-typography.displayL         // 32px, 700 weight
-typography.displayM         // 28px, 600 weight
-typography.headingL         // 24px, 600 weight
-typography.headingM         // 20px, 600 weight
-typography.body             // 15px, 400 weight
-typography.caption          // 13px, 500 weight
-typography.legal            // 12px, 400 weight
+// Any component
+import { colors, outline, spacing, typography } from '@signature/ui/theme/web';
+
+<h1 style={{ ...typography.displayL, marginBottom: spacing.md }}>Hello</h1>;
 ```
 
-### Spacing
+## Components (`src/components`)
 
-```typescript
-import { spacing } from '@signature/ui/theme';
+`Avatar`, `Badge`, `Button`, `Card`, `IconButton` and `Input`, for the web apps.
+The mobile app has its own versions, with the same look, in
+`apps/mobile/src/components/ui`.
 
-spacing.micro    // 4px
-spacing.xs       // 8px
-spacing.sm       // 16px
-spacing.md       // 24px
-spacing.lg       // 32px
-spacing.xl       // 48px
-spacing.xxl      // 64px
+```tsx
+import { Button, buttonStyle } from '@signature/ui/components';
+
+<Button variant="action">Télécharger l'app</Button>;
+<a href="/help" style={buttonStyle({ variant: 'secondary' })}>
+  Aide
+</a>;
 ```
 
-### Elevation (Shadows)
+`action` is the main action of a screen: use it once per screen.
 
-```typescript
-import { elevation } from '@signature/ui/theme';
+## Assets (`src/assets`)
 
-elevation.level0  // No shadow
-elevation.level1  // Subtle shadow
-elevation.level2  // Card shadow
-elevation.level3  // Modal shadow
-elevation.level4  // Floating element shadow
-```
+Inter and Inter Display for the web (Latin characters only, SIL Open Font
+License), the mascot, a sample selfie and a sample signature.
 
-### Motion (Animations)
-
-```typescript
-import { motion } from '@signature/ui/theme';
-
-motion.duration.instant      // 100ms
-motion.duration.quick        // 140ms
-motion.duration.standard     // 180ms
-motion.duration.expressive   // 220ms
-
-motion.easing.enter          // cubic-bezier(0.16, 1, 0.3, 1)
-motion.easing.exit           // cubic-bezier(0.7, 0, 0.3, 1)
-motion.easing.standard       // cubic-bezier(0.2, 0, 0, 1)
-```
-
-## 🚀 Usage
-
-### In Mobile App (`apps/mobile`)
-
-```typescript
-import { ThemeProvider } from '@signature/ui';
-import { colors, typography, spacing } from '@signature/ui/theme';
-
-function App() {
-  return (
-    <ThemeProvider>
-      <View style={{ padding: spacing.md }}>
-        <Text style={{
-          color: colors.text.primary,
-          ...typography.headingL
-        }}>
-          Hello SignatureApp
-        </Text>
-      </View>
-    </ThemeProvider>
-  );
-}
-```
-
-### In Web App (`apps/webapp`)
-
-```typescript
-import { colors, typography } from '@signature/ui/theme';
-
-function Header() {
-  return (
-    <header style={{
-      backgroundColor: colors.surface.background,
-      padding: '24px'
-    }}>
-      <h1 style={{
-        color: colors.text.primary,
-        fontSize: typography.displayL.fontSize,
-        fontWeight: typography.displayL.fontWeight
-      }}>
-        SignatureApp
-      </h1>
-    </header>
-  );
-}
-```
-
-## 🔧 Development
+## Commands
 
 ```bash
-# Type check
 pnpm type-check
-
-# Lint
-pnpm lint
-
-# Lint and fix
-pnpm lint:fix
-
-# Clean build artifacts
-pnpm clean
 ```
-
-## 📝 Design Guidelines
-
-### Color Usage
-
-- **Primary (Sage Green)**: Main actions, CTAs, active states
-- **Secondary (Warm Beige)**: Secondary actions, backgrounds
-- **Accent (Water Green)**: Highlights, info states
-- **Pearl Gray**: Borders, dividers, disabled states
-
-### Typography Hierarchy
-
-- **Display**: Page titles, hero text
-- **Heading**: Section titles, card headers
-- **Body**: Main content, paragraphs
-- **Caption**: Labels, metadata
-- **Legal**: Fine print, disclaimers
-
-### Spacing System
-
-Use the spacing scale consistently:
-- **Container margins**: `spacing.sm` (16px) on mobile
-- **Card padding**: `spacing.md` (24px)
-- **Element gaps**: `spacing.xs` (8px) for tight, `spacing.sm` (16px) for normal
-- **Section spacing**: `spacing.lg` (32px) or `spacing.xl` (48px)
-
-### Dark Mode
-
-Theme automatically supports dark mode:
-- Use `ThemeProvider` for dynamic theme switching
-- Use `getColors(isDark)` helper to get appropriate color palette
-- All design tokens adjust automatically
-
-## 🎯 Platform Compatibility
-
-- **React Native**: Full support
-- **React Web**: Full support
-- **Design tokens**: Platform-agnostic (pure TypeScript objects)
-- **Components**: Will use platform-specific implementations where needed
-
-## 📚 References
-
-- [Design System Documentation](../../docs/02-UX-UI/)
-- [Figma Design Specs](../../DESIGN-SPECS-maquettes-figma.md)
-- [Typography Guide](../../docs/02-UX-UI/01-typography.md)
-- [Color System](../../docs/02-UX-UI/01-color-system.md)

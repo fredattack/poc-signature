@@ -8,11 +8,35 @@ import {
   Input,
 } from '@signature/ui/components';
 import {
+  Camera,
+  Export,
+  GearSix,
+  Heart,
+  PencilSimple,
+  Trash,
+} from '@phosphor-icons/react';
+import {
   colors,
-  fontFamily,
+  outline,
+  palette,
+  radii,
   spacing,
   typography,
-} from '@signature/ui/components/theme';
+} from '@signature/ui/theme/web';
+import signature from '@signature/ui/assets/signature.svg';
+
+const swatches: { token: keyof typeof palette; use: string }[] = [
+  { token: 'sauge600', use: 'Brand, buttons' },
+  { token: 'sauge500', use: 'Brand, large areas' },
+  { token: 'sauge800', use: 'Text on light areas' },
+  { token: 'rose', use: 'Main action' },
+  { token: 'jaune', use: 'Highlight, mascot' },
+  { token: 'indigo', use: 'Accent' },
+  { token: 'ambre', use: 'Warning' },
+  { token: 'eau', use: 'Information' },
+  { token: 'beige', use: 'Quiet areas' },
+  { token: 'creme', use: 'Page background' },
+];
 
 const ComponentsShowcase = () => {
   const [inputValue, setInputValue] = useState('');
@@ -20,61 +44,54 @@ const ComponentsShowcase = () => {
   const [errorInput, setErrorInput] = useState('test@example.com');
 
   const pageStyles: React.CSSProperties = {
-    minHeight: '100vh',
-    backgroundColor: colors.background.primary,
-    padding: `${spacing.xl}px`,
+    padding: `${spacing.xl}px ${spacing.md}px`,
   };
 
   const sectionStyles: React.CSSProperties = {
-    marginBottom: `${spacing['4xl']}px`,
+    marginBottom: spacing.xxl,
   };
 
   const titleStyles: React.CSSProperties = {
-    fontSize: typography.h1.fontSize,
-    fontWeight: typography.h1.fontWeight,
-    color: colors.text.primary,
-    marginBottom: `${spacing.lg}px`,
-    fontFamily: fontFamily.default,
+    ...typography.displayL,
+    marginBottom: spacing.md,
   };
 
   const subtitleStyles: React.CSSProperties = {
-    fontSize: typography.h3.fontSize,
-    fontWeight: typography.h3.fontWeight,
-    color: colors.text.primary,
-    marginBottom: `${spacing.md}px`,
-    marginTop: `${spacing.xl}px`,
-    fontFamily: fontFamily.default,
+    ...typography.displayM,
+    marginBottom: spacing.sm,
+    marginTop: spacing.xl,
+  };
+
+  const groupStyles: React.CSSProperties = {
+    ...typography.headingM,
+    marginBottom: spacing.sm,
+    marginTop: spacing.md,
+  };
+
+  const cardTitleStyles: React.CSSProperties = {
+    ...typography.headingM,
+    marginBottom: spacing.micro,
   };
 
   const descriptionStyles: React.CSSProperties = {
-    fontSize: typography.bodyM.fontSize,
     color: colors.text.secondary,
-    marginBottom: `${spacing.lg}px`,
-    fontFamily: fontFamily.default,
+    marginBottom: spacing.md,
   };
 
   const gridStyles: React.CSSProperties = {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: `${spacing.md}px`,
-    marginBottom: `${spacing.lg}px`,
+    gap: spacing.md,
+    marginBottom: spacing.lg,
   };
 
   const flexRowStyles: React.CSSProperties = {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: `${spacing.md}px`,
+    gap: spacing.md,
     alignItems: 'center',
-    marginBottom: `${spacing.lg}px`,
+    marginBottom: spacing.lg,
   };
-
-  // Icons (using simple emoji placeholders - replace with real icon library)
-  const HeartIcon = () => <span style={{ fontSize: 20 }}>❤️</span>;
-  const ShareIcon = () => <span style={{ fontSize: 20 }}>📤</span>;
-  const CameraIcon = () => <span style={{ fontSize: 20 }}>📷</span>;
-  const TrashIcon = () => <span style={{ fontSize: 20 }}>🗑️</span>;
-  const EditIcon = () => <span style={{ fontSize: 20 }}>✏️</span>;
-  const SettingsIcon = () => <span style={{ fontSize: 20 }}>⚙️</span>;
 
   return (
     <div style={pageStyles}>
@@ -82,48 +99,48 @@ const ComponentsShowcase = () => {
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         <h1 style={titleStyles}>SignatureApp Design System</h1>
         <p style={descriptionStyles}>
-          A comprehensive component library built with the Sage Green brand identity.
-          All components support light/dark modes and meet WCAG AA accessibility standards.
+          The shared components in the SignatureApp style: flat colours, a thick
+          ink outline and straight, readable interface elements.
         </p>
 
         {/* Buttons Section */}
         <section style={sectionStyles}>
           <h2 style={subtitleStyles}>Buttons</h2>
           <p style={descriptionStyles}>
-            Primary buttons use gradient backgrounds, while secondary and outline variants
-            provide hierarchy.
+            The pink action button is the main action of a screen: use it once
+            per screen.
           </p>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Variants</h3>
+          <h3 style={groupStyles}>Variants</h3>
           <div style={flexRowStyles}>
+            <Button variant="action">Action Button</Button>
             <Button variant="primary">Primary Button</Button>
             <Button variant="secondary">Secondary Button</Button>
-            <Button variant="outline">Outline Button</Button>
             <Button variant="ghost">Ghost Button</Button>
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Sizes</h3>
+          <h3 style={groupStyles}>Sizes</h3>
           <div style={flexRowStyles}>
             <Button size="sm">Small</Button>
             <Button size="md">Medium</Button>
             <Button size="lg">Large</Button>
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>States</h3>
+          <h3 style={groupStyles}>States</h3>
           <div style={flexRowStyles}>
             <Button>Default</Button>
             <Button disabled>Disabled</Button>
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>With Icons</h3>
+          <h3 style={groupStyles}>With Icons</h3>
           <div style={flexRowStyles}>
-            <Button icon={<HeartIcon />}>Save</Button>
-            <Button icon={<ShareIcon />} variant="secondary">
+            <Button icon={<Heart size={24} weight="fill" />}>Save</Button>
+            <Button icon={<Export size={24} />} variant="secondary">
               Share
             </Button>
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Full Width</h3>
+          <h3 style={groupStyles}>Full Width</h3>
           <Button fullWidth>Full Width Button</Button>
         </section>
 
@@ -134,18 +151,42 @@ const ComponentsShowcase = () => {
             Circular icon-only buttons for actions and controls.
           </p>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Variants</h3>
+          <h3 style={groupStyles}>Variants</h3>
           <div style={flexRowStyles}>
-            <IconButton icon={<CameraIcon />} variant="primary" ariaLabel="Camera" />
-            <IconButton icon={<HeartIcon />} variant="secondary" ariaLabel="Favorite" />
-            <IconButton icon={<ShareIcon />} variant="ghost" ariaLabel="Share" />
+            <IconButton
+              icon={<Camera size={24} weight="fill" />}
+              variant="primary"
+              ariaLabel="Camera"
+            />
+            <IconButton
+              icon={<Heart size={24} weight="fill" />}
+              variant="secondary"
+              ariaLabel="Favorite"
+            />
+            <IconButton
+              icon={<Export size={24} />}
+              variant="ghost"
+              ariaLabel="Share"
+            />
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Sizes</h3>
+          <h3 style={groupStyles}>Sizes</h3>
           <div style={flexRowStyles}>
-            <IconButton icon={<EditIcon />} size="sm" ariaLabel="Edit small" />
-            <IconButton icon={<EditIcon />} size="md" ariaLabel="Edit medium" />
-            <IconButton icon={<EditIcon />} size="lg" ariaLabel="Edit large" />
+            <IconButton
+              icon={<PencilSimple size={24} />}
+              size="sm"
+              ariaLabel="Edit small"
+            />
+            <IconButton
+              icon={<PencilSimple size={24} />}
+              size="md"
+              ariaLabel="Edit medium"
+            />
+            <IconButton
+              icon={<PencilSimple size={24} />}
+              size="lg"
+              ariaLabel="Edit large"
+            />
           </div>
         </section>
 
@@ -153,46 +194,48 @@ const ComponentsShowcase = () => {
         <section style={sectionStyles}>
           <h2 style={subtitleStyles}>Cards</h2>
           <p style={descriptionStyles}>
-            Containers for grouping related content with elevation or outlines.
+            Every card has the ink outline. The shadow lifts the ones that
+            matter.
           </p>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Variants</h3>
+          <h3 style={groupStyles}>Variants</h3>
           <div style={gridStyles}>
             <Card variant="elevated">
-              <h4 style={{ margin: 0, marginBottom: spacing.sm, color: colors.text.primary }}>
-                Elevated Card
-              </h4>
-              <p style={{ margin: 0, color: colors.text.secondary }}>
-                Uses shadow for depth perception.
+              <h4 style={cardTitleStyles}>Elevated Card</h4>
+              <p style={{ color: colors.text.secondary }}>
+                Outline and card shadow.
               </p>
             </Card>
 
             <Card variant="outlined">
-              <h4 style={{ margin: 0, marginBottom: spacing.sm, color: colors.text.primary }}>
-                Outlined Card
-              </h4>
-              <p style={{ margin: 0, color: colors.text.secondary }}>
-                Uses border instead of shadow.
+              <h4 style={cardTitleStyles}>Outlined Card</h4>
+              <p style={{ color: colors.text.secondary }}>
+                Outline only, for lists and quiet areas.
               </p>
             </Card>
 
             <Card variant="filled">
-              <h4 style={{ margin: 0, marginBottom: spacing.sm, color: colors.text.primary }}>
-                Filled Card
-              </h4>
-              <p style={{ margin: 0, color: colors.text.secondary }}>
-                Uses background color for distinction.
+              <h4 style={cardTitleStyles}>Filled Card</h4>
+              <p style={{ color: colors.text.secondary }}>
+                Light sage background, for a selected item.
               </p>
             </Card>
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Interactive Card</h3>
+          <h3 style={groupStyles}>Interactive Card</h3>
           <Card onClick={() => alert('Card clicked!')} variant="elevated">
-            <div style={{ display: 'flex', gap: spacing.md, alignItems: 'center' }}>
+            <div
+              style={{ display: 'flex', gap: spacing.md, alignItems: 'center' }}
+            >
               <Avatar name="John Doe" size="lg" />
               <div>
-                <h4 style={{ margin: 0, color: colors.text.primary }}>John Doe</h4>
-                <p style={{ margin: 0, color: colors.text.secondary, fontSize: '14px' }}>
+                <h4 style={cardTitleStyles}>John Doe</h4>
+                <p
+                  style={{
+                    ...typography.caption,
+                    color: colors.text.secondary,
+                  }}
+                >
                   Click this card to see interaction
                 </p>
               </div>
@@ -207,7 +250,7 @@ const ComponentsShowcase = () => {
             Small status indicators or labels for categorization.
           </p>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Variants</h3>
+          <h3 style={groupStyles}>Variants</h3>
           <div style={flexRowStyles}>
             <Badge variant="default">Default</Badge>
             <Badge variant="success">Success</Badge>
@@ -216,7 +259,7 @@ const ComponentsShowcase = () => {
             <Badge variant="info">Info</Badge>
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Sizes</h3>
+          <h3 style={groupStyles}>Sizes</h3>
           <div style={flexRowStyles}>
             <Badge size="sm" variant="success">
               Small
@@ -226,14 +269,25 @@ const ComponentsShowcase = () => {
             </Badge>
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>In Context</h3>
+          <h3 style={groupStyles}>In Context</h3>
           <Card>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: spacing.sm,
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
               <div>
-                <h4 style={{ margin: 0, marginBottom: spacing.xs, color: colors.text.primary }}>
-                  Professional Signature
-                </h4>
-                <p style={{ margin: 0, color: colors.text.secondary, fontSize: '14px' }}>
+                <h4 style={cardTitleStyles}>Professional Signature</h4>
+                <p
+                  style={{
+                    ...typography.caption,
+                    color: colors.text.secondary,
+                  }}
+                >
                   Created on Nov 18, 2025
                 </p>
               </div>
@@ -249,7 +303,7 @@ const ComponentsShowcase = () => {
             User avatars with fallback initials when no image is provided.
           </p>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Sizes</h3>
+          <h3 style={groupStyles}>Sizes</h3>
           <div style={flexRowStyles}>
             <Avatar name="Alice Smith" size="sm" />
             <Avatar name="Bob Johnson" size="md" />
@@ -257,13 +311,13 @@ const ComponentsShowcase = () => {
             <Avatar name="Diana Prince" size="xl" />
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>Variants</h3>
+          <h3 style={groupStyles}>Variants</h3>
           <div style={flexRowStyles}>
             <Avatar name="Emily Davis" variant="circle" size="lg" />
             <Avatar name="Frank Miller" variant="rounded" size="lg" />
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>With Images</h3>
+          <h3 style={groupStyles}>With Images</h3>
           <div style={flexRowStyles}>
             <Avatar
               name="George Wilson"
@@ -334,58 +388,83 @@ const ComponentsShowcase = () => {
             Real-world component combinations for signature management.
           </p>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>
-            Signature Gallery Card
-          </h3>
+          <h3 style={groupStyles}>Signature Gallery Card</h3>
           <div style={{ maxWidth: '300px' }}>
             <Card variant="elevated">
               <div
                 style={{
                   width: '100%',
                   aspectRatio: '3/4',
-                  backgroundColor: colors.background.secondary,
-                  borderRadius: `${spacing.sm}px`,
+                  backgroundColor: colors.surface.backgroundTint,
+                  borderRadius: radii.subtle,
                   marginBottom: spacing.sm,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '48px',
                 }}
               >
-                ✍️
+                <img src={signature} alt="" width="70%" />
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'start',
+                }}
+              >
                 <div style={{ flex: 1 }}>
-                  <h4 style={{ margin: 0, marginBottom: 4, color: colors.text.primary }}>
-                    My Signature
-                  </h4>
-                  <p style={{ margin: 0, fontSize: '12px', color: colors.text.tertiary }}>
+                  <h4 style={cardTitleStyles}>My Signature</h4>
+                  <p
+                    style={{
+                      ...typography.caption,
+                      color: colors.text.secondary,
+                    }}
+                  >
                     Nov 18, 2025
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: spacing.xs }}>
-                  <IconButton icon={<ShareIcon />} size="sm" variant="ghost" ariaLabel="Share" />
-                  <IconButton icon={<TrashIcon />} size="sm" variant="ghost" ariaLabel="Delete" />
+                  <IconButton
+                    icon={<Export size={24} />}
+                    size="sm"
+                    variant="ghost"
+                    ariaLabel="Share"
+                  />
+                  <IconButton
+                    icon={<Trash size={24} />}
+                    size="sm"
+                    variant="ghost"
+                    ariaLabel="Delete"
+                  />
                 </div>
               </div>
             </Card>
           </div>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>
-            User Profile Card
-          </h3>
+          <h3 style={groupStyles}>User Profile Card</h3>
           <Card variant="elevated" style={{ maxWidth: '500px' }}>
-            <div style={{ display: 'flex', gap: spacing.lg, alignItems: 'center', marginBottom: spacing.lg }}>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: spacing.lg,
+                alignItems: 'center',
+                marginBottom: spacing.lg,
+              }}
+            >
               <Avatar
                 name="Sarah Connor"
                 imageUrl="https://i.pravatar.cc/150?img=5"
                 size="xl"
               />
               <div style={{ flex: 1 }}>
-                <h3 style={{ margin: 0, marginBottom: spacing.xs, color: colors.text.primary }}>
-                  Sarah Connor
-                </h3>
-                <p style={{ margin: 0, color: colors.text.secondary, marginBottom: spacing.sm }}>
+                <h3 style={cardTitleStyles}>Sarah Connor</h3>
+                <p
+                  style={{
+                    color: colors.text.secondary,
+                    marginBottom: spacing.xs,
+                  }}
+                >
                   sarah.connor@example.com
                 </p>
                 <div style={{ display: 'flex', gap: spacing.xs }}>
@@ -395,24 +474,47 @@ const ComponentsShowcase = () => {
               </div>
             </div>
             <div style={{ display: 'flex', gap: spacing.sm }}>
-              <Button size="sm" fullWidth icon={<EditIcon />}>
+              <Button size="sm" fullWidth icon={<PencilSimple size={24} />}>
                 Edit Profile
               </Button>
-              <Button size="sm" variant="outline" fullWidth icon={<SettingsIcon />}>
+              <Button
+                size="sm"
+                variant="secondary"
+                fullWidth
+                icon={<GearSix size={24} />}
+              >
                 Settings
               </Button>
             </div>
           </Card>
 
-          <h3 style={{ ...subtitleStyles, fontSize: typography.bodyM.fontSize }}>
-            Action Toolbar
-          </h3>
+          <h3 style={groupStyles}>Action Toolbar</h3>
           <Card variant="filled">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: spacing.sm,
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
               <div style={{ display: 'flex', gap: spacing.sm }}>
-                <IconButton icon={<CameraIcon />} variant="secondary" ariaLabel="Camera" />
-                <IconButton icon={<EditIcon />} variant="secondary" ariaLabel="Edit" />
-                <IconButton icon={<ShareIcon />} variant="secondary" ariaLabel="Share" />
+                <IconButton
+                  icon={<Camera size={24} weight="fill" />}
+                  variant="secondary"
+                  ariaLabel="Camera"
+                />
+                <IconButton
+                  icon={<PencilSimple size={24} />}
+                  variant="secondary"
+                  ariaLabel="Edit"
+                />
+                <IconButton
+                  icon={<Export size={24} />}
+                  variant="secondary"
+                  ariaLabel="Share"
+                />
               </div>
               <Button>Save Changes</Button>
             </div>
@@ -423,63 +525,34 @@ const ComponentsShowcase = () => {
         <section style={sectionStyles}>
           <h2 style={subtitleStyles}>Color Palette</h2>
           <p style={descriptionStyles}>
-            The Sage Green brand identity with warm, organic tones.
+            One main background per screen, two accents at most.
           </p>
 
           <div style={gridStyles}>
-            <Card variant="outlined">
-              <div
-                style={{
-                  width: '100%',
-                  height: '80px',
-                  backgroundColor: colors.primary[500],
-                  borderRadius: `${spacing.sm}px`,
-                  marginBottom: spacing.sm,
-                }}
-              />
-              <h4 style={{ margin: 0, fontSize: '14px', color: colors.text.primary }}>
-                Primary
-              </h4>
-              <p style={{ margin: 0, fontSize: '12px', color: colors.text.secondary }}>
-                Sage Green #8A9A5B
-              </p>
-            </Card>
-
-            <Card variant="outlined">
-              <div
-                style={{
-                  width: '100%',
-                  height: '80px',
-                  backgroundColor: colors.secondary[400],
-                  borderRadius: `${spacing.sm}px`,
-                  marginBottom: spacing.sm,
-                }}
-              />
-              <h4 style={{ margin: 0, fontSize: '14px', color: colors.text.primary }}>
-                Secondary
-              </h4>
-              <p style={{ margin: 0, fontSize: '12px', color: colors.text.secondary }}>
-                Warm Beige #D4C5B1
-              </p>
-            </Card>
-
-            <Card variant="outlined">
-              <div
-                style={{
-                  width: '100%',
-                  height: '80px',
-                  backgroundColor: colors.accent[400],
-                  borderRadius: `${spacing.sm}px`,
-                  marginBottom: spacing.sm,
-                }}
-              />
-              <h4 style={{ margin: 0, fontSize: '14px', color: colors.text.primary }}>
-                Accent
-              </h4>
-              <p style={{ margin: 0, fontSize: '12px', color: colors.text.secondary }}>
-                Water Green #A8C3BC
-              </p>
-            </Card>
+            {swatches.map(({ token, use }) => (
+              <Card key={token} variant="outlined" padding="sm">
+                <div
+                  style={{
+                    backgroundColor: palette[token],
+                    border: outline.thin,
+                    borderRadius: radii.subtle,
+                    height: 80,
+                    marginBottom: spacing.xs,
+                  }}
+                />
+                <h4 style={cardTitleStyles}>{token}</h4>
+                <p
+                  style={{
+                    ...typography.caption,
+                    color: colors.text.secondary,
+                  }}
+                >
+                  {use}
+                  <br />
+                  {palette[token]}
+                </p>
+              </Card>
+            ))}
           </div>
         </section>
       </div>

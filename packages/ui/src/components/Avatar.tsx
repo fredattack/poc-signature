@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, radius } from '../theme/index.web';
+import { colors, fonts, outline, radii } from '../theme/tokens.web';
 
 export interface AvatarProps {
   imageUrl?: string;
@@ -24,8 +24,8 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   const radiusMap = {
-    circle: radius.full,
-    rounded: radius.mild,
+    circle: radii.full,
+    rounded: radii.mild,
   };
 
   const getInitials = (name: string): string => {
@@ -42,7 +42,8 @@ export const Avatar: React.FC<AvatarProps> = ({
     width: `${pixelSize}px`,
     height: `${pixelSize}px`,
     borderRadius: `${radiusMap[variant]}px`,
-    backgroundColor: colors.primary[200],
+    backgroundColor: colors.brand.highlight,
+    border: outline.thin,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -51,9 +52,10 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   const textStyles: React.CSSProperties = {
-    color: colors.primary[700],
-    fontWeight: 600,
-    fontSize: `${pixelSize * 0.4}px`,
+    color: colors.text.onLight,
+    fontFamily: fonts.display,
+    fontWeight: 900,
+    fontSize: `${pixelSize * 0.36}px`,
     userSelect: 'none',
   };
 

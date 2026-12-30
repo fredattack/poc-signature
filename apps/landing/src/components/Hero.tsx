@@ -1,78 +1,118 @@
-import { colors, typography, spacing } from '@signature/ui/theme/web';
+import { buttonStyle } from '@signature/ui/components';
+import {
+  colors,
+  outline,
+  palette,
+  radii,
+  shadows,
+  spacing,
+  tilt,
+  typography,
+} from '@signature/ui/theme/web';
+import selfie from '@signature/ui/assets/selfie-1.svg';
+import signature from '@signature/ui/assets/signature.svg';
+
+const SignedSelfie = () => (
+  <div
+    style={{
+      backgroundColor: colors.surface.card,
+      borderRadius: radii.subtle,
+      boxShadow: shadows.object,
+      flexShrink: 0,
+      maxWidth: '100%',
+      padding: '12px 12px 40px',
+      position: 'relative',
+      transform: `rotate(${tilt.object})`,
+      width: 300,
+    }}
+  >
+    <img
+      src={selfie}
+      alt="Un selfie souriant avec une star, signé par la star"
+      style={{
+        aspectRatio: '4 / 5',
+        borderRadius: radii.subtle,
+        display: 'block',
+        height: 'auto',
+        objectFit: 'cover',
+        objectPosition: 'bottom',
+        width: '100%',
+      }}
+    />
+    <img
+      src={signature}
+      alt=""
+      style={{
+        bottom: '14%',
+        filter: 'drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)',
+        left: '26%',
+        position: 'absolute',
+        transform: `rotate(${tilt.strong})`,
+        width: '68%',
+      }}
+    />
+  </div>
+);
 
 export default function Hero() {
   return (
     <section
       style={{
-        padding: `${spacing.xxl * 2}px ${spacing.lg}px`,
-        background: `linear-gradient(135deg, ${colors.brand.primary} 0%, ${colors.brand.accent} 100%)`,
-        color: '#fff',
-        textAlign: 'center',
+        background: `repeating-conic-gradient(from 0deg at 50% 45%, ${palette.sauge600} 0 10deg, ${palette.sauge500} 10deg 20deg)`,
+        borderBottom: outline.thick,
+        overflow: 'hidden',
+        padding: `${spacing.xxl}px ${spacing.md}px`,
       }}
     >
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <h1
-          style={{
-            fontSize: `${typography.displayL.fontSize * 1.5}px`,
-            fontWeight: typography.displayL.fontWeight,
-            marginBottom: spacing.lg,
-            lineHeight: 1.2,
-          }}
+      <div
+        style={{
+          alignItems: 'center',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: spacing.xxl,
+          justifyContent: 'center',
+          margin: '0 auto',
+          maxWidth: 1120,
+        }}
+      >
+        <div
+          className="sa-on-dark"
+          style={{ color: colors.text.inverse, flex: '1 1 320px' }}
         >
-          Créez des Signatures Uniques
-        </h1>
-        <p
-          style={{
-            fontSize: typography.headingM.fontSize,
-            marginBottom: spacing.xxl,
-            opacity: 0.95,
-            lineHeight: 1.6,
-          }}
-        >
-          Personnalisez vos wallpapers avec des signatures élégantes et professionnelles.
-          Disponible sur iOS et Android.
-        </p>
-        <div style={{ display: 'flex', gap: spacing.md, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button
+          <h1
             style={{
-              padding: `${spacing.md}px ${spacing.xl}px`,
-              fontSize: typography.body.fontSize,
-              fontWeight: 600,
-              backgroundColor: '#fff',
-              color: colors.brand.primary,
-              border: 'none',
-              borderRadius: '12px',
-              cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-              transition: 'transform 0.2s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
-          >
-            Télécharger l'App
-          </button>
-          <button
-            style={{
-              padding: `${spacing.md}px ${spacing.xl}px`,
-              fontSize: typography.body.fontSize,
-              fontWeight: 600,
-              backgroundColor: 'transparent',
-              color: '#fff',
-              border: '2px solid #fff',
-              borderRadius: '12px',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'transparent';
+              ...typography.displayXL,
+              marginBottom: spacing.md,
+              paintOrder: 'stroke fill',
+              WebkitTextStroke: `10px ${colors.border.contour}`,
             }}
           >
-            En savoir plus
-          </button>
+            <span style={{ display: 'block' }}>Ton selfie. </span>
+            <span style={{ display: 'block' }}>Sa signature. </span>
+            <span style={{ color: colors.brand.highlight, display: 'block' }}>
+              Votre histoire.
+            </span>
+          </h1>
+          <p
+            style={{
+              ...typography.button,
+              lineHeight: 1.5,
+              marginBottom: spacing.lg,
+              maxWidth: 520,
+            }}
+          >
+            Transforme tes signatures en fonds d'écran uniques. Bientôt sur iOS
+            et Android.
+          </p>
+          <a
+            href="#fonctionnalites"
+            className="sa-press"
+            style={buttonStyle({ variant: 'action' })}
+          >
+            Découvrir l'app
+          </a>
         </div>
+        <SignedSelfie />
       </div>
     </section>
   );

@@ -13,19 +13,25 @@ export default defineConfig({
         __dirname,
         '../../packages/ui/src/theme/tokens.web.ts'
       ),
-      '@signature/ui/components/theme': path.resolve(
-        __dirname,
-        '../../packages/ui/src/theme/index.web.ts'
-      ),
       '@signature/ui': path.resolve(__dirname, '../../packages/ui/src'),
       // Exclude React Native for web
-      'react-native': path.resolve(__dirname, './src/polyfills/react-native-web.ts'),
+      'react-native': path.resolve(
+        __dirname,
+        './src/polyfills/react-native-web.ts'
+      ),
     },
   },
   optimizeDeps: {
     exclude: ['react-native'],
     esbuildOptions: {
-      resolveExtensions: ['.web.ts', '.web.tsx', '.web.js', '.ts', '.tsx', '.js'],
+      resolveExtensions: [
+        '.web.ts',
+        '.web.tsx',
+        '.web.js',
+        '.ts',
+        '.tsx',
+        '.js',
+      ],
     },
   },
   server: {

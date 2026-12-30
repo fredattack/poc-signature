@@ -1,81 +1,101 @@
-import { colors, typography, spacing } from '@signature/ui/theme/web';
+import { Export, Images, Palette, type Icon } from '@phosphor-icons/react';
+import {
+  colors,
+  outline,
+  radii,
+  shadows,
+  spacing,
+  typography,
+} from '@signature/ui/theme/web';
 
-const features = [
+interface Feature {
+  title: string;
+  description: string;
+  Icon: Icon;
+  tile: string;
+}
+
+const features: Feature[] = [
   {
-    title: 'Design Personnalisé',
-    description: 'Créez des signatures avec vos propres couleurs, polices et styles.',
-    icon: '🎨',
+    title: 'Un style à toi',
+    description:
+      'Choisis la couleur du trait et du fond pour chaque signature.',
+    Icon: Palette,
+    tile: colors.brand.highlight,
   },
   {
-    title: 'Galerie de Templates',
-    description: 'Accédez à des centaines de wallpapers et templates premium.',
-    icon: '🖼️',
+    title: '15 modèles',
+    description:
+      "Du blanc minimaliste à l'aurore boréale : choisis le fond qui va avec ta signature.",
+    Icon: Images,
+    tile: colors.brand.accent,
   },
   {
-    title: 'Export Haute Qualité',
-    description: 'Exportez vos créations en haute résolution pour tous vos appareils.',
-    icon: '⚡',
+    title: 'Prêt à poser',
+    description:
+      "Enregistre ton fond d'écran en image, directement sur ton téléphone.",
+    Icon: Export,
+    tile: colors.brand.highlight,
   },
 ];
 
 export default function Features() {
   return (
-    <section style={{ padding: `${spacing.xxl * 2}px ${spacing.lg}px` }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+    <section
+      id="fonctionnalites"
+      style={{
+        padding: `${spacing.xxl * 1.5}px ${spacing.md}px`,
+        scrollMarginTop: 72,
+      }}
+    >
+      <div style={{ margin: '0 auto', maxWidth: 1120 }}>
         <h2
           style={{
-            fontSize: typography.displayM.fontSize,
-            fontWeight: typography.displayM.fontWeight,
+            ...typography.displayL,
+            marginBottom: spacing.xl,
             textAlign: 'center',
-            marginBottom: spacing.xxl,
-            color: colors.text.primary,
           }}
         >
-          Fonctionnalités Puissantes
+          Tout pour ta collection
         </h2>
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: spacing.xl,
+            gap: spacing.md,
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
           }}
         >
-          {features.map((feature) => (
+          {features.map(({ title, description, Icon, tile }) => (
             <div
-              key={feature.title}
+              key={title}
               style={{
-                padding: spacing.xl,
                 backgroundColor: colors.surface.card,
-                borderRadius: '16px',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.05)',
-                textAlign: 'center',
-                transition: 'transform 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-8px)';
-                e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.1)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.05)';
+                border: outline.thick,
+                borderRadius: radii.generous,
+                boxShadow: shadows.card,
+                padding: spacing.lg,
               }}
             >
-              <div style={{ fontSize: '48px', marginBottom: spacing.md }}>
-                {feature.icon}
-              </div>
-              <h3
+              <div
                 style={{
-                  fontSize: typography.headingM.fontSize,
-                  fontWeight: typography.headingM.fontWeight,
-                  marginBottom: spacing.sm,
-                  color: colors.text.primary,
+                  alignItems: 'center',
+                  backgroundColor: tile,
+                  border: outline.thin,
+                  borderRadius: radii.mild,
+                  color: colors.text.onLight,
+                  display: 'flex',
+                  height: 64,
+                  justifyContent: 'center',
+                  marginBottom: spacing.md,
+                  width: 64,
                 }}
               >
-                {feature.title}
+                <Icon size={32} weight="bold" aria-hidden />
+              </div>
+              <h3 style={{ ...typography.headingL, marginBottom: spacing.xs }}>
+                {title}
               </h3>
-              <p style={{ color: colors.text.secondary, lineHeight: 1.6 }}>
-                {feature.description}
-              </p>
+              <p style={{ color: colors.text.secondary }}>{description}</p>
             </div>
           ))}
         </div>

@@ -1,141 +1,105 @@
 import { Link } from 'react-router-dom';
-import { colors, typography, spacing } from '@signature/ui/theme/web';
+import { Crown, Images, Signature, type Icon } from '@phosphor-icons/react';
+import { Card, cardStyle } from '@signature/ui/components';
+import {
+  colors,
+  outline,
+  radii,
+  spacing,
+  typography,
+} from '@signature/ui/theme/web';
 
 export default function HomePage() {
   return (
-    <div>
-      <h2
-        style={{
-          fontSize: typography.headingL.fontSize,
-          fontWeight: typography.headingL.fontWeight,
-          marginBottom: spacing.lg,
-        }}
-      >
-        Bienvenue sur SignatureApp Web
-      </h2>
+    <>
+      <h1 style={typography.displayL}>Bienvenue sur SignatureApp</h1>
 
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
           gap: spacing.md,
-          marginTop: spacing.xl,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+          margin: `${spacing.lg}px 0`,
         }}
       >
-        <Card
-          title="Mes Signatures"
-          description="Gérez vos signatures personnalisées"
+        <LinkCard
+          title="Mes signatures"
+          description="Retrouve et range tes signatures"
           link="/signatures"
-          color={colors.brand.primary}
+          tile={colors.surface.backgroundShade}
+          Icon={Signature}
         />
-        <Card
+        <LinkCard
           title="Galerie"
-          description="Parcourez la galerie de wallpapers"
+          description="Parcours les fonds d'écran"
           link="/gallery"
-          color={colors.brand.accent}
+          tile={colors.brand.accent}
+          Icon={Images}
         />
-        <Card
+        <LinkCard
           title="Premium"
-          description="Accédez aux fonctionnalités premium"
+          description="Débloque les fonctions premium"
           link="/premium"
-          color={colors.brand.secondary}
+          tile={colors.brand.highlight}
+          Icon={Crown}
         />
       </div>
 
-      <div
-        style={{
-          marginTop: spacing.xxl,
-          padding: spacing.lg,
-          backgroundColor: colors.surface.card,
-          borderRadius: '12px',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-        }}
-      >
-        <h3
-          style={{
-            fontSize: typography.headingM.fontSize,
-            marginBottom: spacing.md,
-          }}
-        >
+      <Card variant="filled">
+        <h2 style={{ ...typography.headingL, marginBottom: spacing.sm }}>
           À propos de cette app
-        </h3>
-        <p style={{ lineHeight: 1.6, color: colors.text.secondary }}>
-          SignatureApp Web est l'application web du monorepo SignatureApp.
-          Elle utilise <strong>@signature/shared</strong> pour les types et API,
-          et <strong>@signature/ui</strong> pour le design system.
+        </h2>
+        <p>
+          SignatureApp Web est l'application web du monorepo SignatureApp. Elle
+          utilise <strong>@signature/shared</strong> pour les types et l'API, et{' '}
+          <strong>@signature/ui</strong> pour le design system.
         </p>
-        <ul
-          style={{
-            marginTop: spacing.md,
-            paddingLeft: spacing.lg,
-            color: colors.text.secondary,
-          }}
-        >
+        <ul style={{ marginTop: spacing.sm, paddingLeft: spacing.md }}>
           <li>React 18 + Vite</li>
           <li>TypeScript</li>
           <li>React Query pour les requêtes API</li>
           <li>Design system partagé</li>
         </ul>
-      </div>
-    </div>
+      </Card>
+    </>
   );
 }
 
-interface CardProps {
+interface LinkCardProps {
   title: string;
   description: string;
   link: string;
-  color: string;
+  tile: string;
+  Icon: Icon;
 }
 
-function Card({ title, description, link, color }: CardProps) {
+function LinkCard({ title, description, link, tile, Icon }: LinkCardProps) {
   return (
     <Link
       to={link}
-      style={{
-        display: 'block',
-        padding: spacing.lg,
-        backgroundColor: colors.surface.card,
-        borderRadius: '12px',
-        textDecoration: 'none',
-        color: 'inherit',
-        border: `2px solid transparent`,
-        transition: 'all 0.2s',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = color;
-        e.currentTarget.style.transform = 'translateY(-4px)';
-        e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.1)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'transparent';
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.05)';
-      }}
+      className="sa-lift"
+      style={{ ...cardStyle(), color: 'inherit', textDecoration: 'none' }}
     >
       <div
         style={{
-          width: '48px',
-          height: '48px',
-          borderRadius: '8px',
-          backgroundColor: color,
-          marginBottom: spacing.md,
-          opacity: 0.2,
-        }}
-      />
-      <h3
-        style={{
-          fontSize: typography.headingS.fontSize,
-          fontWeight: typography.headingS.fontWeight,
-          marginBottom: spacing.xs,
+          alignItems: 'center',
+          backgroundColor: tile,
+          border: outline.thin,
+          borderRadius: radii.mild,
+          color: colors.text.onLight,
+          display: 'flex',
+          height: 56,
+          justifyContent: 'center',
+          marginBottom: spacing.sm,
+          width: 56,
         }}
       >
+        <Icon size={28} weight="bold" aria-hidden />
+      </div>
+      <h2 style={{ ...typography.headingL, marginBottom: spacing.micro }}>
         {title}
-      </h3>
-      <p style={{ color: colors.text.secondary, fontSize: typography.body.fontSize }}>
-        {description}
-      </p>
+      </h2>
+      <p style={{ color: colors.text.secondary }}>{description}</p>
     </Link>
   );
 }
