@@ -11,6 +11,7 @@ import {
 } from '@signature/ui/theme/web';
 import selfie from '@signature/ui/assets/selfie-1.svg';
 import signature from '@signature/ui/assets/signature.svg';
+import { isWaitlistOpen } from '../waitlist';
 
 const SignedSelfie = () => (
   <div
@@ -105,11 +106,11 @@ export default function Hero() {
             et Android.
           </p>
           <a
-            href="#fonctionnalites"
+            href={isWaitlistOpen ? '#liste-attente' : '#fonctionnalites'}
             className="sa-press"
             style={buttonStyle({ variant: 'action' })}
           >
-            Découvrir l'app
+            {isWaitlistOpen ? 'Préviens-moi' : "Découvrir l'app"}
           </a>
         </div>
         <SignedSelfie />

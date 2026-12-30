@@ -21,6 +21,7 @@ interface ButtonLook {
 
 export interface ButtonProps extends ButtonLook {
   children: React.ReactNode;
+  type?: 'button' | 'submit';
   onClick?: () => void;
   icon?: React.ReactNode;
   className?: string;
@@ -99,10 +100,11 @@ export const Button: React.FC<ButtonProps> = ({
   icon,
   className = '',
   disabled = false,
+  type = 'button',
   ...look
 }) => (
   <button
-    type="button"
+    type={type}
     onClick={onClick}
     disabled={disabled}
     className={`sa-press ${className}`.trim()}
