@@ -1,0 +1,216 @@
+// Client of the cloud: session kept in the keychain, renewed when it expires
+
+import { fetch } from 'expo/fetch';
+import * as SecureStore from 'expo-secure-store';
+import { language } from '@/i18n';
+
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
+const SESSION_KEY = 'session';
+
+/** Without a server, the app works on its own and says nothing of accounts. */
+export const isCloudAvailable = Boolean(BASE_URL);
+
+export interface Account {
+  id: string;
+  email: string;
+}
+
+interface Session {
+  accessToken: string;
+  refreshToken: string;
+}
+
+interface SessionResponse {
+  data: { access_token: string; refresh_token: string; user?: Account };
+}
+
+export class ApiError extends Error {
+  constructor(
+    /** 0 when the server could not be reached. */
+    readonly status: number,
+    readonly fields: string[] = []
+  ) {
+    super(`Request failed with status ${status}`);
+  }
+}
+
+let session: Session | null = null;
+let renewal: Promise<void> | null = null;
+let onSessionLost: () => void = () => undefined;
+
+export const setSessionLostListener = (listener: () => void) => {
+  onSessionLost = listener;
+};
+
+const keepSession = async (next: Session | null): Promise<void> => {
+  session = next;
+  if (next) {
+    await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(next));
+  } else {
+    await SecureStore.deleteItemAsync(SESSION_KEY);
+  }
+};
+
+const send = async (
+  path: string,
+  { method = 'GET', body }: { method?: string; body?: object | FormData },
+  accessToken?: string
+): Promise<Response> => {
+  const isForm = body instanceof FormData;
+  try {
+    return (await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        'Accept-Language': language,
+        ...(body && !isForm && { 'Content-Type': 'application/json' }),
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+      },
+      body: isForm ? body : body && JSON.stringify(body),
+    })) as unknown as Response;
+  } catch {
+    throw new ApiError(0);
+  }
+};
+
+const read = async <T>(response: Response): Promise<T> => {
+  const json = (await response.json().catch(() => null)) as
+    (T & { errors?: object }) | null;
+  if (!response.ok || !json) {
+    throw new ApiError(response.status, Object.keys(json?.errors ?? {}));
+  }
+  return json;
+};
+
+/** The server accepts a renewal token only once: never send two at a time. */
+const renewSession = (): Promise<void> => {
+  renewal ??= (async () => {
+    try {
+      const { data } = await read<SessionResponse>(
+        await send('/auth/refresh', {
+          method: 'POST',
+          body: { refresh_token: session?.refreshToken },
+        })
+      );
+      await keepSession({
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 422) {
+        await keepSession(null);
+        onSessionLost();
+      }
+      throw error;
+    } finally {
+      renewal = null;
+    }
+  })();
+  return renewal;
+};
+
+/** Run a request, once more with a new session if the first one had expired. */
+const withSession = async <T extends { status: number }>(
+  run: (accessToken: string) => Promise<T>
+): Promise<T> => {
+  if (!session) {
+    throw new ApiError(401);
+  }
+  const { accessToken } = session;
+  const response = await run(accessToken);
+  if (response.status !== 401) {
+    return response;
+  }
+  if (session?.accessToken === accessToken) {
+    await renewSession();
+  }
+  return run(session.accessToken);
+};
+
+const request = async <T>(
+  path: string,
+  options: Parameters<typeof send>[1] = {}
+): Promise<T> =>
+  read<T>(await withSession((token) => send(path, options, token)));
+
+const openSession = async (
+  path: string,
+  credentials: object
+): Promise<Account> => {
+  const { data } = await read<SessionResponse>(
+    await send(path, { method: 'POST', body: credentials })
+  );
+  if (!data.user) {
+    throw new ApiError(500);
+  }
+  await keepSession({
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token,
+  });
+  return { id: data.user.id, email: data.user.email };
+};
+
+export const api = {
+  request,
+  withSession,
+  urlOf: (path: string) => `${BASE_URL}${path}`,
+
+  /** Whether a session was left open on this phone. */
+  async restoreSession(): Promise<boolean> {
+    const stored = await SecureStore.getItemAsync(SESSION_KEY);
+    session = stored ? (JSON.parse(stored) as Session) : null;
+    return session !== null;
+  },
+
+  login: (email: string, password: string) =>
+    openSession('/auth/login', { email, password }),
+
+  register: (email: string, password: string) =>
+    openSession('/auth/register', { email, password }),
+
+  async me(): Promise<Account> {
+    const { data } = await request<{ data: Account }>('/me');
+    return { id: data.id, email: data.email };
+  },
+
+  /** The phone forgets the session even when the server cannot be told. */
+  async logout(): Promise<void> {
+    const refreshToken = session?.refreshToken;
+    await keepSession(null);
+    if (refreshToken) {
+      await send('/auth/logout', {
+        method: 'POST',
+        body: { refresh_token: refreshToken },
+      }).catch(() => undefined);
+    }
+  },
+
+  async deleteAccount(password: string): Promise<void> {
+    await request('/me', { method: 'DELETE', body: { password } });
+    await keepSession(null);
+  },
+
+  async sendResetCode(email: string): Promise<void> {
+    await read(
+      await send('/auth/forgot-password', { method: 'POST', body: { email } })
+    );
+  },
+
+  async resetPassword(
+    email: string,
+    code: string,
+    password: string
+  ): Promise<void> {
+    await read(
+      await send('/auth/reset-password', {
+        method: 'POST',
+        body: {
+          email,
+          token: code.trim().toUpperCase(),
+          password,
+          password_confirmation: password,
+        },
+      })
+    );
+  },
+};

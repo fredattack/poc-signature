@@ -109,7 +109,59 @@ export const fr = {
   settings: {
     storage: 'Vos autographes',
     storageText: 'Ils restent sur ce téléphone. Personne d’autre ne les voit.',
+    savedText:
+      'Ils sont sur ce téléphone et dans votre compte. Personne d’autre ne les voit.',
     version: 'Version',
+  },
+  account: {
+    title: 'Votre compte',
+    invite:
+      'Avec un compte gratuit, vous retrouvez vos autographes si vous changez de téléphone.',
+    login: 'Se connecter',
+    register: 'Créer un compte',
+    noAccount: 'Pas encore de compte ? Créez-le',
+    hasAccount: 'Déjà un compte ? Connectez-vous',
+    email: 'E-mail',
+    password: 'Mot de passe',
+    newPassword: 'Nouveau mot de passe',
+    showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
+    passwordRule: 'Au moins 8 caractères',
+    forgotten: 'Mot de passe oublié ?',
+    logout: 'Se déconnecter',
+    logoutTitle: 'Se déconnecter ?',
+    logoutText:
+      'Vos autographes restent sur ce téléphone et dans votre compte.',
+    delete: 'Supprimer mon compte',
+    deleteText:
+      'Votre compte et les autographes qu’il contient seront effacés pour toujours. Ceux de ce téléphone restent ici. Entrez votre mot de passe pour confirmer.',
+    deleted: 'Votre compte est supprimé.',
+    synced: 'Tout est enregistré dans votre compte.',
+    syncing: 'Enregistrement dans votre compte…',
+    syncFailed:
+      'Certains autographes ne sont pas encore dans votre compte. Rien n’est perdu : ils sont sur ce téléphone.',
+    syncNow: 'Réessayer maintenant',
+    resetTitle: 'Nouveau mot de passe',
+    resetText: 'Nous vous envoyons un code par e-mail.',
+    sendCode: 'Recevoir le code',
+    codeSent:
+      'Si un compte existe pour cette adresse, un code vient d’y être envoyé.',
+    code: 'Code reçu par e-mail',
+    changePassword: 'Changer le mot de passe',
+    passwordChanged: 'Mot de passe changé. Connectez-vous.',
+    invalidEmail: 'Cette adresse e-mail n’est pas valable.',
+    wrongCredentials: 'E-mail ou mot de passe incorrect.',
+    wrongPassword: 'Mot de passe incorrect.',
+    emailTaken: 'Un compte existe déjà avec cette adresse.',
+    wrongCode: 'Ce code est faux ou n’est plus valable.',
+    tooMany: 'Trop d’essais. Attendez une minute.',
+    offline: 'Le serveur ne répond pas. Vérifiez votre connexion.',
+    failed: 'Cela n’a pas marché. Réessayez.',
+  },
+  crash: {
+    title: 'Un problème est survenu',
+    text: 'Vos autographes sont en sécurité sur ce téléphone.',
+    retry: 'Réessayer',
   },
 };
 

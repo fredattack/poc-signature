@@ -4,6 +4,7 @@ import React, { Component, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { t } from '@/i18n';
 import { fonts, useThemeTokens } from '@signature/ui/theme';
 
 interface Props {
@@ -63,11 +64,8 @@ class ErrorBoundaryBase extends Component<ThemedProps, State> {
               color={this.props.theme.colors.feedback.critical}
             />
           </View>
-          <Text style={styles.title}>Something went wrong</Text>
-          <Text style={styles.message}>
-            We&apos;re sorry for the inconvenience. Please try restarting the
-            app.
-          </Text>
+          <Text style={styles.title}>{t('crash.title')}</Text>
+          <Text style={styles.message}>{t('crash.text')}</Text>
 
           {__DEV__ && this.state.error && (
             <View style={styles.errorDetails}>
@@ -79,7 +77,7 @@ class ErrorBoundaryBase extends Component<ThemedProps, State> {
           )}
 
           <Button
-            title="Try Again"
+            title={t('crash.retry')}
             onPress={this.handleReset}
             variant="primary"
             fullWidth

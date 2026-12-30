@@ -1,19 +1,17 @@
 /**
  * Signatures Store
  *
- * Zustand store for signature management with local-first architecture.
- * Signatures are stored locally first, then synced to the cloud backend.
+ * The signatures of this phone. `services/cloud/signatures-sync` keeps them in
+ * step with the account, if there is one.
  */
 
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import {
   Signature,
-  SignatureColor,
   SignatureStatus,
   SyncStatus,
 } from '@signature/shared/types';
-import { BackendSignature, signaturesApi } from '@signature/shared/api';
 import * as FileSystem from 'expo-file-system/legacy';
 import { fileSystem } from '../services/storage/file-system';
 import { asyncStorage } from '../services/storage/async-storage';
@@ -27,9 +25,7 @@ import { STORAGE_KEYS } from '@signature/shared/utils';
 interface SignaturesState {
   signatures: Signature[];
   isLoading: boolean;
-  isSyncing: boolean;
   error: string | null;
-  lastSyncTime: Date | null;
 
   // Actions
   loadSignatures: () => Promise<void>;
@@ -39,38 +35,17 @@ interface SignaturesState {
   getById: (id: string) => Signature | undefined;
   getAll: () => Signature[];
   getActiveSignatures: () => Signature[];
-  clearAll: () => Promise<void>;
-  getSortedSignatures: (
-    sortBy: 'recent' | 'oldest' | 'a-z' | 'z-a'
-  ) => Signature[];
 
-  // Sync methods
-  syncWithCloud: (userId: string) => Promise<void>;
-  fetchFromCloud: () => Promise<void>;
-  markAsSynced: (id: string, cloudImageUrl: string) => Promise<void>;
-  markAsSyncFailed: (id: string) => Promise<void>;
-  getPendingSyncSignatures: () => Signature[];
-}
-
-// ============================================================================
-// MAPPERS
-// ============================================================================
-
-/**
- * Convert BackendSignature to local Signature format
- */
-function mapBackendToLocal(backend: BackendSignature): Signature {
-  return {
-    id: backend.id,
-    userId: backend.user_id,
-    celebrityName: backend.name,
-    signatureImagePath: backend.image_path,
-    signatureColor: SignatureColor.Black, // Default, not stored in backend
-    capturedAt: new Date(backend.created_at),
-    cloudImageUrl: backend.image_url,
-    syncStatus: SyncStatus.Synced,
-    status: SignatureStatus.Active,
-  };
+  // Used by the sync
+  markAsSent: (
+    id: string,
+    accountId: string,
+    cloudVersion: string,
+    isUpToDate: boolean
+  ) => Promise<void>;
+  receiveSignature: (signature: Signature) => Promise<void>;
+  forgetSignatures: (ids: string[]) => Promise<void>;
+  detachFrom: (accountId: string) => Promise<void>;
 }
 
 const persist = async (signatures: Signature[]): Promise<void> => {
@@ -98,6 +73,13 @@ const commit = async (signatures: Signature[]): Promise<void> => {
   }
 };
 
+const deleteFiles = async (signature: Signature): Promise<void> => {
+  await fileSystem.deleteFile(signature.signatureImagePath);
+  if (signature.photoPath) {
+    await fileSystem.deleteFile(signature.photoPath);
+  }
+};
+
 // ============================================================================
 // STORE
 // ============================================================================
@@ -105,14 +87,8 @@ const commit = async (signatures: Signature[]): Promise<void> => {
 export const useSignaturesStore = create<SignaturesState>((set, get) => ({
   signatures: [],
   isLoading: false,
-  isSyncing: false,
   error: null,
-  lastSyncTime: null,
 
-  /**
-   * Load signatures from local storage
-   * Call fetchFromCloud() separately to sync with backend
-   */
   loadSignatures: async () => {
     set({ isLoading: true, error: null });
     try {
@@ -135,10 +111,6 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
     }
   },
 
-  /**
-   * Add signature locally with pending sync status
-   * The signature will be synced to cloud when syncWithCloud() is called
-   */
   addSignature: async (signature: Signature) => {
     try {
       // Ensure new signatures have pending sync status
@@ -159,14 +131,14 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
     }
   },
 
-  /**
-   * Update signature locally
-   */
+  /** Change a signature, which then has to reach the cloud again. */
   updateSignature: async (id: string, updates: Partial<Signature>) => {
     try {
       const currentSignatures = get().signatures;
       const updatedSignatures = currentSignatures.map((sig) =>
-        sig.id === id ? { ...sig, ...updates } : sig
+        sig.id === id
+          ? { ...sig, syncStatus: SyncStatus.Pending, ...updates }
+          : sig
       );
 
       await commit(updatedSignatures);
@@ -187,7 +159,7 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
       return;
     }
 
-    if (signature.syncStatus === SyncStatus.Synced) {
+    if (signature.userId) {
       await get().updateSignature(id, {
         status: SignatureStatus.SoftDeleted,
         deletedAt: new Date(),
@@ -196,10 +168,7 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
       await commit(get().signatures.filter((sig) => sig.id !== id));
     }
 
-    await fileSystem.deleteFile(signature.signatureImagePath);
-    if (signature.photoPath) {
-      await fileSystem.deleteFile(signature.photoPath);
-    }
+    await deleteFiles(signature);
   },
 
   getById: (id: string) => {
@@ -216,177 +185,67 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
     );
   },
 
-  clearAll: async () => {
-    try {
-      await asyncStorage.remove(STORAGE_KEYS.SIGNATURES);
-      set({ signatures: [] });
-    } catch (error) {
-      set({ error: 'Failed to clear signatures' });
-      console.error('Clear signatures error:', error);
-      throw error;
+  markAsSent: async (id, accountId, cloudVersion, isUpToDate) =>
+    commit(
+      get().signatures.map((sig) =>
+        sig.id === id
+          ? {
+              ...sig,
+              userId: accountId,
+              cloudVersion,
+              ...(isUpToDate && { syncStatus: SyncStatus.Synced }),
+            }
+          : sig
+      )
+    ),
+
+  /** Add a signature of the cloud, or replace the copy of this phone. */
+  receiveSignature: async (signature) => {
+    const previous = get().getById(signature.id);
+    if (previous && previous.syncStatus !== SyncStatus.Synced) {
+      // Changed here during the download: this version wins
+      await deleteFiles(signature);
+      return;
+    }
+    await commit([
+      ...get().signatures.filter(({ id }) => id !== signature.id),
+      signature,
+    ]);
+    if (previous) {
+      await deleteFiles(previous);
     }
   },
 
-  /**
-   * Sync pending signatures to cloud
-   */
-  syncWithCloud: async (userId: string) => {
-    set({ isSyncing: true, error: null });
-
-    try {
-      const pendingSignatures = get().getPendingSyncSignatures();
-
-      for (const signature of pendingSignatures) {
-        try {
-          // Create file-like object for React Native
-          const imageFile = {
-            uri: signature.signatureImagePath,
-            type: 'image/png',
-            name: `signature_${signature.id}.png`,
-          } as unknown as File;
-
-          const response = await signaturesApi.create(
-            {
-              name: signature.celebrityName,
-              description: `Captured on ${signature.capturedAt.toISOString()}`,
-              image: imageFile,
-            },
-            userId
-          );
-
-          if (response.success && response.data) {
-            // Update local signature with cloud data
-            await get().updateSignature(signature.id, {
-              syncStatus: SyncStatus.Synced,
-              cloudImageUrl: response.data.image_url,
-            });
-          } else {
-            console.error(
-              `Failed to sync signature ${signature.id}:`,
-              response.error
-            );
-            await get().markAsSyncFailed(signature.id);
-          }
-        } catch (error) {
-          console.error(`Error syncing signature ${signature.id}:`, error);
-          await get().markAsSyncFailed(signature.id);
-        }
-      }
-
-      set({ isSyncing: false, lastSyncTime: new Date() });
-    } catch (error) {
-      set({ isSyncing: false, error: 'Sync failed' });
-      console.error('Sync error:', error);
+  /** Remove signatures that the cloud no longer has. */
+  forgetSignatures: async (ids) => {
+    const isForgotten = ({ id }: Signature) => ids.includes(id);
+    const forgotten = get().signatures.filter(isForgotten);
+    if (forgotten.length === 0) {
+      return;
     }
+    await commit(get().signatures.filter((sig) => !isForgotten(sig)));
+    await Promise.all(forgotten.map(deleteFiles));
   },
 
-  /**
-   * Fetch signatures from cloud and merge with local
-   * Cloud data takes precedence for conflicts
-   */
-  fetchFromCloud: async () => {
-    set({ isSyncing: true });
-
-    try {
-      const response = await signaturesApi.getAll();
-
-      if (!response.success || !response.data) {
-        console.error('Failed to fetch from cloud:', response.error);
-        set({ isSyncing: false });
-        return;
-      }
-
-      const cloudSignatures = response.data.data;
-      const localSignatures = get().signatures;
-
-      // Merge strategy: cloud wins for conflicts, keep local-only signatures
-      const mergedMap = new Map<string, Signature>();
-
-      // Add local signatures first
-      localSignatures.forEach((sig) => {
-        mergedMap.set(sig.id, sig);
-      });
-
-      // Override with cloud signatures
-      cloudSignatures.forEach((backendSig) => {
-        const localSig = mergedMap.get(backendSig.id);
-        const cloudSig = mapBackendToLocal(backendSig);
-
-        if (localSig) {
-          // Merge: keep local-only fields, update cloud fields
-          mergedMap.set(backendSig.id, {
-            ...localSig,
-            ...cloudSig,
-            // Keep local color preference
-            signatureColor: localSig.signatureColor,
-          });
-        } else {
-          // New from cloud
-          mergedMap.set(backendSig.id, cloudSig);
-        }
-      });
-
-      const mergedSignatures = Array.from(mergedMap.values());
-
-      await persist(mergedSignatures);
-      set({
-        signatures: mergedSignatures,
-        isSyncing: false,
-        lastSyncTime: new Date(),
-      });
-    } catch (error) {
-      console.error('Fetch from cloud error:', error);
-      set({ isSyncing: false });
-    }
-  },
-
-  markAsSynced: async (id: string, cloudImageUrl: string) => {
-    await get().updateSignature(id, {
-      syncStatus: SyncStatus.Synced,
-      cloudImageUrl,
-    });
-  },
-
-  markAsSyncFailed: async (id: string) => {
-    await get().updateSignature(id, {
-      syncStatus: SyncStatus.Failed,
-    });
-  },
-
-  getPendingSyncSignatures: () => {
-    return get().signatures.filter(
-      (sig) =>
-        sig.syncStatus === SyncStatus.Pending &&
-        sig.status === SignatureStatus.Active
-    );
-  },
-
-  getSortedSignatures: (sortBy: 'recent' | 'oldest' | 'a-z' | 'z-a') => {
-    const activeSignatures = get().getActiveSignatures();
-
-    switch (sortBy) {
-      case 'recent':
-        return [...activeSignatures].sort(
-          (a, b) =>
-            new Date(b.capturedAt).getTime() - new Date(a.capturedAt).getTime()
-        );
-      case 'oldest':
-        return [...activeSignatures].sort(
-          (a, b) =>
-            new Date(a.capturedAt).getTime() - new Date(b.capturedAt).getTime()
-        );
-      case 'a-z':
-        return [...activeSignatures].sort((a, b) =>
-          a.celebrityName.localeCompare(b.celebrityName)
-        );
-      case 'z-a':
-        return [...activeSignatures].sort((a, b) =>
-          b.celebrityName.localeCompare(a.celebrityName)
-        );
-      default:
-        return activeSignatures;
-    }
-  },
+  /** The account is gone: its signatures stay here, and belong to nobody. */
+  detachFrom: async (accountId) =>
+    commit(
+      get()
+        .signatures.filter(
+          ({ userId, status }) =>
+            userId !== accountId || status === SignatureStatus.Active
+        )
+        .map((sig) =>
+          sig.userId === accountId
+            ? {
+                ...sig,
+                userId: undefined,
+                cloudVersion: undefined,
+                syncStatus: SyncStatus.Pending,
+              }
+            : sig
+        )
+    ),
 }));
 
 /** What the person sees: deleted ones left out, the latest first. */

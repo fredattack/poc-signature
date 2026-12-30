@@ -30,8 +30,6 @@ export type { InputProps } from './Input';
 export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 
-export { SyncStatusBadge } from './SyncStatusBadge';
-
 export { Toast } from './Toast';
 export type { ToastProps, ToastVariant } from './Toast';
 

@@ -8,7 +8,7 @@ import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { ScreenTracker } from '@/components/analytics/ScreenTracker';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { fileSystem } from '@/services/storage/file-system';
-import { useSignaturesStore } from '@/store/signatures-store';
+import { useCloudSync } from '@/hooks/useCloudSync';
 import { fontAssets, ThemeProvider, useThemeTokens } from '@/theme';
 
 // Create QueryClient instance
@@ -33,8 +33,12 @@ function RootLayoutContent() {
             <ScreenTracker />
             <Stack>
               <Stack.Screen name="index" options={{ headerShown: false }} />
-              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="login" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="reset-password"
+                options={{ headerShown: false }}
+              />
               <Stack.Screen name="selfie" options={{ headerShown: false }} />
               <Stack.Screen
                 name="signature-canvas"
@@ -67,8 +71,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     void fileSystem.init();
-    void useSignaturesStore.getState().loadSignatures();
   }, []);
+
+  useCloudSync();
 
   // If a font fails to load, show the app with the system font
   if (!fontsLoaded && !fontError) {

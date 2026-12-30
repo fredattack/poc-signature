@@ -29,6 +29,7 @@ export interface SignatureLocation {
 
 export interface Signature {
   id: string;
+  /** The account whose cloud has a copy. */
   userId?: string;
   celebrityName: string;
   signatureImagePath: string;
@@ -42,7 +43,8 @@ export interface Signature {
   capturedAt: Date;
   location?: SignatureLocation;
   syncStatus: SyncStatus;
-  cloudImageUrl?: string;
+  /** `updated_at` of the copy in the cloud this one is equal to. */
+  cloudVersion?: string;
   deletedAt?: Date;
   status: SignatureStatus;
 }
