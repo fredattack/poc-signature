@@ -1,10 +1,10 @@
 # @signature/landing
 
-SignatureApp Landing Page - React + Vite
+signIdol Landing Page - React + Vite
 
 ## 🌟 Landing Page
 
-Page d'atterrissage marketing pour SignatureApp, construite avec React + Vite.
+Page d'atterrissage marketing pour signIdol, construite avec React + Vite.
 
 ## 🚀 Développement
 

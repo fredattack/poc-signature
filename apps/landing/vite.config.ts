@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 // The name shown on the page, in index.html and in src/brand.ts
-process.env.VITE_APP_NAME ??= 'SignatureApp';
+process.env.VITE_APP_NAME ??= 'signIdol';
 
 // Search engines stay away until a build sets this to 'index, follow'
 process.env.VITE_ROBOTS ??= 'noindex, nofollow';
