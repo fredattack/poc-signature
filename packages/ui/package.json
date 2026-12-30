@@ -10,8 +10,9 @@
     "./theme": "./src/theme/index.ts",
     "./theme/tokens": "./src/theme/tokens.ts",
     "./theme/web": "./src/theme/tokens.web.ts",
+    "./theme/global.css": "./src/theme/global.css",
     "./components": "./src/components/index.ts",
-    "./components/theme": "./src/theme/index.web.ts"
+    "./assets/*": "./src/assets/*"
   },
   "scripts": {
     "type-check": "tsc --noEmit",

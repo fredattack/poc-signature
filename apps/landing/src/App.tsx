@@ -1,78 +1,58 @@
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import { colors, spacing } from '@signature/ui/theme/web';
+import { colors, outline, spacing, typography } from '@signature/ui/theme/web';
 import Hero from './components/Hero';
 import Features from './components/Features';
 import CTA from './components/CTA';
 import Footer from './components/Footer';
 import ComponentsShowcase from './pages/ComponentsShowcase';
 
-const LandingPage = () => {
-  return (
-    <div
-      style={{
-        minHeight: '100vh',
-        backgroundColor: colors.surface.background,
-        color: colors.text.primary,
-      }}
-    >
-      <Hero />
-      <Features />
-      <CTA />
-      <Footer />
-    </div>
-  );
-};
+const LandingPage = () => (
+  <>
+    <Hero />
+    <Features />
+    <CTA />
+    <Footer />
+  </>
+);
 
-const Navigation = () => {
-  const navStyles: React.CSSProperties = {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.surface.card,
-    borderBottom: `1px solid ${colors.surface.backgroundShade}`,
-    padding: `${spacing.md}px ${spacing.xl}px`,
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    zIndex: 1000,
-    boxShadow: '0 2px 4px rgba(138, 154, 91, 0.05)',
-  };
-
-  const linkStyles: React.CSSProperties = {
-    color: colors.brand.primary,
-    textDecoration: 'none',
-    fontWeight: 600,
-    marginLeft: spacing.lg,
-  };
-
-  return (
-    <nav style={navStyles}>
-      <Link to="/" style={{ ...linkStyles, marginLeft: 0, fontSize: '18px' }}>
-        SignatureApp
+const Navigation = () => (
+  <nav
+    style={{
+      alignItems: 'center',
+      backgroundColor: colors.surface.card,
+      borderBottom: outline.thin,
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: `${spacing.xs}px ${spacing.sm}px`,
+      justifyContent: 'space-between',
+      padding: `${spacing.sm}px ${spacing.md}px`,
+      position: 'sticky',
+      top: 0,
+      zIndex: 1000,
+    }}
+  >
+    <Link to="/" className="sa-link" style={typography.headingM}>
+      SignatureApp
+    </Link>
+    <div style={{ display: 'flex', fontWeight: 600, gap: spacing.sm }}>
+      <Link to="/" className="sa-link">
+        Accueil
       </Link>
-      <div>
-        <Link to="/" style={linkStyles}>
-          Home
-        </Link>
-        <Link to="/components-showcase" style={linkStyles}>
-          Components
-        </Link>
-      </div>
-    </nav>
-  );
-};
+      <Link to="/components-showcase" className="sa-link">
+        Composants
+      </Link>
+    </div>
+  </nav>
+);
 
 function App() {
   return (
     <BrowserRouter>
       <Navigation />
-      <div style={{ paddingTop: '70px' }}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/components-showcase" element={<ComponentsShowcase />} />
-        </Routes>
-      </div>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/components-showcase" element={<ComponentsShowcase />} />
+      </Routes>
     </BrowserRouter>
   );
 }
