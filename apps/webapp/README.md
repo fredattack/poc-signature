@@ -48,7 +48,7 @@ pnpm clean        # Nettoyer dist et cache
 import { authApi, signaturesApi } from '@signature/shared/api';
 import { SignatureType, UserType } from '@signature/shared/types';
 import { validateEmail } from '@signature/shared/utils';
-import { colors, typography, spacing } from '@signature/ui/theme';
+import { colors, typography, spacing } from '@signature/ui/theme/web';
 ```
 
 ### Stack Technique
@@ -73,8 +73,7 @@ apps/webapp/
 │   ├── hooks/           # Custom hooks
 │   ├── lib/             # Utilitaires
 │   ├── App.tsx          # Composant racine
-│   ├── main.tsx         # Entry point
-│   └── index.css        # Styles globaux
+│   └── main.tsx         # Entry point
 ├── public/              # Assets statiques
 ├── index.html           # HTML template
 ├── vite.config.ts       # Configuration Vite
@@ -87,18 +86,15 @@ apps/webapp/
 L'application utilise le design system de `@signature/ui` :
 
 ```typescript
-import { colors, typography, spacing } from '@signature/ui/theme';
+import { colors, outline, radii, spacing, typography } from '@signature/ui/theme/web';
 
 <div style={{
   padding: spacing.md,
   backgroundColor: colors.surface.card,
-  borderRadius: '12px'
+  border: outline.thin,
+  borderRadius: radii.regular
 }}>
-  <h1 style={{
-    color: colors.text.primary,
-    fontSize: typography.headingL.fontSize,
-    fontWeight: typography.headingL.fontWeight
-  }}>
+  <h1 style={typography.headingL}>
     Hello SignatureApp
   </h1>
 </div>

@@ -59,15 +59,23 @@ SignatureApp transforme une rencontre avec une star en souvenir : un selfie pris
 
 L’icône actuelle est une **proposition** : un S signé, blanc sur sauge ou rose sur blanc. Laisse autour une marge égale au quart de sa largeur et n’ajoute pas de contour.
 
+## Pour aller plus loin
+
+- [Typographie](./02-typography.md)
+- [Icônes](./03-iconography.md)
+- [Composants d’interface](./04-components.md)
+- [Mise en page](./05-layouts.md)
+- [Éléments de marque](./composants)
+
 ## Dans le code
 
-- `packages/ui/src/theme/tokens.ts` est la seule source des valeurs dans l’app. `tokens.json` est la référence d’origine : modifie les deux ensemble.
-- Dans un composant, lis les valeurs avec `useThemeTokens()`. N’écris pas de couleur en dur.
-- Choisis une police avec `fontFamily` (`fonts.bold`, `fonts.displayBlack`), jamais avec `fontWeight`.
+- `packages/ui/src/theme/foundations.ts` est la seule source des couleurs, espacements, rayons et contours, pour le mobile et le web. `tokens.ts` (mobile) et `tokens.web.ts` (web) y ajoutent polices, tailles de texte et ombres. `tokens.json` est la référence d’origine : modifie-la en même temps.
+- Dans un composant mobile, lis les valeurs avec `useThemeTokens()`. Sur le web, importe-les de `@signature/ui/theme/web`. N’écris pas de couleur en dur.
+- Sur mobile, choisis une police avec `fontFamily` (`fonts.bold`, `fonts.displayBlack`), jamais avec `fontWeight`.
 - `<Button variant="action">` est le bouton `rose` : un seul par écran.
 - Sur `eau`, `ambre` et `jaune`, le texte est `colors.text.onLight`. Sur `rose` et les fonds d’erreur, `colors.text.onDark`.
-- L’écran `/theme-sandbox` montre les tokens et les composants dans l’app.
-- `tokens.css`, `composants.css` et `composants/` servent au web et aux maquettes. Les polices de signature ne sont pas dans l’app.
+- L’écran `/theme-sandbox` montre les tokens et les composants dans l’app. Sur le web, c’est la page `/components-showcase` de la landing.
+- `tokens.css`, `composants.css` et `composants/` servent aux maquettes. Les polices de signature ne sont pas dans l’app.
 
 ### Écarts assumés avec `tokens.json`
 
