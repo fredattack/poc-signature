@@ -101,13 +101,13 @@ const createStyles = ({
     },
     textMedium: {
       fontSize: tokens.typography.caption.fontSize,
-      lineHeight: tokens.typography.caption.lineHeight,
       letterSpacing: tokens.typography.caption.letterSpacing,
+      lineHeight: tokens.typography.caption.lineHeight,
     },
     textSmall: {
       fontSize: tokens.typography.legal.fontSize,
-      lineHeight: tokens.typography.legal.lineHeight,
       letterSpacing: tokens.typography.legal.letterSpacing,
+      lineHeight: tokens.typography.legal.lineHeight,
     },
   });
 };

@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
     color: tokens.colors.text.tertiary,
     fontFamily: fonts.regular,
     fontSize: typography.caption.fontSize,
-    lineHeight: typography.caption.lineHeight,
     letterSpacing: typography.caption.letterSpacing,
+    lineHeight: typography.caption.lineHeight,
     marginTop: tokens.spacing.micro,
   },
   progressBar: {
@@ -137,10 +137,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   strengthLabel: {
-    fontSize: typography.caption.fontSize,
     fontFamily: fonts.semibold,
-    lineHeight: typography.caption.lineHeight,
+    fontSize: typography.caption.fontSize,
     letterSpacing: typography.caption.letterSpacing,
+    lineHeight: typography.caption.lineHeight,
     marginTop: tokens.spacing.micro,
   },
 });

@@ -151,10 +151,10 @@ const styles = StyleSheet.create({
   message: {
     color: tokens.colors.text.inverse,
     flex: 1,
-    fontSize: typography.bodySmall.fontSize,
     fontFamily: fonts.semibold,
-    lineHeight: typography.bodySmall.lineHeight,
+    fontSize: typography.bodySmall.fontSize,
     letterSpacing: typography.bodySmall.letterSpacing,
+    lineHeight: typography.bodySmall.lineHeight,
     marginLeft: tokens.spacing.sm,
     marginRight: tokens.spacing.xs,
   },

@@ -80,10 +80,10 @@ const styles = StyleSheet.create({
   },
   message: {
     color: tokens.colors.text.primary,
-    fontSize: typography.body.fontSize,
     fontFamily: typography.body.fontFamily,
-    lineHeight: typography.body.lineHeight,
+    fontSize: typography.body.fontSize,
     letterSpacing: typography.body.letterSpacing,
+    lineHeight: typography.body.lineHeight,
     marginTop: tokens.spacing.md,
     textAlign: 'center',
   },

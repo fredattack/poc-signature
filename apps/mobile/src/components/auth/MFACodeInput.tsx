@@ -183,10 +183,10 @@ const styles = StyleSheet.create({
   },
   digitText: {
     color: tokens.colors.text.primary,
-    fontSize: tokens.typography.displayM.fontSize,
     fontFamily: fonts.bold,
-    lineHeight: tokens.typography.displayM.lineHeight,
+    fontSize: tokens.typography.displayM.fontSize,
     letterSpacing: tokens.typography.displayM.letterSpacing,
+    lineHeight: tokens.typography.displayM.lineHeight,
   },
   digitTextEmpty: {
     color: tokens.colors.text.tertiary,
@@ -197,10 +197,10 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: tokens.colors.feedback.critical,
-    fontSize: typography.caption.fontSize,
     fontFamily: typography.caption.fontFamily,
-    lineHeight: typography.caption.lineHeight,
+    fontSize: typography.caption.fontSize,
     letterSpacing: typography.caption.letterSpacing,
+    lineHeight: typography.caption.lineHeight,
     marginTop: tokens.spacing.sm,
     textAlign: 'center',
   },

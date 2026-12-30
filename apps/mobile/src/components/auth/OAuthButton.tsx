@@ -177,9 +177,9 @@ const styles = StyleSheet.create({
   },
   text: {
     color: tokens.colors.text.primary,
-    fontSize: typography.button.fontSize,
     fontFamily: fonts.semibold,
-    lineHeight: typography.button.lineHeight,
+    fontSize: typography.button.fontSize,
     letterSpacing: typography.button.letterSpacing,
+    lineHeight: typography.button.lineHeight,
   },
 });

@@ -3,14 +3,13 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { STORAGE_KEYS, getItem } from '@signature/shared/utils';
+import { getItem, STORAGE_KEYS } from '@signature/shared/utils';
 import { colors } from '@/constants/colors';
 import { hydrateAuthStore, useAuthStore } from '@/store/authStore';
 
 export default function Index() {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   useEffect(() => {
     void checkInitialRoute();

@@ -30,6 +30,9 @@ jobs:
       - name: Check types
         run: pnpm type-check
 
+      - name: Lint the mobile app
+        run: pnpm --filter @signature/mobile exec eslint src --ext .ts,.tsx --quiet
+
       - name: Run tests
         run: pnpm test
 

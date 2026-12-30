@@ -216,10 +216,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
   },
   buttonText: {
-    fontSize: typography.button.fontSize,
     fontFamily: typography.button.fontFamily,
-    lineHeight: typography.button.lineHeight,
+    fontSize: typography.button.fontSize,
     letterSpacing: typography.button.letterSpacing,
+    lineHeight: typography.button.lineHeight,
   },
   disabled: {
     opacity: 0.6,

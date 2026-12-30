@@ -10,10 +10,10 @@ import React, {
 import {
   Dimensions,
   type GestureResponderEvent,
-  type ViewInstance,
   StyleSheet,
   Text,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { Canvas, Path } from '@shopify/react-native-skia';
 import Animated, {
