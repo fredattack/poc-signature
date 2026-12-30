@@ -8,7 +8,7 @@ const questions = [
   {
     question: 'Il me faut un compte ?',
     answer:
-      'Pas pour ton premier selfie. Il est gardé quelque temps sur ton téléphone : crée un compte pour ne pas le perdre et continuer ta collection.',
+      'Pas pour ton premier selfie. Il est gardé 7 jours sur ton téléphone : crée un compte pour ne pas le perdre et continuer ta collection.',
   },
   {
     question: 'Et si ma star ne veut pas de photo ?',
