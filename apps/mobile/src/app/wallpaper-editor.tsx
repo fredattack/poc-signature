@@ -1,575 +1,321 @@
-// Wallpaper editor screen
-
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
+  Dimensions,
+  Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
-  TouchableOpacity,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { WallpaperPreview } from '@/components/wallpaper/WallpaperPreview';
-import { TemplateCarousel } from '@/components/wallpaper/TemplateCarousel';
-import { Button } from '@/components/ui/Button';
-import { Header } from '@/components/shared/Header';
-import { LoadingSpinner as _LoadingSpinner } from '@/components/shared/LoadingSpinner';
-import { Toast } from '@/components/ui/Toast';
-import { useSignaturesStore } from '@/store/signatures-store';
-import { useWallpaper } from '@/hooks/useWallpaper';
-import { useAnalytics } from '@/hooks/useAnalytics';
-import { usePremium } from '@/hooks/usePremium';
-import { shareImage } from '@/services/sharing/share-service';
-import { PaywallModal } from '@/components/premium/PaywallModal';
-import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
-import {
-  colors,
-  freeColorPresets,
-  premiumColorPresets,
-} from '@/constants/colors';
-import { typography } from '@/constants/typography';
-import { spacing } from '@/constants/spacing';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import { fonts } from '@signature/ui/theme';
+import { captureRef } from 'react-native-view-shot';
+import { Signature } from '@signature/shared/types';
+import { useThemeTokens } from '@signature/ui/theme';
+import { Header } from '@/components/shared/Header';
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
+import { Toast } from '@/components/ui/Toast';
+import { Toggle } from '@/components/ui/Toggle';
+import { Wallpaper } from '@/components/wallpaper/Wallpaper';
+import { getFreeTemplates } from '@/constants/templates';
+import { t, type TranslationKey } from '@/i18n';
+import { renderSignature } from '@/services/export/signature-image';
+import { saveToPhotos, shareImage } from '@/services/sharing/share-service';
+import { useSignaturesStore } from '@/store/signatures-store';
+
+const TEMPLATES = getFreeTemplates();
+const TEMPLATE_NAMES: Record<string, TranslationKey> = {
+  'minimal-white': 'wallpaper.white',
+  'elegant-black': 'wallpaper.elegant',
+  'modern-gradient': 'wallpaper.gradient',
+  'colorful-pop': 'wallpaper.pop',
+  'dark-mode': 'wallpaper.night',
+};
+const PREVIEW_WIDTH = 240;
 
 export default function WallpaperEditorScreen() {
+  const { signatureId } = useLocalSearchParams<{ signatureId: string }>();
+  const signature = useSignaturesStore((state) =>
+    state.signatures.find(({ id }) => id === signatureId)
+  );
+  return signature ? <Editor signature={signature} /> : null;
+}
+
+type Notice = { message: string; variant: 'success' | 'error' };
+
+const Editor = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
-  const params = useLocalSearchParams();
-  const signatureId = params.signatureId as string;
-  const { track } = useAnalytics();
+  const theme = useThemeTokens();
+  const insets = useSafeAreaInsets();
+  const styles = useMemo(
+    () => createStyles(theme, insets.bottom),
+    [theme, insets.bottom]
+  );
 
-  const { getById } = useSignaturesStore();
-  const signature = getById(signatureId);
+  const wallpaper = useRef<ViewInstance | null>(null);
+  const [templateId, setTemplateId] = useState(TEMPLATES[0]?.id);
+  const [backgroundUri, setBackgroundUri] = useState<string>();
+  const [strokesUri, setStrokesUri] = useState<string>();
+  const [showName, setShowName] = useState(true);
+  const [showDate, setShowDate] = useState(true);
+  const [showPlace, setShowPlace] = useState(true);
+  const [task, setTask] = useState<'share' | 'download' | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
-  const { isPremium } = usePremium();
-
-  const [showColorPicker, setShowColorPicker] = useState(false);
-  const [showPaywall, setShowPaywall] = useState(false);
-  const [isSharing, setIsSharing] = useState(false);
-  const [toastVisible, setToastVisible] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState<'success' | 'error'>('success');
-
-  const {
-    selectedTemplateId,
-    wallpaperOptions,
-    isGenerating,
-    isSaving,
-    error,
-    selectTemplate,
-    updateOptions,
-    setWallpaperRef,
-    generateWallpaper,
-    saveToGallery,
-    setAsWallpaper,
-  } = useWallpaper({
-    signature: signature!,
-    isPremium,
-  });
+  const screen = Dimensions.get('screen');
+  const scale = PREVIEW_WIDTH / screen.width;
+  const template = TEMPLATES.find(({ id }) => id === templateId);
 
   useEffect(() => {
-    track('screen_viewed', { screen_name: 'Wallpaper Editor' });
-  }, [track]);
-
-  if (!signature) {
-    return (
-      <View style={styles.container}>
-        <Header
-          title="Wallpaper Editor"
-          leftAction={<Text style={styles.backText}>Back</Text>}
-          onLeftPress={() => router.back()}
-        />
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>Signature not found</Text>
-        </View>
-      </View>
-    );
-  }
-
-  const handleSaveToGallery = async () => {
-    const success = await saveToGallery();
-    if (success) {
-      Alert.alert('Success', 'Wallpaper saved to gallery!');
-    } else if (error) {
-      Alert.alert('Error', error);
-    }
-  };
-
-  const handleSetAsWallpaper = async () => {
-    const success = await setAsWallpaper();
-    if (!success && error) {
-      Alert.alert('Error', error);
-    }
-  };
-
-  const handlePremiumRequired = () => {
-    setShowPaywall(true);
-  };
-
-  const handleColorSelect = (
-    colorPreset:
-      (typeof freeColorPresets)[number] | (typeof premiumColorPresets)[number]
-  ) => {
-    // Check if color is premium and user is not premium
-    if (colorPreset.isPremium && !isPremium) {
-      handlePremiumRequired();
-      return;
-    }
-
-    // Clear background image when selecting a color
-    updateOptions({
-      backgroundColor: colorPreset.value,
-      backgroundImage: undefined,
-    });
-    setShowColorPicker(false);
-  };
-
-  const handleImagePick = async () => {
-    // Check if user is premium
-    if (!isPremium) {
-      handlePremiumRequired();
-      return;
-    }
-
-    // Request permissions
-    const permissionResult =
-      await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permissionResult.granted) {
-      Alert.alert(
-        'Permission Required',
-        'Please grant permission to access your photo library.'
+    if (!signature.photoPath && signature.paths?.length) {
+      renderSignature(signature, 'signature').then(setStrokesUri, (error) =>
+        console.error('Wallpaper strokes error:', error)
       );
-      return;
     }
+  }, [signature]);
 
-    // Launch image picker
+  const pickBackground = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [9, 16], // Portrait aspect ratio for wallpaper
+      mediaTypes: ['images'],
       quality: 1,
     });
-
-    if (!result.canceled && result.assets[0]) {
-      // Clear background color when selecting an image
-      updateOptions({
-        backgroundImage: result.assets[0].uri,
-        backgroundColor: undefined,
-      });
-      setShowColorPicker(false);
-    }
+    setBackgroundUri(result.assets?.[0]?.uri ?? backgroundUri);
   };
+
+  // Made again each time, so that it always matches the preview
+  const createImage = () =>
+    captureRef(wallpaper, { format: 'jpg', quality: 0.95 });
 
   const handleShare = async () => {
-    setIsSharing(true);
-
-    track(ANALYTICS_EVENTS.SHARE_OPENED, {
-      content_type: 'wallpaper',
-      template_id: selectedTemplateId,
-      celebrity_name: signature.celebrityName,
-    });
-
+    setTask('share');
     try {
-      // Generate wallpaper first
-      const wallpaperUri = await generateWallpaper();
-
-      if (!wallpaperUri) {
-        setToastType('error');
-        setToastMessage('Failed to generate wallpaper');
-        setToastVisible(true);
-        return;
-      }
-
-      // Share the generated wallpaper
-      const result = await shareImage(wallpaperUri, {
-        dialogTitle: `Share ${signature.celebrityName} Wallpaper`,
-      });
-
-      if (result.success) {
-        track(ANALYTICS_EVENTS.SHARE_COMPLETED, {
-          content_type: 'wallpaper',
-          template_id: selectedTemplateId,
-        });
-
-        setToastType('success');
-        setToastMessage('Wallpaper shared successfully!');
-        setToastVisible(true);
-      } else {
-        setToastType('error');
-        setToastMessage(result.error ?? 'Failed to share wallpaper');
-        setToastVisible(true);
-      }
+      await shareImage(await createImage());
     } catch (error) {
-      setToastType('error');
-      setToastMessage('An error occurred while sharing');
-      setToastVisible(true);
+      console.error('Share wallpaper error:', error);
+      setNotice({ message: t('detail.shareFailed'), variant: 'error' });
     } finally {
-      setIsSharing(false);
+      setTask(null);
     }
   };
+
+  const handleDownload = async () => {
+    setTask('download');
+    try {
+      const isSaved = await saveToPhotos(await createImage());
+      setNotice(
+        isSaved
+          ? { message: t('detail.downloaded'), variant: 'success' }
+          : { message: t('detail.photosDenied'), variant: 'error' }
+      );
+    } catch (error) {
+      console.error('Save wallpaper error:', error);
+      setNotice({ message: t('detail.downloadFailed'), variant: 'error' });
+    } finally {
+      setTask(null);
+    }
+  };
+
+  const toggles = [
+    {
+      label: t('wallpaper.showName'),
+      value: showName,
+      onToggle: setShowName,
+      isUseful: signature.celebrityName !== '',
+    },
+    {
+      label: t('wallpaper.showDate'),
+      value: showDate,
+      onToggle: setShowDate,
+      isUseful: true,
+    },
+    {
+      label: t('wallpaper.showPlace'),
+      value: showPlace,
+      onToggle: setShowPlace,
+      isUseful: signature.location !== undefined,
+    },
+  ].filter(({ isUseful }) => isUseful);
 
   return (
     <View style={styles.container}>
       <Header
-        title="Create Wallpaper"
-        leftAction={<Text style={styles.backText}>Back</Text>}
+        title={t('wallpaper.title')}
+        leftAction={
+          <Icon name="x" size="md" color={theme.colors.text.primary} />
+        }
+        leftLabel={t('selfie.close')}
         onLeftPress={() => router.back()}
       />
-
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Wallpaper Preview */}
-        <WallpaperPreview
-          signature={signature}
-          options={wallpaperOptions}
-          onRefReady={setWallpaperRef}
-        />
-
-        {/* Template Selection */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Choose Template Background</Text>
-          <TemplateCarousel
-            selectedTemplateId={selectedTemplateId}
-            onTemplateSelect={selectTemplate}
-            isPremium={isPremium}
-            onPremiumRequired={handlePremiumRequired}
-          />
-        </View>
-
-        {/* Background Customization */}
-        <View style={styles.section}>
-          <TouchableOpacity
-            style={styles.colorButton}
-            onPress={() => setShowColorPicker(!showColorPicker)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.sectionLabel}>Background</Text>
-            {wallpaperOptions.backgroundImage ? (
-              <View style={styles.imagePreview}>
-                <Text style={styles.imagePreviewText}>Image</Text>
-              </View>
-            ) : (
+      <ScrollView contentContainerStyle={styles.content}>
+        <View
+          style={[
+            styles.frame,
+            { height: screen.height * scale, width: PREVIEW_WIDTH },
+          ]}
+        >
+          {template && (
+            // Full size and only shown smaller: exported at the screen's size
+            <View style={[styles.scaled, { transform: [{ scale }] }]}>
               <View
-                style={[
-                  styles.colorPreview,
-                  {
-                    backgroundColor:
-                      wallpaperOptions.backgroundColor ??
-                      colors.backgroundSecondary,
-                  },
-                ]}
-              />
-            )}
-          </TouchableOpacity>
-
-          {showColorPicker && (
-            <View style={styles.backgroundPicker}>
-              {/* Free Colors */}
-              <Text style={styles.colorGroupLabel}>Free Colors</Text>
-              <View style={styles.colorGrid}>
-                {freeColorPresets.map((preset) => (
-                  <TouchableOpacity
-                    key={preset.id}
-                    style={[
-                      styles.colorOption,
-                      { backgroundColor: preset.value },
-                      preset.value === wallpaperOptions.backgroundColor &&
-                        styles.colorOptionSelected,
-                    ]}
-                    onPress={() => handleColorSelect(preset)}
-                    activeOpacity={0.7}
-                  />
-                ))}
-              </View>
-
-              {/* Premium Colors */}
-              <Text style={styles.colorGroupLabel}>Premium Colors</Text>
-              <View style={styles.colorGrid}>
-                {premiumColorPresets.map((preset) => (
-                  <TouchableOpacity
-                    key={preset.id}
-                    style={[
-                      styles.colorOption,
-                      { backgroundColor: preset.value },
-                      preset.value === wallpaperOptions.backgroundColor &&
-                        styles.colorOptionSelected,
-                    ]}
-                    onPress={() => handleColorSelect(preset)}
-                    activeOpacity={0.7}
-                  >
-                    {!isPremium && (
-                      <View style={styles.premiumBadge}>
-                        <Text style={styles.premiumBadgeText}>PRO</Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              {/* Image from Gallery */}
-              <Text style={styles.colorGroupLabel}>Custom Image</Text>
-              <TouchableOpacity
-                style={[
-                  styles.imagePickerButton,
-                  wallpaperOptions.backgroundImage &&
-                    styles.imagePickerButtonSelected,
-                ]}
-                onPress={() => void handleImagePick()}
-                activeOpacity={0.7}
+                ref={wallpaper}
+                collapsable={false}
+                style={{ height: screen.height, width: screen.width }}
               >
-                <Text style={styles.imagePickerButtonText}>
-                  {wallpaperOptions.backgroundImage
-                    ? 'Change Image'
-                    : 'Choose from Gallery'}
-                </Text>
-                {!isPremium && (
-                  <View style={styles.premiumBadge}>
-                    <Text style={styles.premiumBadgeText}>PRO</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
+                <Wallpaper
+                  signature={signature}
+                  template={template}
+                  width={screen.width}
+                  height={screen.height}
+                  strokesUri={strokesUri}
+                  backgroundUri={backgroundUri}
+                  showName={showName}
+                  showDate={showDate}
+                  showPlace={showPlace}
+                />
+              </View>
             </View>
           )}
         </View>
 
-        {/* Toggle Options */}
-        <View style={styles.section}>
-          <View style={styles.toggleRow}>
-            <Text style={styles.toggleLabel}>Show Date</Text>
-            <Switch
-              value={wallpaperOptions.showDate}
-              onValueChange={(value) => updateOptions({ showDate: value })}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.background}
+        <View style={styles.templates}>
+          {TEMPLATES.map(({ id, style }) => (
+            <Pressable
+              key={id}
+              onPress={() => setTemplateId(id)}
+              style={[
+                styles.template,
+                {
+                  backgroundColor:
+                    style.gradient?.colors[0] ?? style.backgroundColor,
+                },
+                id === templateId && styles.templateSelected,
+              ]}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: id === templateId }}
+              accessibilityLabel={t(TEMPLATE_NAMES[id] ?? 'wallpaper.style')}
+            >
+              <Text style={[styles.sample, { color: style.textColor }]}>
+                Aa
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Button
+          title={
+            backgroundUri ? t('wallpaper.removeImage') : t('wallpaper.image')
+          }
+          onPress={() =>
+            backgroundUri ? setBackgroundUri(undefined) : void pickBackground()
+          }
+          variant="ghost"
+          size="small"
+        />
+
+        {toggles.map(({ label, value, onToggle }) => (
+          <View key={label} style={styles.row}>
+            <Text style={styles.label}>{label}</Text>
+            <Toggle
+              value={value}
+              onToggle={onToggle}
+              accessibilityLabel={label}
             />
           </View>
+        ))}
 
-          <View style={styles.toggleRow}>
-            <Text style={styles.toggleLabel}>Show Location</Text>
-            <Switch
-              value={wallpaperOptions.showLocation}
-              onValueChange={(value) => updateOptions({ showLocation: value })}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.background}
-              disabled={!signature.location}
-            />
-          </View>
-        </View>
-
-        {/* Error Message */}
-        {error && <Text style={styles.errorText}>{error}</Text>}
-
-        {/* Action Buttons */}
-        <View style={styles.actions}>
-          <Button
-            title="📤 Share Wallpaper"
-            onPress={() => void handleShare()}
-            variant="secondary"
-            disabled={isGenerating || isSaving || isSharing}
-            loading={isSharing}
-            fullWidth
-            style={styles.actionButton}
-          />
-          <Button
-            title="Save to Gallery"
-            onPress={() => void handleSaveToGallery()}
-            variant="secondary"
-            disabled={isGenerating || isSaving || isSharing}
-            loading={isSaving}
-            fullWidth
-            style={styles.actionButton}
-          />
-          <Button
-            title="Set as Wallpaper"
-            onPress={() => void handleSetAsWallpaper()}
-            variant="primary"
-            disabled={isGenerating || isSaving || isSharing}
-            fullWidth
-            style={styles.actionButton}
-          />
-        </View>
-
-        {/* Info Text */}
-        <Text style={styles.infoText}>
-          💡 Tip: Premium users get HD quality wallpapers and access to 15+
-          exclusive templates
-        </Text>
+        <Button
+          title={t('detail.download')}
+          onPress={() => void handleDownload()}
+          variant="action"
+          disabled={task !== null}
+          loading={task === 'download'}
+          fullWidth
+        />
+        <Button
+          title={t('detail.share')}
+          onPress={() => void handleShare()}
+          variant="secondary"
+          disabled={task !== null}
+          loading={task === 'share'}
+          fullWidth
+        />
+        <Text style={styles.hint}>{t('wallpaper.howTo')}</Text>
       </ScrollView>
-
-      {/* Toast notification */}
       <Toast
-        visible={toastVisible}
-        message={toastMessage}
-        variant={toastType}
-        onHide={() => setToastVisible(false)}
-      />
-
-      {/* Paywall Modal */}
-      <PaywallModal
-        visible={showPaywall}
-        onClose={() => setShowPaywall(false)}
-        feature="Premium Templates"
+        visible={notice !== null}
+        message={notice?.message ?? ''}
+        variant={notice?.variant}
+        onHide={() => setNotice(null)}
       />
     </View>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  actionButton: {
-    marginBottom: 0,
-  },
-  actions: {
-    gap: spacing.md,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.md,
-  },
-  backText: {
-    ...typography.body,
-    color: colors.primary,
-  },
-  backgroundPicker: {
-    marginTop: spacing.md,
-  },
-  colorButton: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  colorGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  colorGroupLabel: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontFamily: fonts.semibold,
-    marginBottom: spacing.xs,
-    marginTop: spacing.sm,
-    textTransform: 'uppercase',
-  },
-  colorOption: {
-    borderColor: colors.border,
-    borderRadius: 25,
-    borderWidth: 2,
-    height: 50,
-    width: 50,
-  },
-  colorOptionSelected: {
-    borderColor: colors.primary,
-    borderWidth: 3,
-  },
-  colorPreview: {
-    borderColor: colors.border,
-    borderRadius: 20,
-    borderWidth: 2,
-    height: 40,
-    width: 40,
-  },
-  container: {
-    backgroundColor: colors.backgroundSecondary,
-    flex: 1,
-  },
-  errorContainer: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
-  },
-  errorText: {
-    ...typography.body,
-    color: colors.error,
-    textAlign: 'center',
-  },
-  imagePickerButton: {
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-    borderRadius: 12,
-    borderWidth: 2,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    position: 'relative',
-  },
-  imagePickerButtonSelected: {
-    borderColor: colors.primary,
-    borderWidth: 3,
-  },
-  imagePickerButtonText: {
-    ...typography.body,
-    color: colors.text,
-    fontFamily: fonts.semibold,
-  },
-  imagePreview: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderColor: colors.border,
-    borderRadius: 20,
-    borderWidth: 2,
-    height: 40,
-    justifyContent: 'center',
-    width: 80,
-  },
-  imagePreviewText: {
-    ...typography.caption,
-    color: colors.textInverse,
-    fontFamily: fonts.semibold,
-  },
-  infoText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    textAlign: 'center',
-  },
-  premiumBadge: {
-    backgroundColor: colors.accent,
-    borderRadius: 8,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-    position: 'absolute',
-    right: 2,
-    top: 2,
-  },
-  premiumBadgeText: {
-    ...typography.caption,
-    color: colors.textOnLight,
-    fontFamily: fonts.bold,
-    fontSize: 8,
-  },
-  scrollContent: {
-    paddingBottom: spacing.xl,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  section: {
-    marginBottom: spacing.lg,
-    paddingHorizontal: spacing.md,
-  },
-  sectionLabel: {
-    ...typography.label,
-    color: colors.text,
-    marginBottom: spacing.sm,
-  },
-  toggleLabel: {
-    ...typography.body,
-    color: colors.text,
-  },
-  toggleRow: {
-    alignItems: 'center',
-    borderBottomColor: colors.borderLight,
-    borderBottomWidth: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.sm,
-  },
-});
+const createStyles = (
+  { colors, tokens }: ReturnType<typeof useThemeTokens>,
+  bottomInset: number
+) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: colors.surface.background,
+      flex: 1,
+    },
+    content: {
+      gap: tokens.spacing.sm,
+      padding: tokens.spacing.sm,
+      paddingBottom: tokens.spacing.md + bottomInset,
+    },
+    frame: {
+      alignSelf: 'center',
+      borderColor: colors.border.contour,
+      borderRadius: tokens.radii.generous,
+      borderWidth: tokens.contour.thick,
+      boxSizing: 'content-box',
+      overflow: 'hidden',
+    },
+    hint: {
+      color: colors.text.secondary,
+      fontFamily: tokens.typography.legal.fontFamily,
+      fontSize: tokens.typography.legal.fontSize,
+      lineHeight: tokens.typography.legal.lineHeight,
+      textAlign: 'center',
+    },
+    label: {
+      color: colors.text.primary,
+      flex: 1,
+      fontFamily: tokens.typography.body.fontFamily,
+      fontSize: tokens.typography.body.fontSize,
+    },
+    row: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      minHeight: tokens.layout.touchTarget,
+    },
+    sample: {
+      fontFamily: tokens.fonts.bold,
+      fontSize: tokens.typography.body.fontSize,
+    },
+    scaled: {
+      transformOrigin: 'top left',
+    },
+    template: {
+      alignItems: 'center',
+      borderColor: colors.border.contour,
+      borderRadius: tokens.radii.mild,
+      borderWidth: tokens.contour.thin,
+      height: 52,
+      justifyContent: 'center',
+      width: 52,
+    },
+    templateSelected: {
+      borderColor: colors.brand.action,
+      borderWidth: 5,
+    },
+    templates: {
+      flexDirection: 'row',
+      gap: tokens.spacing.xs,
+      justifyContent: 'center',
+    },
+  });
