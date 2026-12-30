@@ -44,6 +44,8 @@ yarn-error.log
 coverage/
 
 # Build
+apps/mobile/ios/
+apps/mobile/android/
 ios/Pods/
 ios/build/
 android/build/
@@ -55,6 +57,6 @@ android/.gradle/
 credentials.json
 
 # Monorepo
+*.tsbuildinfo
 .turbo/
 package.json.backup
-pnpm-lock.yaml

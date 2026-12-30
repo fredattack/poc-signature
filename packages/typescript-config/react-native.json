@@ -4,9 +4,13 @@
   "extends": "./base.json",
   "compilerOptions": {
     "jsx": "react-native",
-    "lib": ["ES2020"],
-    "module": "commonjs",
-    "moduleResolution": "node",
-    "types": ["react-native", "jest"]
+    "lib": [
+      "ES2022"
+    ],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "target": "ES2022",
+    "declaration": false,
+    "declarationMap": false
   }
 }

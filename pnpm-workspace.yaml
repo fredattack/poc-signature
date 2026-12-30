@@ -1,3 +1,9 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# One version of the React types: libraries that do not declare them
+# as a peer would otherwise pick up any hoisted version.
+overrides:
+  '@types/react': ~19.3.4
+  '@types/react-dom': ~19.3.0
