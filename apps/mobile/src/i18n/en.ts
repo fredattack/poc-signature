@@ -82,6 +82,7 @@ export const en: Dictionary = {
     trialText: 'With your real star, it’s the same.',
     title: 'You got it, for real!',
     text: 'A signed selfie, just for you.',
+    textBlank: 'An autograph, just for you.',
     keep: 'Keep this memory',
     signed: 'Both',
     photo: 'Photo',

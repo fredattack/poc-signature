@@ -80,6 +80,7 @@ export const fr = {
     trialText: 'Avec ta vraie star, ce sera pareil.',
     title: 'Tu l’as, pour de vrai !',
     text: 'Un selfie signé, rien que pour toi.',
+    textBlank: 'Un autographe, rien que pour toi.',
     keep: 'Garder ce souvenir',
     signed: 'Les deux',
     photo: 'Photo',

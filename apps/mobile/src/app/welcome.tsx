@@ -1,7 +1,7 @@
 // First screen of a first visit: what the app does, in one picture
 
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, {
   Easing,
@@ -14,11 +14,10 @@ import Animated, {
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton, TextLink } from '@/components/design/Buttons';
 import { DemoSelfie } from '@/components/design/DemoSelfie';
+import { Logo } from '@/components/design/Logo';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { Polaroid, Sticker } from '@/components/design/Pieces';
 import { Screen, useStage } from '@/components/design/Screen';
-import { APP_NAME } from '@/constants/app';
-import { brandFont } from '@/theme';
 import { t } from '@/i18n';
 import { useStart } from '@/lib/navigation';
 import { isCloudAvailable } from '@/services/cloud/api';
@@ -43,7 +42,9 @@ const Welcome = () => {
     <View
       style={[styles.page, { paddingBottom: bottom - 12, paddingTop: top }]}
     >
-      <Text style={styles.name}>{APP_NAME}</Text>
+      <View style={styles.logo}>
+        <Logo height={48} outlined />
+      </View>
       <SignedPicture />
       <View style={styles.bottom}>
         <OutlinedText
@@ -143,12 +144,11 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     paddingHorizontal: 24,
   },
-  name: {
-    color: palette.ink,
-    fontFamily: brandFont,
-    fontSize: 20,
-    letterSpacing: -0.6,
-    textAlign: 'center',
+  logo: {
+    alignItems: 'center',
+    // The drawing has air around the letters
+    marginBottom: -12,
+    marginTop: -10,
   },
   page: {
     flex: 1,

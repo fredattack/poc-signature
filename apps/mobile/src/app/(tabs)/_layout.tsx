@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useNavigation, useSegments } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { FloatingBar } from '@/components/design/FloatingBar';
 
@@ -6,6 +7,18 @@ import { FloatingBar } from '@/components/design/FloatingBar';
 export const unstable_settings = { initialRouteName: 'index' };
 
 export default function TabsLayout() {
+  const navigation = useNavigation();
+  const [group, page] = useSegments() as string[];
+
+  // Only the wall is dark
+  useEffect(() => {
+    if (group === '(tabs)') {
+      navigation.setOptions({
+        statusBarStyle: page === 'gallery' ? 'light' : 'dark',
+      });
+    }
+  }, [group, navigation, page]);
+
   return (
     <Tabs
       screenOptions={{ headerShown: false }}

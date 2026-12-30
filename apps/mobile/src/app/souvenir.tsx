@@ -80,7 +80,13 @@ const Souvenir = ({
           {t(isTrial ? 'souvenir.trialTitle' : 'souvenir.title')}
         </Text>
         <Text style={[text.body, styles.centered, { color: palette.ink }]}>
-          {t(isTrial ? 'souvenir.trialText' : 'souvenir.text')}
+          {t(
+            isTrial
+              ? 'souvenir.trialText'
+              : drawing.photoPath
+                ? 'souvenir.text'
+                : 'souvenir.textBlank'
+          )}
         </Text>
       </View>
       <View style={styles.middle}>

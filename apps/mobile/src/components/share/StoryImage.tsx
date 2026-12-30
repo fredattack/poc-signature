@@ -1,13 +1,12 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import type { Signature } from '@signature/shared/types';
 import { palette } from '@signature/ui/theme';
 import { Backdrop, type BackdropName } from '@/components/design/Backdrop';
+import { Logo } from '@/components/design/Logo';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { Polaroid } from '@/components/design/Pieces';
-import { APP_NAME } from '@/constants/app';
-import { brandFont } from '@/theme';
 import { t } from '@/i18n';
 
 /** The image is drawn for this width, then enlarged to the size asked. */
@@ -99,20 +98,18 @@ export const StoryImage = ({
               ]
         }
       />
-      <Text
+      <View
         style={[
           styles.name,
           {
             borderRadius: 20 * unit,
             bottom: 10 * unit,
-            fontSize: 13 * unit,
             paddingHorizontal: 10 * unit,
-            paddingVertical: 2 * unit,
           },
         ]}
       >
-        {APP_NAME}
-      </Text>
+        <Logo height={26 * unit} />
+      </View>
     </View>
   );
 };
@@ -150,8 +147,6 @@ const styles = StyleSheet.create({
   name: {
     alignSelf: 'center',
     backgroundColor: palette.blanc,
-    color: palette.ink,
-    fontFamily: brandFont,
     overflow: 'hidden',
     position: 'absolute',
   },

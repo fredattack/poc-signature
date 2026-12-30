@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useIsFocused, useNavigation } from 'expo-router';
+import { useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '@signature/ui/theme';
 import { Backdrop, type BackdropName } from './Backdrop';
@@ -79,18 +79,12 @@ export const Screen = ({ background, center, children }: ScreenProps) => {
   );
 };
 
-/** The pages of the bar share one screen of the stack, which holds the option. */
+/** The pages of the bar share one screen of the stack: their layout does it. */
 const useStatusBar = (isLight: boolean) => {
   const navigation = useNavigation();
-  const isFocused = useIsFocused();
   useEffect(() => {
-    if (isFocused) {
-      const isTab = navigation.getState()?.type === 'tab';
-      (isTab ? navigation.getParent() : navigation)?.setOptions({
-        statusBarStyle: isLight ? 'light' : 'dark',
-      });
-    }
-  }, [isFocused, isLight, navigation]);
+    navigation.setOptions({ statusBarStyle: isLight ? 'light' : 'dark' });
+  }, [isLight, navigation]);
 };
 
 const styles = StyleSheet.create({

@@ -8,6 +8,7 @@ import {
   Linking,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
   type ViewInstance,
 } from 'react-native';
@@ -347,6 +348,8 @@ const Controls = ({
 
 /** No camera: the star can still sign. */
 const Denied = () => {
+  const { height } = useWindowDimensions();
+  const isShort = height < 740;
   const { top, bottom } = useStage();
   const { sign, close } = useNavigation();
   return (
@@ -356,11 +359,11 @@ const Denied = () => {
       </TopBar>
       <View style={[styles.denied, { marginTop: -top / 4 }]}>
         <View>
-          <Polaroid imageWidth={210}>
+          <Polaroid imageWidth={isShort ? 160 : 210}>
             <OutlinedText
               lines={[{ text: 'Léo Vasco', color: palette.encreSignature }]}
-              width={210}
-              size={48}
+              width={isShort ? 160 : 210}
+              size={isShort ? 36 : 48}
               outline={0}
               fontFamily={fonts.handwriting}
               lineHeight={1.3}
@@ -368,8 +371,8 @@ const Denied = () => {
               isHeader={false}
             />
           </Polaroid>
-          <View style={styles.deniedMascot}>
-            <Mascot size={156} />
+          <View style={[styles.deniedMascot, isShort && styles.deniedShort]}>
+            <Mascot size={isShort ? 120 : 156} />
           </View>
         </View>
         <Text style={[text.title, styles.centered]} accessibilityRole="header">
@@ -417,6 +420,9 @@ const styles = StyleSheet.create({
     bottom: -30,
     position: 'absolute',
     right: -70,
+  },
+  deniedShort: {
+    bottom: 0,
   },
   flash: {
     ...StyleSheet.absoluteFill,

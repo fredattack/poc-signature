@@ -8,6 +8,11 @@
     "userInterfaceStyle": "light",
     "assetBundlePatterns": ["**/*"],
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
       "supportsTablet": true,
       "bundleIdentifier": "com.signatureapp.app",
       "infoPlist": {
@@ -24,7 +29,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-mono.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundImage": "./assets/adaptive-icon-background.png",
+        "backgroundColor": "#EC4899"
       },
       "package": "com.signatureapp.app",
       "permissions": ["ACCESS_COARSE_LOCATION", "android.permission.CAMERA"],
