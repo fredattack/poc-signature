@@ -67,9 +67,8 @@ export const useSignature = (
   const [currentColor, setCurrentColor] =
     useState<SignatureColor>(initialColor);
   const [backgroundColor, setBackgroundColor] = useState<string | undefined>();
-  const [canvasRef, setCanvasRef] = useState<React.RefObject<ViewInstance | null> | null>(
-    null
-  );
+  const [canvasRef, setCanvasRef] =
+    useState<React.RefObject<ViewInstance | null> | null>(null);
 
   // Form state
   const [celebrityName, setCelebrityName] = useState('');

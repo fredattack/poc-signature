@@ -30,6 +30,7 @@ import { STORAGE_KEYS } from '@/utils/constants';
 import { colors } from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
+import { fonts } from '@signature/ui/theme';
 
 const { width } = Dimensions.get('window');
 const SLIDES_COUNT = 3;
@@ -201,6 +202,6 @@ const styles = StyleSheet.create({
   skipText: {
     ...typography.body,
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
 });

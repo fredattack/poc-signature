@@ -12,7 +12,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import { useThemeTokens } from '@signature/ui/theme';
+import { fonts, useThemeTokens } from '@signature/ui/theme';
 
 export interface InputProps extends TextInputProps {
   label?: string;
@@ -170,26 +170,25 @@ export const Input: React.FC<InputProps> = ({
 const createStyles = ({
   colors,
   tokens,
-  mode,
 }: ReturnType<typeof useThemeTokens>) => {
   const labelTypography = {
+    fontFamily: fonts.semibold,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: '500' as const,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
   const bodyTypography = {
+    fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: tokens.typography.body.fontWeight,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 
   const captionTypography = {
+    fontFamily: tokens.typography.caption.fontFamily,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: tokens.typography.caption.fontWeight,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
@@ -218,12 +217,9 @@ const createStyles = ({
     inputContainer: {
       alignItems: 'center',
       backgroundColor: colors.surface.card,
-      borderColor:
-        mode === 'dark'
-          ? 'rgba(244, 244, 244, 0.16)'
-          : 'rgba(35, 35, 35, 0.12)',
+      borderColor: colors.border.contour,
       borderRadius: tokens.radii.mild,
-      borderWidth: 1,
+      borderWidth: tokens.contour.thin,
       flexDirection: 'row',
       height: tokens.layout.inputHeight,
     },

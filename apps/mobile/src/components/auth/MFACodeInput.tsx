@@ -5,7 +5,13 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -13,7 +19,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { typography } from '@/constants/typography';
-import { tokens } from '@/theme/tokens';
+import { fonts, tokens } from '@/theme/tokens';
 
 export interface MFACodeInputProps {
   value: string;
@@ -178,7 +184,7 @@ const styles = StyleSheet.create({
   digitText: {
     color: tokens.colors.text.primary,
     fontSize: tokens.typography.displayM.fontSize,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: tokens.typography.displayM.lineHeight,
     letterSpacing: tokens.typography.displayM.letterSpacing,
   },
@@ -192,7 +198,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: tokens.colors.feedback.critical,
     fontSize: typography.caption.fontSize,
-    fontWeight: typography.caption.fontWeight,
+    fontFamily: typography.caption.fontFamily,
     lineHeight: typography.caption.lineHeight,
     letterSpacing: typography.caption.letterSpacing,
     marginTop: tokens.spacing.sm,

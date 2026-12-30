@@ -63,10 +63,7 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
     >
       <Animated.View style={[styles.overlay, animatedStyle]}>
         <View style={styles.container}>
-          <ActivityIndicator
-            size="large"
-            color={tokens.colors.brand.primary}
-          />
+          <ActivityIndicator size="large" color={tokens.colors.brand.primary} />
           {message && <Text style={styles.message}>{message}</Text>}
         </View>
       </Animated.View>
@@ -84,7 +81,7 @@ const styles = StyleSheet.create({
   message: {
     color: tokens.colors.text.primary,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
+    fontFamily: typography.body.fontFamily,
     lineHeight: typography.body.lineHeight,
     letterSpacing: typography.body.letterSpacing,
     marginTop: tokens.spacing.md,
@@ -92,7 +89,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: tokens.colors.overlay.dark,
     flex: 1,
     justifyContent: 'center',
   },

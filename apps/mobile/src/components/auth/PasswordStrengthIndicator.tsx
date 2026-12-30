@@ -14,7 +14,7 @@ import Animated, {
 import { PasswordStrength } from '@signature/shared/types';
 import { calculatePasswordStrength } from '@signature/shared/utils';
 import { typography } from '@/constants/typography';
-import { tokens } from '@/theme/tokens';
+import { fonts, tokens } from '@/theme/tokens';
 
 export interface PasswordStrengthIndicatorProps {
   password: string;
@@ -119,6 +119,7 @@ const styles = StyleSheet.create({
   },
   feedbackText: {
     color: tokens.colors.text.tertiary,
+    fontFamily: fonts.regular,
     fontSize: typography.caption.fontSize,
     lineHeight: typography.caption.lineHeight,
     letterSpacing: typography.caption.letterSpacing,
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
   },
   strengthLabel: {
     fontSize: typography.caption.fontSize,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     lineHeight: typography.caption.lineHeight,
     letterSpacing: typography.caption.letterSpacing,
     marginTop: tokens.spacing.micro,

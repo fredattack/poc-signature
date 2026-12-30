@@ -24,7 +24,7 @@ import Animated, {
 import * as Haptics from 'expo-haptics';
 import { Icon } from '@/components/ui/Icon';
 import { typography } from '@/constants/typography';
-import { tokens } from '@/theme/tokens';
+import { fonts, tokens } from '@/theme/tokens';
 
 export interface AuthInputProps extends Omit<TextInputProps, 'onChange'> {
   label: string;
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: tokens.colors.feedback.critical,
     fontSize: typography.caption.fontSize,
-    fontWeight: typography.caption.fontWeight,
+    fontFamily: typography.caption.fontFamily,
     lineHeight: typography.caption.lineHeight,
     letterSpacing: typography.caption.letterSpacing,
     marginTop: tokens.spacing.micro,
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   helperText: {
     color: tokens.colors.text.tertiary,
     fontSize: typography.caption.fontSize,
-    fontWeight: typography.caption.fontWeight,
+    fontFamily: typography.caption.fontFamily,
     lineHeight: typography.caption.lineHeight,
     letterSpacing: typography.caption.letterSpacing,
     marginTop: tokens.spacing.micro,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.text.primary,
     flex: 1,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
+    fontFamily: typography.body.fontFamily,
     lineHeight: typography.body.lineHeight,
     letterSpacing: typography.body.letterSpacing,
     paddingHorizontal: tokens.spacing.sm,
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     alignItems: 'center',
     backgroundColor: tokens.colors.surface.card,
-    borderRadius: tokens.radii.regular,
+    borderRadius: tokens.radii.mild,
     flexDirection: 'row',
     height: tokens.layout.inputHeight,
     ...tokens.elevation.level1,
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   label: {
     color: tokens.colors.text.primary,
     fontSize: typography.bodySmall.fontSize,
-    fontWeight: '500',
+    fontFamily: fonts.semibold,
     lineHeight: typography.bodySmall.lineHeight,
     letterSpacing: typography.bodySmall.letterSpacing,
     marginBottom: tokens.spacing.xs,

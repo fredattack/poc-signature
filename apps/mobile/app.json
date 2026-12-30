@@ -44,7 +44,8 @@
           "imageWidth": 200,
           "backgroundColor": "#ffffff"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "scheme": "signatureapp",
     "extra": {

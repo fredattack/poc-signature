@@ -7,7 +7,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { useThemeTokens } from '@signature/ui/theme';
+import { fonts, useThemeTokens } from '@signature/ui/theme';
 
 export interface ModalProps {
   visible: boolean;
@@ -84,9 +84,9 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const titleTypography = {
+    fontFamily: fonts.semibold,
     fontSize: tokens.typography.headingS.fontSize,
     lineHeight: tokens.typography.headingS.lineHeight,
-    fontWeight: '600' as const,
     letterSpacing: tokens.typography.headingS.letterSpacing,
   };
 
@@ -100,7 +100,9 @@ const createStyles = ({
     },
     container: {
       backgroundColor: colors.surface.card,
+      borderColor: colors.border.contour,
       borderRadius: tokens.radii.generous,
+      borderWidth: tokens.contour.thin,
       maxWidth: 400,
       padding: tokens.spacing.lg,
       width: '100%',

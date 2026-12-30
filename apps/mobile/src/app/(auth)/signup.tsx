@@ -21,7 +21,7 @@ import {
 } from '@/components/auth';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { typography } from '@/constants/typography';
-import { tokens } from '@/theme/tokens';
+import { fonts, tokens } from '@/theme/tokens';
 import {
   validateEmail,
   validateName,
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   },
   termsLink: {
     color: tokens.colors.brand.primary,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   termsText: {
     ...typography.bodySmall,

@@ -1,4 +1,4 @@
-import { colors as tokenColors } from '../theme/tokens';
+import { palette, colors as tokenColors } from '../theme/tokens';
 
 // Backwards-compatible palette mapping to 2025 design tokens
 export const colors = {
@@ -7,15 +7,15 @@ export const colors = {
   primaryLight: tokenColors.brand.primaryTint,
   primaryDark: tokenColors.brand.primaryShade,
   secondary: tokenColors.brand.secondary,
-  secondaryLight: tokenColors.brand.secondaryTint,
-  secondaryDark: tokenColors.brand.secondaryShade,
+  secondaryLight: tokenColors.brand.secondary,
+  secondaryDark: tokenColors.brand.secondary,
   accent: tokenColors.brand.accent,
-  accentLight: tokenColors.brand.accentTint,
-  accentDark: tokenColors.brand.accentShade,
+  accentLight: tokenColors.brand.accent,
+  accentDark: tokenColors.brand.accent,
 
   // Background colors
   background: tokenColors.surface.background,
-  backgroundSecondary: tokenColors.surface.background, // Pearl gray #E6E6E6 (not white!)
+  backgroundSecondary: tokenColors.surface.background,
   backgroundTertiary: tokenColors.surface.backgroundShade,
   backgroundDark: tokenColors.surface.backgroundDark,
   backgroundDarkCard: tokenColors.surface.cardDark,
@@ -29,54 +29,58 @@ export const colors = {
   textInverseSecondary: tokenColors.text.inverseSecondary,
   textInverseTertiary: tokenColors.text.inverseTertiary,
 
+  textOnLight: tokenColors.text.onLight,
+
   // Borders & overlays
-  border: 'rgba(35, 35, 35, 0.12)',
-  borderLight: 'rgba(35, 35, 35, 0.08)',
-  borderMuted: 'rgba(35, 35, 35, 0.08)',
-  borderDark: 'rgba(244, 244, 244, 0.16)',
+  contour: tokenColors.border.contour,
+  border: tokenColors.border.subtle,
+  borderLight: tokenColors.border.subtle,
+  borderMuted: tokenColors.border.subtle,
+  borderDark: 'rgba(255, 255, 255, 0.16)',
   overlay: tokenColors.overlay.medium,
   overlayLight: tokenColors.overlay.light,
 
   // Status colors
   success: tokenColors.feedback.success,
-  successLight: tokenColors.feedback.successTint,
-  successDark: tokenColors.feedback.successShade,
+  successLight: tokenColors.feedback.success,
+  successDark: tokenColors.feedback.success,
   warning: tokenColors.feedback.warning,
-  warningLight: tokenColors.feedback.warningTint,
-  warningDark: tokenColors.feedback.warningShade,
+  warningLight: tokenColors.feedback.warning,
+  warningDark: tokenColors.feedback.warning,
   error: tokenColors.feedback.critical,
-  errorLight: tokenColors.feedback.criticalTint,
-  errorDark: tokenColors.feedback.criticalShade,
+  errorLight: tokenColors.feedback.critical,
+  errorDark: tokenColors.feedback.critical,
   info: tokenColors.feedback.info,
 } as const;
 
 export type ColorKey = keyof typeof colors;
 
-// Wallpaper template color presets aligned with brand palette
+// Wallpaper background presets. These are user content, not interface colors:
+// keep the values stable so that saved wallpapers do not change.
 // Free colors available to all users
 export const freeColorPresets = [
   {
     id: 'sage',
     name: 'Sauge',
-    value: tokenColors.brand.primary,
+    value: palette.sauge500,
     isPremium: false,
   },
   {
     id: 'beige',
     name: 'Beige',
-    value: tokenColors.brand.secondary,
+    value: palette.beige,
     isPremium: false,
   },
   {
     id: 'water',
     name: 'Eau',
-    value: tokenColors.brand.accent,
+    value: palette.eau,
     isPremium: false,
   },
   {
     id: 'pearl',
     name: 'Perle',
-    value: tokenColors.surface.background,
+    value: '#F2F4ED',
     isPremium: false,
   },
 ] as const;
@@ -86,25 +90,25 @@ export const premiumColorPresets = [
   {
     id: 'graphite',
     name: 'Graphite',
-    value: tokenColors.surface.backgroundDark,
+    value: '#232323',
     isPremium: true,
   },
   {
     id: 'success',
     name: 'Succès',
-    value: tokenColors.feedback.success,
+    value: '#6F7F43',
     isPremium: true,
   },
   {
     id: 'warning',
     name: 'Alerte',
-    value: tokenColors.feedback.warning,
+    value: '#D9A441',
     isPremium: true,
   },
   {
     id: 'critical',
     name: 'Critique',
-    value: tokenColors.feedback.critical,
+    value: '#B86445',
     isPremium: true,
   },
   {

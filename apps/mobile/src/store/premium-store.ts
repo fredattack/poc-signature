@@ -8,7 +8,10 @@
 import { create } from 'zustand';
 import { Linking } from 'react-native';
 import { subscriptionsApi } from '@signature/shared/api';
-import type { BackendSubscription, SubscriptionPlan } from '@/types/backend.types';
+import type {
+  BackendSubscription,
+  SubscriptionPlan,
+} from '@/types/backend.types';
 import { asyncStorage } from '../services/storage/async-storage';
 
 // ============================================================================

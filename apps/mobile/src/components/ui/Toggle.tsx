@@ -125,9 +125,9 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const labelTypography = {
+    fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: tokens.typography.body.fontWeight,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 

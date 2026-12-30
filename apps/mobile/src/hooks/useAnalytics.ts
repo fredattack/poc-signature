@@ -37,12 +37,7 @@ export const useAnalytics = () => {
   const trackSignatureEvent = useCallback(
     (
       action:
-        | 'started'
-        | 'saved'
-        | 'cleared'
-        | 'viewed'
-        | 'deleted'
-        | 'save_failed',
+        'started' | 'saved' | 'cleared' | 'viewed' | 'deleted' | 'save_failed',
       properties?: Record<string, unknown>
     ) => {
       const eventMap = {

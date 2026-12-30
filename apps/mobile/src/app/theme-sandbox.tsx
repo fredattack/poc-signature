@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useThemeTokens } from '@signature/ui/theme';
+import { fonts, useThemeTokens } from '@signature/ui/theme';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -55,16 +55,16 @@ const TypographyPreview = memo(
         <Text
           style={{
             color: colors.text.primary,
+            fontFamily: token.fontFamily,
             fontSize: token.fontSize,
             lineHeight: token.lineHeight,
-            fontWeight: token.fontWeight,
             letterSpacing: token.letterSpacing,
           }}
         >
           {label}
         </Text>
         <Text style={[styles.metaValue, { marginTop: 4, color: metaColor }]}>
-          {`${token.fontSize}/${token.lineHeight} — ${token.fontWeight} — tracking ${token.tracking}%`}
+          {`${token.fontSize}/${token.lineHeight} — ${token.fontFamily} — tracking ${token.tracking}%`}
         </Text>
       </View>
     );
@@ -72,9 +72,8 @@ const TypographyPreview = memo(
 );
 
 export default function ThemeSandboxScreen() {
-  const { colors, tokens, mode } = useThemeTokens();
-  const swatchBorder =
-    mode === 'dark' ? 'rgba(244, 244, 244, 0.16)' : 'rgba(0,0,0,0.08)';
+  const { colors, tokens } = useThemeTokens();
+  const swatchBorder = colors.border.subtle;
   const [inputValue, setInputValue] = useState('John Doe');
   const [toastState, setToastState] = useState<{
     visible: boolean;
@@ -296,8 +295,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   componentLabel: {
+    fontFamily: fonts.semibold,
     fontSize: 14,
-    fontWeight: '500',
     marginBottom: 12,
   },
   container: {
@@ -305,16 +304,17 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   heading: {
+    fontFamily: fonts.semibold,
     fontSize: 20,
-    fontWeight: '600',
     marginBottom: 12,
   },
   metaLabel: {
+    fontFamily: fonts.semibold,
     fontSize: 14,
-    fontWeight: '500',
     textTransform: 'capitalize',
   },
   metaValue: {
+    fontFamily: fonts.regular,
     fontSize: 13,
   },
   section: {

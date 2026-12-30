@@ -26,7 +26,7 @@ import { useAnalytics } from '@/hooks/useAnalytics';
 import { useHaptics } from '@/hooks/useHaptics';
 import { useOrientation } from '@/hooks/useOrientation';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
-import { useThemeTokens } from '@signature/ui/theme';
+import { fonts, useThemeTokens } from '@signature/ui/theme';
 
 // Custom canvas height for single-page layout (no scroll)
 const COMPACT_CANVAS_HEIGHT = 280;
@@ -445,8 +445,8 @@ const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
       gap: 4,
     },
     backButtonText: {
+      fontFamily: fonts.semibold,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: '500' as const,
     },
     buttonContainer: {
       borderTopWidth: 1,
@@ -461,8 +461,8 @@ const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
       paddingVertical: tokens.spacing.sm,
     },
     canvasHint: {
+      fontFamily: tokens.typography.caption.fontFamily,
       fontSize: tokens.typography.caption.fontSize,
-      fontWeight: tokens.typography.caption.fontWeight,
       marginBottom: tokens.spacing.xs,
     },
     canvasWrapper: {
@@ -492,10 +492,11 @@ const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
       gap: tokens.spacing.sm,
     },
     controlText: {
+      fontFamily: fonts.semibold,
       fontSize: tokens.typography.caption.fontSize,
-      fontWeight: '500' as const,
     },
     errorMessage: {
+      fontFamily: fonts.regular,
       fontSize: tokens.typography.caption.fontSize,
       marginTop: tokens.spacing.sm,
       textAlign: 'center',
@@ -507,6 +508,7 @@ const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
       padding: tokens.spacing.xs,
     },
     infoIcon: {
+      fontFamily: fonts.regular,
       fontSize: 20,
     },
     // Landscape mode styles
@@ -523,8 +525,8 @@ const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
       paddingVertical: tokens.spacing.sm,
     },
     landscapeControlText: {
+      fontFamily: fonts.semibold,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: '600' as const,
     },
     landscapeControls: {
       alignItems: 'center',
@@ -549,16 +551,17 @@ const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
       width: 56,
     },
     landscapeToggleIcon: {
+      fontFamily: fonts.regular,
       fontSize: 24,
       textAlign: 'center',
     },
     locationHint: {
+      fontFamily: tokens.typography.caption.fontFamily,
       fontSize: tokens.typography.caption.fontSize,
-      fontWeight: tokens.typography.caption.fontWeight,
     },
     locationLabel: {
+      fontFamily: fonts.semibold,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: '500' as const,
       marginLeft: tokens.spacing.xs,
     },
     locationLabelContainer: {

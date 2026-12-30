@@ -20,10 +20,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
 
   const getColorButtonStyle = (optionValue: SignatureColor) => {
     const isSelected = selectedColor === optionValue;
-    const defaultBorderColor =
-      theme.mode === 'dark'
-        ? 'rgba(244, 244, 244, 0.16)'
-        : 'rgba(35, 35, 35, 0.12)';
+    const defaultBorderColor = theme.colors.border.subtle;
 
     return {
       borderColor: isSelected ? theme.colors.brand.primary : defaultBorderColor,
@@ -53,9 +50,11 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   );
 };
 
-const createStyles = ({ tokens, mode }: ReturnType<typeof useThemeTokens>) => {
-  const defaultBorder =
-    mode === 'dark' ? 'rgba(244, 244, 244, 0.16)' : 'rgba(35, 35, 35, 0.12)';
+const createStyles = ({
+  colors,
+  tokens,
+}: ReturnType<typeof useThemeTokens>) => {
+  const defaultBorder = colors.border.subtle;
 
   return StyleSheet.create({
     colorButton: {

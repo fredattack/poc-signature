@@ -46,12 +46,7 @@ export interface DeviceInfo {
 // ============================================================================
 
 export type OAuthProvider =
-  | 'google'
-  | 'apple'
-  | 'facebook'
-  | 'twitter'
-  | 'instagram'
-  | 'tiktok';
+  'google' | 'apple' | 'facebook' | 'twitter' | 'instagram' | 'tiktok';
 
 export interface OAuthProviderConfig {
   id: OAuthProvider;

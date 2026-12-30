@@ -11,7 +11,7 @@ import {
 import { TemplateConfig } from '@signature/shared/types';
 import { getFreeTemplates, getPremiumTemplates } from '@/constants/templates';
 import { Icon } from '@/components/ui/Icon';
-import { useThemeTokens } from '@signature/ui/theme';
+import { fonts, useThemeTokens } from '@signature/ui/theme';
 
 export interface TemplateCarouselProps {
   selectedTemplateId: string;
@@ -138,31 +138,29 @@ export const TemplateCarousel: React.FC<TemplateCarouselProps> = ({
 const createStyles = ({
   colors,
   tokens,
-  mode,
 }: ReturnType<typeof useThemeTokens>) => {
   const labelTypography = {
+    fontFamily: fonts.semibold,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: '600' as const,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
   const captionTypography = {
+    fontFamily: tokens.typography.caption.fontFamily,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: tokens.typography.caption.fontWeight,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
   const headingTypography = {
+    fontFamily: tokens.typography.headingM.fontFamily,
     fontSize: tokens.typography.headingM.fontSize,
     lineHeight: tokens.typography.headingM.lineHeight,
-    fontWeight: tokens.typography.headingM.fontWeight,
     letterSpacing: tokens.typography.headingM.letterSpacing,
   };
 
-  const borderColor =
-    mode === 'dark' ? 'rgba(244, 244, 244, 0.16)' : 'rgba(35, 35, 35, 0.12)';
+  const borderColor = colors.border.subtle;
 
   return StyleSheet.create({
     container: {
@@ -192,12 +190,12 @@ const createStyles = ({
     premiumText: {
       ...captionTypography,
       color: colors.text.inverse,
+      fontFamily: fonts.bold,
       fontSize: 10,
-      fontWeight: '700',
     },
     sampleText: {
       ...headingTypography,
-      fontWeight: 'bold',
+      fontFamily: fonts.bold,
     },
     scrollContent: {
       paddingHorizontal: tokens.spacing.md,
@@ -224,7 +222,7 @@ const createStyles = ({
     },
     templateNameSelected: {
       color: colors.brand.primary,
-      fontWeight: '600',
+      fontFamily: fonts.semibold,
     },
     templatePreview: {
       alignItems: 'center',

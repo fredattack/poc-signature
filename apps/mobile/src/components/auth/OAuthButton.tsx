@@ -22,7 +22,7 @@ import { OAuthProvider } from '@signature/shared/types';
 import { Icon, IconName } from '@/components/ui/Icon';
 import { OAUTH_BRAND_COLORS } from '@/constants/oauth-brands';
 import { typography } from '@/constants/typography';
-import { tokens } from '@/theme/tokens';
+import { fonts, tokens } from '@/theme/tokens';
 
 export interface OAuthButtonProps {
   provider: OAuthProvider;
@@ -158,9 +158,9 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     backgroundColor: tokens.colors.surface.backgroundTint,
-    borderColor: tokens.colors.surface.backgroundShade,
-    borderRadius: tokens.radii.regular,
-    borderWidth: 1,
+    borderColor: tokens.colors.border.contour,
+    borderRadius: tokens.radii.mild,
+    borderWidth: tokens.contour.thin,
     flexDirection: 'row',
     height: tokens.layout.buttonHeightSmall,
     justifyContent: 'center',
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   text: {
     color: tokens.colors.text.primary,
     fontSize: typography.button.fontSize,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     lineHeight: typography.button.lineHeight,
     letterSpacing: typography.button.letterSpacing,
   },

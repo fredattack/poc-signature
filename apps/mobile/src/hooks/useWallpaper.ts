@@ -97,9 +97,12 @@ export const useWallpaper = (
     [trackWallpaperEvent]
   );
 
-  const setWallpaperRef = useCallback((ref: React.RefObject<ViewInstance | null>) => {
-    setWallpaperRefState(ref);
-  }, []);
+  const setWallpaperRef = useCallback(
+    (ref: React.RefObject<ViewInstance | null>) => {
+      setWallpaperRefState(ref);
+    },
+    []
+  );
 
   const generateWallpaper = useCallback(async (): Promise<string | null> => {
     if (!wallpaperRef?.current) {

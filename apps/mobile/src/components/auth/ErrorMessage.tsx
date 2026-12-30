@@ -17,7 +17,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
 import { Icon } from '@/components/ui/Icon';
 import { typography } from '@/constants/typography';
-import { tokens } from '@/theme/tokens';
+import { fonts, tokens } from '@/theme/tokens';
 
 export interface ErrorMessageProps {
   message: string;
@@ -107,11 +107,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
           accessibilityLabel={message}
         >
           <Animated.View style={[styles.errorBanner, animatedStyle]}>
-            <Icon
-              name="warning"
-              size={20}
-              color={tokens.colors.text.inverse}
-            />
+            <Icon name="warning" size={20} color={tokens.colors.text.inverse} />
             <Text style={styles.message} numberOfLines={2}>
               {message}
             </Text>
@@ -156,7 +152,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.text.inverse,
     flex: 1,
     fontSize: typography.bodySmall.fontSize,
-    fontWeight: '500',
+    fontFamily: fonts.semibold,
     lineHeight: typography.bodySmall.lineHeight,
     letterSpacing: typography.bodySmall.letterSpacing,
     marginLeft: tokens.spacing.sm,

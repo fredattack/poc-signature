@@ -36,7 +36,7 @@ export interface AuthButtonProps {
  * AuthButton - Enhanced button for authentication
  *
  * Variants:
- * - PRIMARY: Gradient background, white text, level3 shadow
+ * - PRIMARY: Gradient background, white text
  * - SECONDARY: Surface background, border, primary text
  * - GHOST: Transparent, primary text
  *
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: typography.button.fontSize,
-    fontWeight: typography.button.fontWeight,
+    fontFamily: typography.button.fontFamily,
     lineHeight: typography.button.lineHeight,
     letterSpacing: typography.button.letterSpacing,
   },
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     alignItems: 'center',
     backgroundColor: tokens.colors.brand.primary, // Solid color until gradient is installed
-    borderRadius: tokens.radii.generous,
+    borderRadius: tokens.radii.mild,
     flexDirection: 'row',
     justifyContent: 'center',
     paddingHorizontal: tokens.spacing.md,
@@ -245,9 +245,9 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     backgroundColor: tokens.colors.surface.backgroundTint,
-    borderColor: tokens.colors.surface.backgroundShade,
-    borderRadius: tokens.radii.regular,
-    borderWidth: 1,
+    borderColor: tokens.colors.border.contour,
+    borderRadius: tokens.radii.mild,
+    borderWidth: tokens.contour.thin,
   },
   secondaryText: {
     color: tokens.colors.brand.primary,

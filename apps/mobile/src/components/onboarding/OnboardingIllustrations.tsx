@@ -7,10 +7,9 @@ import { useThemeTokens } from '@signature/ui/theme';
 
 const ILLUSTRATION_SIZE = 200;
 const useIllustrationPalette = () => {
-  const { colors, mode } = useThemeTokens();
+  const { colors } = useThemeTokens();
 
-  const borderColor =
-    mode === 'dark' ? 'rgba(244, 244, 244, 0.16)' : 'rgba(35, 35, 35, 0.12)';
+  const borderColor = colors.border.contour;
 
   return {
     paper: colors.surface.card,
@@ -20,7 +19,7 @@ const useIllustrationPalette = () => {
     primary: colors.brand.primary,
     primaryDark: colors.brand.primaryShade,
     accent: colors.brand.accent,
-    textOnAccent: colors.text.inverse,
+    textOnAccent: colors.text.onLight,
   };
 };
 

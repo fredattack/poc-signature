@@ -31,7 +31,7 @@ import {
   CANVAS_STROKE_WIDTH,
   CANVAS_WIDTH,
 } from '@signature/shared/utils';
-import { useThemeTokens } from '@signature/ui/theme';
+import { fonts, useThemeTokens } from '@signature/ui/theme';
 
 export interface SignatureCanvasProps {
   color: SignatureColor;
@@ -329,17 +329,16 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
         ]}
       >
         {renderCompletedPaths}
-        {isDrawing &&
-          currentDrawingPath.length > 0 && (
-            <Path
-              path={toSvgPath(currentDrawingPath, centeringOffset)}
-              color={getColorHex(color)}
-              style="stroke"
-              strokeWidth={CANVAS_STROKE_WIDTH}
-              strokeCap="round"
-              strokeJoin="round"
-            />
-          )}
+        {isDrawing && currentDrawingPath.length > 0 && (
+          <Path
+            path={toSvgPath(currentDrawingPath, centeringOffset)}
+            color={getColorHex(color)}
+            style="stroke"
+            strokeWidth={CANVAS_STROKE_WIDTH}
+            strokeCap="round"
+            strokeJoin="round"
+          />
+        )}
       </Canvas>
 
       {/* TRANSPARENT TOUCH OVERLAY - Captures all touch events */}
@@ -399,10 +398,8 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
 const createStyles = ({
   colors,
   tokens,
-  mode,
 }: ReturnType<typeof useThemeTokens>) => {
-  const borderColor =
-    mode === 'dark' ? 'rgba(244, 244, 244, 0.16)' : 'rgba(35, 35, 35, 0.12)';
+  const borderColor = colors.border.contour;
 
   return StyleSheet.create({
     canvas: {},
@@ -420,15 +417,15 @@ const createStyles = ({
     },
     checkmarkText: {
       color: colors.brand.primary,
+      fontFamily: fonts.semibold,
       fontSize: 24,
-      fontWeight: '600' as const,
     },
     container: {
       alignItems: 'center',
       backgroundColor: colors.surface.card,
       borderColor,
       borderRadius: tokens.radii.generous,
-      borderWidth: 2,
+      borderWidth: tokens.contour.thin,
       justifyContent: 'center',
       overflow: 'hidden',
       ...tokens.elevation.level1,
@@ -448,14 +445,14 @@ const createStyles = ({
     },
     hintSubtext: {
       color: colors.text.tertiary,
+      fontFamily: tokens.typography.caption.fontFamily,
       fontSize: tokens.typography.caption.fontSize,
-      fontWeight: tokens.typography.caption.fontWeight,
       marginTop: tokens.spacing.xs,
     },
     hintText: {
       color: colors.text.secondary,
+      fontFamily: fonts.semibold,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: '500' as const,
     },
   });
 };

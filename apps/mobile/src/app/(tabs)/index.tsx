@@ -69,14 +69,14 @@ export default function HomeScreen() {
         <Button
           title="New Signature"
           onPress={handleNewSignature}
-          variant="primary"
+          variant="action"
           fullWidth
           style={styles.ctaButton}
           icon={
             <Icon
               name="pencil-line"
               size="sm"
-              color={theme.colors.text.inverse}
+              color={theme.colors.text.onDark}
             />
           }
         />
@@ -194,16 +194,16 @@ const createStyles = (
     },
     emptyText: {
       color: colors.text.secondary,
+      fontFamily: tokens.typography.body.fontFamily,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: tokens.typography.body.fontWeight,
       letterSpacing: tokens.typography.body.letterSpacing,
       lineHeight: tokens.typography.body.lineHeight,
       textAlign: 'center',
     },
     emptyTitle: {
       color: colors.text.primary,
+      fontFamily: tokens.typography.headingS.fontFamily,
       fontSize: tokens.typography.headingS.fontSize,
-      fontWeight: tokens.typography.headingS.fontWeight,
       letterSpacing: tokens.typography.headingS.letterSpacing,
       lineHeight: tokens.typography.headingS.lineHeight,
       marginBottom: tokens.spacing.xs,
@@ -228,8 +228,8 @@ const createStyles = (
     },
     sectionTitle: {
       color: colors.text.primary,
+      fontFamily: tokens.typography.headingM.fontFamily,
       fontSize: tokens.typography.headingM.fontSize,
-      fontWeight: tokens.typography.headingM.fontWeight,
       letterSpacing: tokens.typography.headingM.letterSpacing,
       lineHeight: tokens.typography.headingM.lineHeight,
     },
@@ -242,8 +242,8 @@ const createStyles = (
     },
     signatureDate: {
       color: colors.text.secondary,
+      fontFamily: tokens.typography.caption.fontFamily,
       fontSize: tokens.typography.caption.fontSize,
-      fontWeight: tokens.typography.caption.fontWeight,
       letterSpacing: tokens.typography.caption.letterSpacing,
       lineHeight: tokens.typography.caption.lineHeight,
     },
@@ -262,8 +262,8 @@ const createStyles = (
     },
     signatureLocation: {
       color: colors.text.secondary,
+      fontFamily: tokens.typography.caption.fontFamily,
       fontSize: tokens.typography.caption.fontSize,
-      fontWeight: tokens.typography.caption.fontWeight,
       letterSpacing: tokens.typography.caption.letterSpacing,
       lineHeight: tokens.typography.caption.lineHeight,
       marginLeft: tokens.spacing.xs,
@@ -275,8 +275,8 @@ const createStyles = (
     },
     signatureName: {
       color: colors.text.primary,
+      fontFamily: tokens.typography.headingS.fontFamily,
       fontSize: tokens.typography.headingS.fontSize,
-      fontWeight: tokens.typography.headingS.fontWeight,
       letterSpacing: tokens.typography.headingS.letterSpacing,
       lineHeight: tokens.typography.headingS.lineHeight,
     },
@@ -301,15 +301,15 @@ const createStyles = (
     },
     statLabel: {
       color: colors.text.secondary,
+      fontFamily: tokens.typography.caption.fontFamily,
       fontSize: tokens.typography.caption.fontSize,
-      fontWeight: tokens.typography.caption.fontWeight,
       letterSpacing: tokens.typography.caption.letterSpacing,
       lineHeight: tokens.typography.caption.lineHeight,
     },
     statValue: {
       color: colors.brand.primary,
+      fontFamily: tokens.typography.headingL.fontFamily,
       fontSize: tokens.typography.headingL.fontSize,
-      fontWeight: tokens.typography.headingL.fontWeight,
       letterSpacing: tokens.typography.headingL.letterSpacing,
       lineHeight: tokens.typography.headingL.lineHeight,
       marginBottom: tokens.spacing.xs,
@@ -324,8 +324,8 @@ const createStyles = (
     },
     subtitle: {
       color: colors.text.secondary,
+      fontFamily: tokens.typography.body.fontFamily,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: tokens.typography.body.fontWeight,
       letterSpacing: tokens.typography.body.letterSpacing,
       lineHeight: tokens.typography.body.lineHeight,
       marginBottom: tokens.spacing.lg,
@@ -333,8 +333,8 @@ const createStyles = (
     },
     title: {
       color: colors.text.primary,
+      fontFamily: tokens.typography.displayM.fontFamily,
       fontSize: tokens.typography.displayM.fontSize,
-      fontWeight: tokens.typography.displayM.fontWeight,
       letterSpacing: tokens.typography.displayM.letterSpacing,
       lineHeight: tokens.typography.displayM.lineHeight,
       marginBottom: tokens.spacing.xs,

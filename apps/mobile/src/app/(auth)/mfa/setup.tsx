@@ -26,7 +26,7 @@ import {
   LoadingOverlay,
 } from '@/components/auth';
 import { typography } from '@/constants/typography';
-import { tokens } from '@/theme/tokens';
+import { fonts, tokens } from '@/theme/tokens';
 import { MFASetupData } from '@signature/shared/types';
 import { validateMFACode } from '@signature/shared/utils';
 
@@ -196,9 +196,9 @@ const styles = StyleSheet.create({
   backupCodeItem: {
     alignItems: 'center',
     backgroundColor: tokens.colors.surface.card,
-    borderColor: tokens.colors.surface.backgroundShade,
+    borderColor: tokens.colors.border.contour,
     borderRadius: tokens.radii.mild,
-    borderWidth: 1,
+    borderWidth: tokens.contour.thin,
     flex: 1,
     marginBottom: tokens.spacing.xs,
     minWidth: '48%',
@@ -230,6 +230,7 @@ const styles = StyleSheet.create({
   },
   copyHint: {
     color: tokens.colors.text.tertiary,
+    fontFamily: fonts.regular,
     fontSize: typography.legal.fontSize,
     letterSpacing: typography.legal.letterSpacing,
     lineHeight: typography.legal.lineHeight,
@@ -259,9 +260,9 @@ const styles = StyleSheet.create({
   },
   secretBox: {
     backgroundColor: tokens.colors.surface.card,
-    borderColor: tokens.colors.surface.backgroundShade,
+    borderColor: tokens.colors.border.contour,
     borderRadius: tokens.radii.regular,
-    borderWidth: 1,
+    borderWidth: tokens.contour.thin,
     marginTop: tokens.spacing.sm,
     padding: tokens.spacing.md,
   },

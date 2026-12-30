@@ -1,16 +1,50 @@
 import { Platform } from 'react-native';
 
 /**
- * SignatureApp design tokens — source of truth derived from
- * docs/02-UX-UI/SIGNATURE-APP_MANIFESTE-CHARTE-GRAPHIQUE.md (version 2.0, 31 oct. 2025)
+ * SignatureApp design tokens: the single source of truth for the app's style.
+ * Values come from docs/02-UX-UI/tokens.json, rules from docs/02-UX-UI/README.md.
  */
 
-type FontWeight = '400' | '500' | '600' | '700';
+/** Raw palette. Names match docs/02-UX-UI/tokens.json. */
+export const palette = {
+  ink: '#2C2C2C',
+  blanc: '#FFFFFF',
+  creme: '#FAF7F3',
+  sauge100: '#E3E8D9',
+  sauge200: '#C7D1B3',
+  sauge500: '#8A9A5B',
+  sauge600: '#6B7A3F',
+  sauge800: '#383E20',
+  beige: '#D4C5B1',
+  eau: '#A8C3BC',
+  rose: '#EC4899',
+  jaune: '#FBBF24',
+  ambre: '#F59E0B',
+  indigo: '#6366F1',
+  violet: '#7C3AED',
+  nuit: '#1E1B4B',
+  encreSignature: '#4C1D95',
+  gris: '#737373',
+} as const;
+
+/**
+ * One family per weight. Always set `fontFamily` and never `fontWeight`:
+ * Android and iOS do not pick a custom font file from a weight.
+ */
+export const fonts = {
+  regular: 'Inter-Regular',
+  semibold: 'Inter-SemiBold',
+  bold: 'Inter-Bold',
+  displayExtraBold: 'InterDisplay-ExtraBold',
+  displayBlack: 'InterDisplay-Black',
+} as const;
+
+export type FontFamily = (typeof fonts)[keyof typeof fonts];
 
 type TypographyToken = {
+  fontFamily: FontFamily;
   fontSize: number;
   lineHeight: number;
-  fontWeight: FontWeight;
   tracking: number;
   letterSpacing: number;
 };
@@ -18,79 +52,97 @@ type TypographyToken = {
 const createTypographyToken = (
   fontSize: number,
   lineHeight: number,
-  fontWeight: FontWeight,
+  fontFamily: FontFamily,
   trackingPercent: number
 ): TypographyToken => ({
+  fontFamily,
   fontSize,
   lineHeight,
-  fontWeight,
   tracking: trackingPercent,
   letterSpacing: parseFloat((fontSize * (trackingPercent / 100)).toFixed(2)),
 });
 
+/**
+ * Title line heights are looser than in tokens.json (0.92 to 1.05):
+ * React Native clips accents and descenders below the font's own height.
+ * Large titles use -3% tracking instead of -4.5%: the design system pairs the
+ * tighter value with extra word spacing, which React Native does not support.
+ */
 export const typography = {
-  displayXL: createTypographyToken(40, 48, '700', -1),
-  displayL: createTypographyToken(32, 40, '700', -1),
-  displayM: createTypographyToken(28, 36, '600', -0.5),
-  headingL: createTypographyToken(24, 32, '600', 0),
-  headingM: createTypographyToken(20, 28, '600', 0),
-  headingS: createTypographyToken(18, 26, '600', 0),
-  bodyL: createTypographyToken(17, 26, '400', 0.5),
-  body: createTypographyToken(15, 24, '400', 1),
-  caption: createTypographyToken(13, 20, '500', 2),
-  legal: createTypographyToken(11, 18, '400', 3),
-  micro: createTypographyToken(8, 12, '400', 0),
-  tiny: createTypographyToken(10, 16, '500', 2),
+  /** titre-1 */
+  displayL: createTypographyToken(56, 60, fonts.displayBlack, -3),
+  /** titre-2 */
+  displayM: createTypographyToken(36, 40, fonts.displayBlack, -3),
+  /** titre-3 */
+  headingL: createTypographyToken(24, 30, fonts.displayBlack, -3),
+  /** ecran-titre */
+  headingM: createTypographyToken(20, 26, fonts.displayExtraBold, -3),
+  /** bouton */
+  headingS: createTypographyToken(19, 24, fonts.bold, 0),
+  button: createTypographyToken(19, 24, fonts.bold, 0),
+  /** corps */
+  bodyL: createTypographyToken(16, 24, fonts.regular, 0),
+  body: createTypographyToken(16, 24, fonts.regular, 0),
+  /** legende */
+  caption: createTypographyToken(13, 18, fonts.semibold, 0),
+  legal: createTypographyToken(13, 18, fonts.regular, 0),
 } as const;
 
 export type TypographyScale = keyof typeof typography;
 
 export const colors = {
   brand: {
-    primary: '#8A9A5B',
-    primaryTint: '#93A268',
-    primaryShade: '#7F8E54',
-    secondary: '#D4C5B1',
-    secondaryTint: '#D7CAB7',
-    secondaryShade: '#C3B5A3',
-    accent: '#A8C3BC',
-    accentTint: '#AFC8C1',
-    accentShade: '#9BB3AD',
+    primary: palette.sauge600,
+    primaryTint: palette.sauge500,
+    primaryShade: palette.sauge800,
+    secondary: palette.beige,
+    accent: palette.eau,
+    /** Main action of a screen: one per screen, never a secondary button. */
+    action: palette.rose,
+    highlight: palette.jaune,
   },
   surface: {
-    background: '#F2F4ED',
-    backgroundTint: '#F4F6F0',
-    backgroundShade: '#E8EAE3',
-    backgroundDark: '#232323',
-    backgroundDarkTint: '#353535',
-    backgroundDarkShade: '#202020',
-    card: '#FFFFFF',
-    cardDark: '#2C2C2C',
+    background: palette.creme,
+    backgroundTint: palette.sauge100,
+    backgroundShade: palette.sauge200,
+    backgroundDark: palette.ink,
+    backgroundDarkTint: palette.sauge800,
+    backgroundDarkShade: palette.nuit,
+    card: palette.blanc,
+    cardDark: palette.sauge800,
+    /** Selected row or card. */
+    selected: palette.sauge100,
   },
   text: {
-    primary: '#232323',
-    secondary: 'rgba(35, 35, 35, 0.64)',
-    tertiary: 'rgba(35, 35, 35, 0.40)',
-    inverse: '#F4F4F4',
-    inverseSecondary: 'rgba(244, 244, 244, 0.72)',
-    inverseTertiary: 'rgba(244, 244, 244, 0.40)',
+    primary: palette.ink,
+    secondary: palette.sauge800,
+    tertiary: palette.gris,
+    inverse: palette.blanc,
+    inverseSecondary: palette.sauge200,
+    inverseTertiary: palette.sauge200,
+    /** On eau, ambre, jaune and beige, in both modes. */
+    onLight: palette.ink,
+    /** On rose, indigo and feedback colours, in both modes. */
+    onDark: palette.blanc,
+  },
+  border: {
+    /** The ink outline that signs the style. */
+    contour: palette.ink,
+    /** Hairlines inside a component. */
+    subtle: 'rgba(44, 44, 44, 0.16)',
   },
   feedback: {
-    success: '#6F7F43',
-    successTint: '#7B8952',
-    successShade: '#66753E',
-    warning: '#D9A441',
-    warningTint: '#DCAB50',
-    warningShade: '#C8973C',
-    critical: '#B86445',
-    criticalTint: '#BE7054',
-    criticalShade: '#A95C3F',
-    info: '#A8C3BC',
+    success: palette.sauge600,
+    warning: palette.ambre,
+    // The design system defines no error colour: this one is kept from the
+    // previous charter, in its darker shade so that white text stays readable.
+    critical: '#A95C3F',
+    info: palette.eau,
   },
   overlay: {
-    light: 'rgba(212, 197, 177, 0.24)',
-    medium: 'rgba(0, 0, 0, 0.16)',
-    dark: 'rgba(0, 0, 0, 0.32)',
+    light: 'rgba(44, 44, 44, 0.16)',
+    medium: 'rgba(44, 44, 44, 0.48)',
+    dark: 'rgba(44, 44, 44, 0.64)',
   },
   signature: {
     strokeBlack: '#000000',
@@ -159,7 +211,6 @@ export const spacing = {
   micro: 4,
   xs: 8,
   sm: 16,
-  compact: 20,
   md: 24,
   lg: 32,
   xl: 48,
@@ -169,17 +220,34 @@ export const spacing = {
 export type SpacingToken = keyof typeof spacing;
 
 export const radii = {
-  minimal: 2,
-  subtle: 4,
-  mild: 8,
-  regular: 12,
-  generous: 16,
-  rounded: 20,
-  full: 24,
-  pill: 9999,
+  /** rayon-s */
+  subtle: 8,
+  /** rayon-m */
+  mild: 14,
+  /** rayon-l */
+  regular: 20,
+  /** rayon-xl */
+  generous: 28,
+  /** rayon-plein */
+  full: 999,
 } as const;
 
 export type RadiusToken = keyof typeof radii;
+
+/** Outline widths. */
+export const contour = {
+  /** contour-fin: buttons, labels, interface elements */
+  thin: 3,
+  /** contour-epais: collection cards, banners */
+  thick: 4,
+} as const;
+
+/** Tilts, for stickers and illustrations only: the interface stays straight. */
+export const tilt = {
+  soft: '-2deg',
+  object: '-4deg',
+  strong: '-8deg',
+} as const;
 
 const androidShadowOpacityFix = Platform.select({
   android: 0,
@@ -188,38 +256,40 @@ const androidShadowOpacityFix = Platform.select({
 
 export const elevation = {
   level0: {
-    shadowColor: 'rgba(44, 44, 44, 0)',
+    shadowColor: '#383E20',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: androidShadowOpacityFix ?? 0,
     shadowRadius: 0,
     elevation: 0,
   },
   level1: {
-    shadowColor: 'rgba(44, 44, 44, 0.05)',
+    shadowColor: '#383E20',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: androidShadowOpacityFix ?? 0.05,
+    shadowOpacity: androidShadowOpacityFix ?? 0.16,
     shadowRadius: 4,
     elevation: 2,
   },
+  /** ombre-carte */
   level2: {
-    shadowColor: 'rgba(44, 44, 44, 0.08)',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: androidShadowOpacityFix ?? 0.08,
-    shadowRadius: 8,
+    shadowColor: '#383E20',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: androidShadowOpacityFix ?? 0.28,
+    shadowRadius: 14,
     elevation: 4,
   },
+  /** ombre-objet */
   level3: {
-    shadowColor: 'rgba(44, 44, 44, 0.12)',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: androidShadowOpacityFix ?? 0.12,
-    shadowRadius: 12,
+    shadowColor: '#1E220F',
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: androidShadowOpacityFix ?? 0.38,
+    shadowRadius: 30,
     elevation: 8,
   },
   level4: {
-    shadowColor: 'rgba(44, 44, 44, 0.18)',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: androidShadowOpacityFix ?? 0.18,
-    shadowRadius: 24,
+    shadowColor: '#1E220F',
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: androidShadowOpacityFix ?? 0.38,
+    shadowRadius: 30,
     elevation: 12,
   },
 } as const;
@@ -253,13 +323,13 @@ export const layout = {
   touchGap: 8,
   buttonHeight: 56,
   buttonHeightSmall: 48,
+  inputHeight: 56,
+  headerHeight: 88,
+  tabBarHeight: 68,
   buttonMedium: 40,
   iconButtonSmall: 32,
   iconButtonMedium: 40,
   headerAction: 60,
-  inputHeight: 56,
-  headerHeight: 88,
-  tabBarHeight: 60,
   toggleThumb: 20,
   toggleTrack: 24,
   toastOffset: 50,
@@ -280,19 +350,26 @@ export const breakpoints = {
 
 export type BreakpointToken = keyof typeof breakpoints;
 
+/**
+ * The design system only defines a light theme. The dark theme is derived from
+ * the same palette, for people who turn it on in the settings.
+ */
 export const darkModeAdjustments = {
-  brandPrimary: '#819055',
-  brandSecondary: '#C3B5A3',
-  accent: '#9BB3AD',
+  brandPrimary: palette.sauge500,
+  borderContour: palette.sauge200,
+  borderSubtle: 'rgba(255, 255, 255, 0.16)',
   overlay: colors.overlay.dark,
-  shadow: 'rgba(0, 0, 0, 0.32)',
 } as const;
 
 export const tokens = {
+  palette,
+  fonts,
   colors,
   typography,
   spacing,
   radii,
+  contour,
+  tilt,
   elevation,
   motion,
   layout,

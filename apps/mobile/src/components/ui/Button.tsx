@@ -13,10 +13,10 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import { useThemeTokens } from '@signature/ui/theme';
+import { fonts, useThemeTokens } from '@signature/ui/theme';
 import { useHaptics } from '@/hooks/useHaptics';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type ButtonVariant = 'action' | 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'small' | 'medium' | 'large';
 
 export interface ButtonProps {
@@ -40,7 +40,8 @@ export interface ButtonProps {
  * Features:
  * - Scale animation on press (0.98)
  * - Loading state with spinner
- * - Three variants: primary, secondary, ghost
+ * - Four variants: action (the main action, one per screen), primary,
+ *   secondary, ghost
  * - Full accessibility support
  *
  * @example
@@ -70,10 +71,12 @@ export const Button: React.FC<ButtonProps> = ({
   const scale = useSharedValue(1);
   const haptics = useHaptics();
 
-  const indicatorColor =
-    variant === 'primary'
-      ? theme.colors.text.inverse
-      : theme.colors.brand.primary;
+  const indicatorColor = {
+    action: theme.colors.text.onDark,
+    primary: theme.colors.text.inverse,
+    secondary: theme.colors.brand.primary,
+    ghost: theme.colors.brand.primary,
+  }[variant];
 
   const buttonStyles = [
     styles.button,
@@ -116,8 +119,8 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const handlePress = () => {
-    // Medium haptic for primary, light for others
-    if (variant === 'primary') {
+    // Medium haptic for action and primary, light for others
+    if (variant === 'primary' || variant === 'action') {
       haptics.triggerMedium();
     } else {
       haptics.triggerLight();
@@ -158,30 +161,33 @@ export const Button: React.FC<ButtonProps> = ({
 const createStyles = ({
   colors,
   tokens,
-  mode,
 }: ReturnType<typeof useThemeTokens>) => {
+  // 19px bold is the minimum for white text on the action colour
   const baseTypography = {
+    fontFamily: tokens.typography.button.fontFamily,
+    fontSize: tokens.typography.button.fontSize,
+    lineHeight: tokens.typography.button.lineHeight,
+    letterSpacing: tokens.typography.button.letterSpacing,
+  };
+
+  const smallTypography = {
+    fontFamily: fonts.bold,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: '600' as const,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 
-  const largeTypography = {
-    fontSize: tokens.typography.bodyL.fontSize,
-    lineHeight: tokens.typography.bodyL.lineHeight,
-    fontWeight: '600' as const,
-    letterSpacing: tokens.typography.bodyL.letterSpacing,
-  };
-
-  const captionTypography = {
-    fontSize: tokens.typography.caption.fontSize,
-    lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: '600' as const,
-    letterSpacing: tokens.typography.caption.letterSpacing,
-  };
-
   return StyleSheet.create({
+    actionButton: {
+      backgroundColor: colors.brand.action,
+      borderColor: colors.text.onDark,
+      borderRadius: tokens.radii.full,
+      borderWidth: tokens.contour.thin,
+      ...tokens.elevation.level2,
+    },
+    actionText: {
+      color: colors.text.onDark,
+    },
     button: {
       alignItems: 'center',
       borderRadius: tokens.radii.mild,
@@ -213,7 +219,7 @@ const createStyles = ({
       height: tokens.layout.buttonHeight,
       paddingHorizontal: tokens.spacing.lg,
     },
-    largeText: largeTypography,
+    largeText: baseTypography,
     mediumButton: {
       height: tokens.layout.buttonHeight,
       paddingHorizontal: tokens.spacing.md,
@@ -227,11 +233,8 @@ const createStyles = ({
     },
     secondaryButton: {
       backgroundColor: colors.surface.card,
-      borderColor:
-        mode === 'dark'
-          ? 'rgba(244, 244, 244, 0.16)'
-          : 'rgba(35, 35, 35, 0.12)',
-      borderWidth: 1,
+      borderColor: colors.border.contour,
+      borderWidth: tokens.contour.thin,
     },
     secondaryText: {
       color: colors.text.primary,
@@ -240,6 +243,6 @@ const createStyles = ({
       height: tokens.layout.buttonHeightSmall,
       paddingHorizontal: tokens.spacing.sm,
     },
-    smallText: captionTypography,
+    smallText: smallTypography,
   });
 };

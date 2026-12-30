@@ -409,7 +409,7 @@ import { useThemeTokens } from '@/theme';
 const { colors, tokens } = useThemeTokens();
 
 // Colors
-colors.brand.primary           // #8A9A5B
+colors.brand.primary           // #6B7A3F
 colors.surface.background      // #E6E6E6
 colors.text.primary            // #232323
 colors.feedback.success        // #6F7F43

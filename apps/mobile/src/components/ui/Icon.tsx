@@ -64,12 +64,7 @@ const ICON_MAP = {
 export type IconName = keyof typeof ICON_MAP;
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
 export type IconWeight =
-  | 'thin'
-  | 'light'
-  | 'regular'
-  | 'bold'
-  | 'fill'
-  | 'duotone';
+  'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone';
 
 interface IconComponentProps {
   name: IconName;

@@ -43,7 +43,7 @@ Welcome to the technical documentation for the Signature App - a React Native mo
 
 ### Specialized Documentation
 
-4. **[UX/UI Design System](./02-UX-UI/SIGNATURE-APP_MANIFESTE-CHARTE-GRAPHIQUE.md)** - Design tokens and guidelines
+4. **[UX/UI Design System](./02-UX-UI/README.md)** - Design tokens and guidelines
    - Color palette
    - Typography scale
    - Spacing system
@@ -85,7 +85,7 @@ Welcome to the technical documentation for the Signature App - a React Native mo
 
 ### For Designers
 
-1. Review **[UX/UI Design System](./02-UX-UI/SIGNATURE-APP_MANIFESTE-CHARTE-GRAPHIQUE.md)** for:
+1. Review **[UX/UI Design System](./02-UX-UI/README.md)** for:
    - Design tokens
    - Color palette
    - Typography
@@ -235,7 +235,7 @@ When you make code changes:
 2. **Component Changes**: Update [Technical Documentation - Components](./TECHNICAL-DOCUMENTATION.md#components)
 3. **Architecture Changes**: Update [Architecture Overview](./ARCHITECTURE.md)
 4. **New Patterns**: Add to [Quick Reference](./DEVELOPER-QUICK-REFERENCE.md)
-5. **Design System Changes**: Update [Design System](./02-UX-UI/SIGNATURE-APP_MANIFESTE-CHARTE-GRAPHIQUE.md)
+5. **Design System Changes**: Update [Design System](./02-UX-UI/README.md)
 
 ### Documentation Review
 
