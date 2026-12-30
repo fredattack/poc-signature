@@ -15,7 +15,7 @@ import Animated, {
   SlideInDown,
 } from 'react-native-reanimated';
 import { SignatureColor } from '@/types/signature.types';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 import { useHaptics } from '@/hooks/useHaptics';
 
 export interface ColorOption {
@@ -178,16 +178,14 @@ export const ColorPickerDropdown: React.FC<ColorPickerDropdownProps> = ({
 const createStyles = ({
   colors,
   tokens,
-  mode,
 }: ReturnType<typeof useThemeTokens>) => {
-  const borderColor =
-    mode === 'dark' ? 'rgba(244, 244, 244, 0.16)' : 'rgba(35, 35, 35, 0.12)';
+  const borderColor = colors.border.subtle;
 
   return StyleSheet.create({
     checkmark: {
       color: colors.brand.primary,
+      fontFamily: fonts.semibold,
       fontSize: 18,
-      fontWeight: '600' as const,
     },
     chevron: {
       color: colors.text.secondary,
@@ -215,10 +213,7 @@ const createStyles = ({
       justifyContent: 'space-between',
     },
     optionSelected: {
-      backgroundColor:
-        mode === 'dark'
-          ? 'rgba(138, 154, 91, 0.1)'
-          : 'rgba(138, 154, 91, 0.08)',
+      backgroundColor: colors.surface.selected,
     },
     optionSwatch: {
       borderRadius: 12,
@@ -232,12 +227,12 @@ const createStyles = ({
     },
     optionText: {
       color: colors.text.primary,
+      fontFamily: tokens.typography.body.fontFamily,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: tokens.typography.body.fontWeight,
     },
     overlay: {
       alignItems: 'center',
-      backgroundColor: 'rgba(0, 0, 0, 0.4)',
+      backgroundColor: colors.overlay.medium,
       flex: 1,
       justifyContent: 'center',
     },
@@ -271,8 +266,8 @@ const createStyles = ({
     },
     triggerText: {
       color: colors.text.primary,
+      fontFamily: fonts.semibold,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: '500' as const,
     },
   });
 };

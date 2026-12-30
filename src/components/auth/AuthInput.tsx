@@ -31,6 +31,7 @@ import {
   AUTH_TYPOGRAPHY,
 } from '@/constants/auth-design';
 import { Icon } from '@/components/ui/Icon';
+import { fonts } from '@/theme';
 
 export interface AuthInputProps extends Omit<TextInputProps, 'onChange'> {
   label: string;
@@ -248,30 +249,30 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: AUTH_COLORS.system.error,
+    fontFamily: AUTH_TYPOGRAPHY.caption.fontFamily,
     fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.caption.fontWeight,
     lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
     marginTop: AUTH_SPACING.xs / 2,
   },
   helperText: {
     color: AUTH_COLORS.text.tertiary,
+    fontFamily: AUTH_TYPOGRAPHY.caption.fontFamily,
     fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.caption.fontWeight,
     lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
     marginTop: AUTH_SPACING.xs / 2,
   },
   input: {
     color: AUTH_COLORS.text.primary,
     flex: 1,
+    fontFamily: AUTH_TYPOGRAPHY.body.fontFamily,
     fontSize: AUTH_TYPOGRAPHY.body.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.body.fontWeight,
     lineHeight: AUTH_TYPOGRAPHY.body.lineHeight,
     paddingHorizontal: AUTH_SPACING.inputPadding,
   },
   inputContainer: {
     alignItems: 'center',
     backgroundColor: AUTH_COLORS.background.surface,
-    borderRadius: AUTH_RADIUS.regular,
+    borderRadius: AUTH_RADIUS.mild,
     flexDirection: 'row',
     height: AUTH_DIMENSIONS.inputHeight,
     ...AUTH_SHADOWS.level1,
@@ -287,8 +288,8 @@ const styles = StyleSheet.create({
   },
   label: {
     color: AUTH_COLORS.text.primary,
+    fontFamily: fonts.semibold,
     fontSize: AUTH_TYPOGRAPHY.bodySmall.fontSize,
-    fontWeight: '500',
     lineHeight: AUTH_TYPOGRAPHY.bodySmall.lineHeight,
     marginBottom: AUTH_SPACING.xs,
   },

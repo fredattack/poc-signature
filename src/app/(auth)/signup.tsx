@@ -34,6 +34,7 @@ import {
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
 import { collectDeviceInfo } from '@/utils/device';
+import { fonts } from '@/theme';
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -343,13 +344,14 @@ const styles = StyleSheet.create({
   },
   termsError: {
     color: AUTH_COLORS.system.error,
+    fontFamily: fonts.regular,
     fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
     marginLeft: AUTH_SPACING.lg,
     marginTop: AUTH_SPACING.xs / 2,
   },
   termsLink: {
     color: AUTH_COLORS.primary.base,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   termsText: {
     ...AUTH_TYPOGRAPHY.bodySmall,

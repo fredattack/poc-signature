@@ -27,6 +27,7 @@ import {
   AUTH_TYPOGRAPHY,
 } from '@/constants/auth-design';
 import { Icon, IconName } from '@/components/ui/Icon';
+import { fonts } from '@/theme';
 
 export interface OAuthButtonProps {
   provider: OAuthProvider;
@@ -161,8 +162,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: AUTH_COLORS.background.surface,
     borderColor: AUTH_COLORS.border.light,
-    borderRadius: AUTH_RADIUS.regular,
-    borderWidth: 1,
+    borderRadius: AUTH_RADIUS.mild,
+    borderWidth: AUTH_DIMENSIONS.inputBorderWidth,
     flexDirection: 'row',
     height: AUTH_DIMENSIONS.oauthButtonHeight,
     justifyContent: 'center',
@@ -179,8 +180,8 @@ const styles = StyleSheet.create({
   },
   text: {
     color: AUTH_COLORS.text.primary,
+    fontFamily: fonts.semibold,
     fontSize: AUTH_TYPOGRAPHY.button.fontSize,
-    fontWeight: '600',
     lineHeight: AUTH_TYPOGRAPHY.button.lineHeight,
   },
 });

@@ -19,6 +19,7 @@ import {
   AUTH_SPACING,
   AUTH_TYPOGRAPHY,
 } from '@/constants/auth-design';
+import { fonts } from '@/theme';
 
 export interface PasswordStrengthIndicatorProps {
   password: string;
@@ -123,6 +124,7 @@ const styles = StyleSheet.create({
   },
   feedbackText: {
     color: AUTH_COLORS.text.tertiary,
+    fontFamily: fonts.regular,
     fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
     lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
     marginTop: AUTH_SPACING.xs / 2,
@@ -139,8 +141,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   strengthLabel: {
+    fontFamily: fonts.semibold,
     fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    fontWeight: '600',
     lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
     marginTop: AUTH_SPACING.xs / 2,
   },

@@ -33,7 +33,7 @@ export const PremiumBadge: React.FC<PremiumBadgeProps> = ({
       <Icon
         name="lock"
         size={iconSize}
-        color={theme.colors.text.inverse}
+        color={theme.colors.text.onLight}
         weight="fill"
       />
     </View>
@@ -44,8 +44,10 @@ const createStyles = ({ colors, tokens }: ReturnType<typeof useThemeTokens>) =>
   StyleSheet.create({
     container: {
       alignItems: 'center',
-      backgroundColor: colors.brand.accent,
+      backgroundColor: colors.brand.highlight,
+      borderColor: colors.text.onLight,
       borderRadius: tokens.radii.full,
+      borderWidth: tokens.contour.thin,
       justifyContent: 'center',
       ...tokens.elevation.level2,
     },

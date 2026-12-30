@@ -27,11 +27,13 @@ import {
 } from '@/components/auth';
 import {
   AUTH_COLORS,
+  AUTH_DIMENSIONS,
   AUTH_SPACING,
   AUTH_TYPOGRAPHY,
 } from '@/constants/auth-design';
 import { MFASetupData } from '@/types/auth.types';
 import { validateMFACode } from '@/utils/validation';
+import { fonts } from '@/theme';
 
 export default function MFASetupScreen() {
   const router = useRouter();
@@ -201,7 +203,7 @@ const styles = StyleSheet.create({
     backgroundColor: AUTH_COLORS.background.surface,
     borderColor: AUTH_COLORS.border.light,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: AUTH_DIMENSIONS.inputBorderWidth,
     flex: 1,
     marginBottom: AUTH_SPACING.xs,
     minWidth: '48%',
@@ -231,6 +233,7 @@ const styles = StyleSheet.create({
   },
   copyHint: {
     color: AUTH_COLORS.text.tertiary,
+    fontFamily: fonts.regular,
     fontSize: 12,
     marginTop: 4,
   },
@@ -260,7 +263,7 @@ const styles = StyleSheet.create({
     backgroundColor: AUTH_COLORS.background.surface,
     borderColor: AUTH_COLORS.border.light,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: AUTH_DIMENSIONS.inputBorderWidth,
     marginTop: AUTH_SPACING.sm,
     padding: AUTH_SPACING.md,
   },

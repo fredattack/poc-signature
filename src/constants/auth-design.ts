@@ -1,224 +1,74 @@
 /**
- * Authentication Design System Constants
+ * Design constants of the authentication screens.
  *
- * Complete design system for authentication screens following the SignatureApp
- * visual identity (Sage Green palette with warm, natural tones).
- *
- * These constants ensure pixel-perfect consistency across all auth screens.
+ * Every visual value comes from src/theme/tokens.ts. Only the animation,
+ * dimension and message constants are specific to these screens.
  */
 
-// ============================================================================
-// COLORS - Sage Green Brand Palette
-// ============================================================================
+import {
+  colors,
+  contour,
+  elevation,
+  fonts,
+  palette,
+  radii,
+  spacing,
+} from '../theme/tokens';
+import { typography } from './typography';
 
 export const AUTH_COLORS = {
-  // Primary - Sage Green (Authenticité)
   primary: {
-    base: '#8A9A5B',
-    dark: '#6B7A3F',
-    light: '#A8B67D',
-    veryLight: '#C8D4A8',
+    base: colors.brand.primary,
+    dark: colors.brand.primaryShade,
   },
-
-  // Secondary - Warm Beige (Chaleur)
-  secondary: {
-    base: '#D4C5B1',
-    dark: '#B8A490',
-    light: '#E8DDD0',
-    veryLight: '#F4EFE8',
-  },
-
-  // Accent - Water Green (Harmonie)
   accent: {
-    base: '#A8C3BC',
-    dark: '#8AA89F',
-    light: '#C5DDD7',
-    veryLight: '#E0EEEB',
+    base: colors.brand.accent,
   },
-
-  // Neutral - Pearl Gray
   pearl: {
-    base: '#E6E6E6',
-    dark: '#A6A6A6',
-    light: '#F5F5F5',
+    light: palette.sauge100,
   },
-
-  // Backgrounds & Surfaces
   background: {
-    light: '#FFFFFF',
-    dark: '#2C2C2C',
-    surface: '#F8F8F6',
-    surfaceDark: '#3A3A36',
+    light: colors.surface.background,
+    surface: colors.surface.card,
   },
-
-  // Text Hierarchy
   text: {
-    primary: '#2C2C2C', // 90% opacity
-    secondary: '#6B7A3F', // Primary dark 70%
-    tertiary: '#A6A6A6', // Pearl dark
-    disabled: '#C4C4C4', // 60% opacity
-    inverse: '#FFFFFF',
+    primary: colors.text.primary,
+    secondary: colors.text.secondary,
+    tertiary: colors.text.tertiary,
+    inverse: colors.text.inverse,
   },
-
-  // System States
   system: {
-    success: '#8A9A5B', // Primary
-    warning: '#D4C5B1', // Secondary
-    error: '#C77B6B', // Red-Brown
-    info: '#A8C3BC', // Accent
+    success: colors.feedback.success,
+    warning: colors.feedback.warning,
+    error: colors.feedback.critical,
   },
-
-  // Borders
   border: {
-    light: '#E6E6E6',
-    dark: '#8A9A5B',
+    light: colors.border.contour,
   },
 } as const;
-
-// ============================================================================
-// TYPOGRAPHY
-// ============================================================================
 
 export const AUTH_TYPOGRAPHY = {
-  // Font Families
-  fonts: {
-    primary: 'SF Pro Display', // iOS
-    android: 'Roboto',
-    fallback: 'Inter',
-  },
-
-  // Sizes & Styles
-  h1: {
-    fontSize: 32,
-    fontWeight: '700' as const,
-    lineHeight: 40,
-  },
-  h2: {
-    fontSize: 24,
-    fontWeight: '600' as const,
-    lineHeight: 32,
-  },
-  h3: {
-    fontSize: 20,
-    fontWeight: '600' as const,
-    lineHeight: 28,
-  },
-  h4: {
-    fontSize: 18,
-    fontWeight: '500' as const,
-    lineHeight: 24,
-  },
-
-  bodyLarge: {
-    fontSize: 17,
-    fontWeight: '400' as const,
-    lineHeight: 24,
-  },
-  body: {
-    fontSize: 15,
-    fontWeight: '400' as const,
-    lineHeight: 22,
-  },
-  bodySmall: {
-    fontSize: 13,
-    fontWeight: '400' as const,
-    lineHeight: 18,
-  },
-
-  caption: {
-    fontSize: 12,
-    fontWeight: '400' as const,
-    lineHeight: 16,
-  },
-  button: {
-    fontSize: 16,
-    fontWeight: '600' as const,
-    lineHeight: 24,
-  },
+  h1: typography.h1,
+  h2: typography.h2,
+  h3: typography.h3,
+  h4: typography.h4,
+  bodyLarge: typography.bodyLarge,
+  body: typography.body,
+  bodySmall: typography.bodySmall,
+  caption: { ...typography.caption, fontFamily: fonts.regular },
+  button: typography.button,
 } as const;
 
-// ============================================================================
-// SPACING (8pt Grid System)
-// ============================================================================
-
 export const AUTH_SPACING = {
-  micro: 4, // Rare, éléments très serrés
-  xs: 8, // Tight spacing
-  sm: 16, // Default spacing
-  md: 24, // Section separation
-  lg: 32, // Major blocks
-  xl: 48, // Hero sections
-
-  // Component specific
-  screenMargin: 16,
-  inputPadding: 16,
+  ...spacing,
+  screenMargin: spacing.sm,
+  inputPadding: spacing.sm,
   cardPadding: 12,
 } as const;
 
-// ============================================================================
-// BORDER RADIUS
-// ============================================================================
+export const AUTH_RADIUS = radii;
 
-export const AUTH_RADIUS = {
-  subtle: 4, // Petits inputs, badges
-  mild: 8, // Inputs standards
-  regular: 12, // Cards, modales
-  generous: 16, // Hero cards, CTA buttons
-  full: 24, // Sections spéciales
-} as const;
-
-// ============================================================================
-// SHADOWS (Elevation System)
-// ============================================================================
-
-export const AUTH_SHADOWS = {
-  level0: {
-    // Flat - no shadow
-  },
-  level1: {
-    shadowColor: '#2C2C2C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  level2: {
-    shadowColor: '#2C2C2C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  level3: {
-    shadowColor: '#8A9A5B',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  level4: {
-    shadowColor: '#8A9A5B',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 24,
-    elevation: 8,
-  },
-} as const;
-
-// ============================================================================
-// DARK MODE COLORS
-// ============================================================================
-
-export const AUTH_DARK_COLORS = {
-  background: AUTH_COLORS.background.dark,
-  surface: AUTH_COLORS.background.surfaceDark,
-  text: {
-    primary: '#FFFFFF',
-    secondary: AUTH_COLORS.accent.light,
-    tertiary: AUTH_COLORS.pearl.base,
-  },
-  border: AUTH_COLORS.primary.dark,
-} as const;
+export const AUTH_SHADOWS = elevation;
 
 // ============================================================================
 // ANIMATION TIMINGS
@@ -264,8 +114,8 @@ export const AUTH_ANIMATIONS = {
 export const AUTH_DIMENSIONS = {
   // Input
   inputHeight: 56,
-  inputBorderWidth: 1,
-  inputFocusBorderWidth: 2,
+  inputBorderWidth: contour.thin,
+  inputFocusBorderWidth: contour.thin,
 
   // Button
   buttonHeight: {

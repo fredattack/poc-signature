@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 
 export type BadgeVariant = 'solid' | 'outlined' | 'subtle';
 export type BadgeColor =
@@ -81,16 +81,16 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const captionTypography = {
+    fontFamily: fonts.semibold,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: '600' as const,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
   const legalTypography = {
+    fontFamily: fonts.semibold,
     fontSize: tokens.typography.legal.fontSize,
     lineHeight: tokens.typography.legal.lineHeight,
-    fontWeight: '600' as const,
     letterSpacing: tokens.typography.legal.letterSpacing,
   };
 
@@ -113,7 +113,7 @@ const createStyles = ({
     // Outlined variant (alphabetically after md, before sm and solid)
     outlinedContainer: {
       backgroundColor: colors.surface.card,
-      borderWidth: 1,
+      borderWidth: 2,
     },
     outlinedError: {
       borderColor: colors.feedback.critical,
@@ -125,7 +125,7 @@ const createStyles = ({
       borderColor: colors.feedback.info,
     },
     outlinedInfoText: {
-      color: colors.feedback.info,
+      color: colors.text.primary,
     },
     outlinedNeutral: {
       borderColor: colors.text.secondary,
@@ -150,7 +150,7 @@ const createStyles = ({
       borderColor: colors.feedback.warning,
     },
     outlinedWarningText: {
-      color: colors.feedback.warning,
+      color: colors.text.primary,
     },
 
     // Size variants (sm)
@@ -166,13 +166,13 @@ const createStyles = ({
       backgroundColor: colors.feedback.critical,
     },
     solidErrorText: {
-      color: colors.text.inverse,
+      color: colors.text.onDark,
     },
     solidInfo: {
       backgroundColor: colors.feedback.info,
     },
     solidInfoText: {
-      color: colors.text.inverse,
+      color: colors.text.onLight,
     },
     solidNeutral: {
       backgroundColor: colors.text.secondary,
@@ -190,14 +190,14 @@ const createStyles = ({
       backgroundColor: colors.feedback.success,
     },
     solidSuccessText: {
-      color: colors.text.inverse,
+      color: colors.text.onDark,
     },
     solidText: {},
     solidWarning: {
       backgroundColor: colors.feedback.warning,
     },
     solidWarningText: {
-      color: colors.text.inverse,
+      color: colors.text.onLight,
     },
 
     // Subtle variant
@@ -212,7 +212,7 @@ const createStyles = ({
       backgroundColor: `${colors.feedback.info}20`,
     },
     subtleInfoText: {
-      color: colors.feedback.info,
+      color: colors.text.primary,
     },
     subtleNeutral: {
       backgroundColor: `${colors.text.secondary}20`,
@@ -237,7 +237,7 @@ const createStyles = ({
       backgroundColor: `${colors.feedback.warning}20`,
     },
     subtleWarningText: {
-      color: colors.feedback.warning,
+      color: colors.text.primary,
     },
 
     text: {},

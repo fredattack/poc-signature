@@ -32,6 +32,7 @@ import {
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
 import * as ImagePicker from 'expo-image-picker';
+import { fonts } from '@/theme';
 
 export default function WallpaperEditorScreen() {
   const router = useRouter();
@@ -450,7 +451,7 @@ const styles = StyleSheet.create({
   colorGroupLabel: {
     ...typography.caption,
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     marginBottom: spacing.xs,
     marginTop: spacing.sm,
     textTransform: 'uppercase',
@@ -506,7 +507,7 @@ const styles = StyleSheet.create({
   imagePickerButtonText: {
     ...typography.body,
     color: colors.text,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   imagePreview: {
     alignItems: 'center',
@@ -521,7 +522,7 @@ const styles = StyleSheet.create({
   imagePreviewText: {
     ...typography.caption,
     color: colors.textInverse,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   infoText: {
     ...typography.caption,
@@ -541,9 +542,9 @@ const styles = StyleSheet.create({
   },
   premiumBadgeText: {
     ...typography.caption,
-    color: colors.textInverse,
+    color: colors.textOnLight,
+    fontFamily: fonts.bold,
     fontSize: 8,
-    fontWeight: 'bold',
   },
   scrollContent: {
     paddingBottom: spacing.xl,

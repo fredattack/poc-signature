@@ -80,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
 };
 
 const createStyles = (
-  { colors, tokens, mode }: ReturnType<typeof useThemeTokens>,
+  { colors, tokens }: ReturnType<typeof useThemeTokens>,
   safeAreaTop: number
 ) =>
   StyleSheet.create({
@@ -90,10 +90,7 @@ const createStyles = (
     container: {
       alignItems: 'center',
       backgroundColor: colors.surface.background,
-      borderBottomColor:
-        mode === 'dark'
-          ? 'rgba(244, 244, 244, 0.12)'
-          : 'rgba(35, 35, 35, 0.08)',
+      borderBottomColor: colors.border.subtle,
       borderBottomWidth: 1,
       flexDirection: 'row',
       justifyContent: 'space-between',
@@ -111,8 +108,8 @@ const createStyles = (
     },
     title: {
       color: colors.text.primary,
+      fontFamily: tokens.typography.headingM.fontFamily,
       fontSize: tokens.typography.headingM.fontSize,
-      fontWeight: tokens.typography.headingM.fontWeight,
       letterSpacing: tokens.typography.headingM.letterSpacing,
       lineHeight: tokens.typography.headingM.lineHeight,
     },

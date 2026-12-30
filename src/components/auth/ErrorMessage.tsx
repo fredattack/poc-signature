@@ -18,10 +18,12 @@ import * as Haptics from 'expo-haptics';
 import {
   AUTH_COLORS,
   AUTH_RADIUS,
+  AUTH_SHADOWS,
   AUTH_SPACING,
   AUTH_TYPOGRAPHY,
 } from '@/constants/auth-design';
 import { Icon } from '@/components/ui/Icon';
+import { fonts } from '@/theme';
 
 export interface ErrorMessageProps {
   message: string;
@@ -150,16 +152,13 @@ const styles = StyleSheet.create({
     borderRadius: AUTH_RADIUS.regular,
     flexDirection: 'row',
     padding: AUTH_SPACING.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
+    ...AUTH_SHADOWS.level2,
   },
   message: {
     color: AUTH_COLORS.text.inverse,
     flex: 1,
+    fontFamily: fonts.semibold,
     fontSize: AUTH_TYPOGRAPHY.bodySmall.fontSize,
-    fontWeight: '500',
     lineHeight: AUTH_TYPOGRAPHY.bodySmall.lineHeight,
     marginLeft: AUTH_SPACING.sm,
     marginRight: AUTH_SPACING.xs,

@@ -34,19 +34,15 @@ export const Card: React.FC<CardProps> = ({
 const createStyles = ({
   colors,
   tokens,
-  mode,
 }: ReturnType<typeof useThemeTokens>) => {
   const elevation = tokens.elevation.level2;
 
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface.card,
-      borderColor:
-        mode === 'dark'
-          ? 'rgba(244, 244, 244, 0.12)'
-          : 'rgba(35, 35, 35, 0.08)',
+      borderColor: colors.border.contour,
       borderRadius: tokens.radii.regular,
-      borderWidth: 1,
+      borderWidth: tokens.contour.thin,
     },
     elevated: {
       ...elevation,

@@ -20,6 +20,7 @@ import {
   AUTH_SPACING,
   AUTH_TYPOGRAPHY,
 } from '@/constants/auth-design';
+import { fonts } from '@/theme';
 
 export interface MFACodeInputProps {
   value: string;
@@ -183,8 +184,8 @@ const styles = StyleSheet.create({
   },
   digitText: {
     color: AUTH_COLORS.text.primary,
+    fontFamily: fonts.bold,
     fontSize: 28,
-    fontWeight: '700',
   },
   digitTextEmpty: {
     color: AUTH_COLORS.text.tertiary,
@@ -195,8 +196,8 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: AUTH_COLORS.system.error,
+    fontFamily: AUTH_TYPOGRAPHY.caption.fontFamily,
     fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.caption.fontWeight,
     lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
     marginTop: AUTH_SPACING.sm,
     textAlign: 'center',

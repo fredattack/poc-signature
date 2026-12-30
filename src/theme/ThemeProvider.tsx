@@ -16,53 +16,10 @@ type ThemeProviderMode = ThemeMode | 'system';
 
 const THEME_STORAGE_KEY = '@signatureapp/theme_mode';
 
-// Make ThemeColors flexible to support both light and dark theme values
+// Same shape as tokens.colors, with values that change between light and dark
 type ThemeColors = {
-  brand: {
-    primary: string;
-    primaryTint: string;
-    primaryShade: string;
-    secondary: string;
-    secondaryTint: string;
-    secondaryShade: string;
-    accent: string;
-    accentTint: string;
-    accentShade: string;
-  };
-  surface: {
-    background: string;
-    backgroundTint: string;
-    backgroundShade: string;
-    backgroundDark: string;
-    backgroundDarkTint: string;
-    backgroundDarkShade: string;
-    card: string;
-    cardDark: string;
-  };
-  text: {
-    primary: string;
-    secondary: string;
-    tertiary: string;
-    inverse: string;
-    inverseSecondary: string;
-    inverseTertiary: string;
-  };
-  feedback: {
-    success: string;
-    successTint: string;
-    successShade: string;
-    warning: string;
-    warningTint: string;
-    warningShade: string;
-    critical: string;
-    criticalTint: string;
-    criticalShade: string;
-    info: string;
-  };
-  overlay: {
-    light: string;
-    medium: string;
-    dark: string;
+  [Group in keyof Tokens['colors']]: {
+    [Name in keyof Tokens['colors'][Group]]: string;
   };
 };
 
@@ -91,8 +48,6 @@ const createDarkColors = (): ThemeColors => ({
   brand: {
     ...tokens.colors.brand,
     primary: tokens.darkModeAdjustments.brandPrimary,
-    secondary: tokens.darkModeAdjustments.brandSecondary,
-    accent: tokens.darkModeAdjustments.accent,
   },
   surface: {
     ...tokens.colors.surface,
@@ -100,8 +55,14 @@ const createDarkColors = (): ThemeColors => ({
     backgroundTint: tokens.colors.surface.backgroundDarkTint,
     backgroundShade: tokens.colors.surface.backgroundDarkShade,
     card: tokens.colors.surface.cardDark,
+    selected: tokens.colors.surface.backgroundDark,
+  },
+  border: {
+    contour: tokens.darkModeAdjustments.borderContour,
+    subtle: tokens.darkModeAdjustments.borderSubtle,
   },
   text: {
+    ...tokens.colors.text,
     primary: tokens.colors.text.inverse,
     secondary: tokens.colors.text.inverseSecondary,
     tertiary: tokens.colors.text.inverseTertiary,
@@ -111,6 +72,7 @@ const createDarkColors = (): ThemeColors => ({
   },
   overlay: {
     ...tokens.colors.overlay,
+    light: tokens.darkModeAdjustments.borderSubtle,
     medium: tokens.darkModeAdjustments.overlay,
     dark: tokens.darkModeAdjustments.overlay,
   },

@@ -162,9 +162,9 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const labelTypography = {
+    fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: tokens.typography.body.fontWeight,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 
@@ -182,9 +182,9 @@ const createStyles = ({
     checkboxBox: {
       alignItems: 'center',
       backgroundColor: colors.surface.card,
-      borderColor: colors.text.tertiary,
+      borderColor: colors.border.contour,
       borderRadius: tokens.radii.subtle,
-      borderWidth: 2,
+      borderWidth: tokens.contour.thin,
       height: 24,
       justifyContent: 'center',
       width: 24,

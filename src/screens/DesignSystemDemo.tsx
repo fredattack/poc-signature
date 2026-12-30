@@ -11,7 +11,7 @@ import {
   Toast,
   Toggle,
 } from '@/components/ui';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 
 /**
  * Design System Demo Screen
@@ -52,14 +52,14 @@ export const DesignSystemDemo: React.FC = () => {
     },
     sectionTitle: {
       color: theme.colors.text.primary,
+      fontFamily: theme.tokens.typography.headingM.fontFamily,
       fontSize: theme.tokens.typography.headingM.fontSize,
-      fontWeight: theme.tokens.typography.headingM.fontWeight,
       marginBottom: theme.tokens.spacing.sm,
     },
     title: {
       color: theme.colors.text.primary,
+      fontFamily: theme.tokens.typography.headingL.fontFamily,
       fontSize: theme.tokens.typography.headingL.fontSize,
-      fontWeight: theme.tokens.typography.headingL.fontWeight,
       marginBottom: theme.tokens.spacing.md,
       textAlign: 'center',
     },
@@ -366,7 +366,13 @@ export const DesignSystemDemo: React.FC = () => {
               <Text style={{ color: theme.colors.text.inverse }}>
                 Primary (Sage Green)
               </Text>
-              <Text style={{ color: theme.colors.text.inverse, fontSize: 12 }}>
+              <Text
+                style={{
+                  color: theme.colors.text.inverse,
+                  fontFamily: fonts.regular,
+                  fontSize: 12,
+                }}
+              >
                 {theme.colors.brand.primary}
               </Text>
             </View>
@@ -381,7 +387,13 @@ export const DesignSystemDemo: React.FC = () => {
               <Text style={{ color: theme.colors.text.primary }}>
                 Secondary (Warm Beige)
               </Text>
-              <Text style={{ color: theme.colors.text.primary, fontSize: 12 }}>
+              <Text
+                style={{
+                  color: theme.colors.text.primary,
+                  fontFamily: fonts.regular,
+                  fontSize: 12,
+                }}
+              >
                 {theme.colors.brand.secondary}
               </Text>
             </View>
@@ -396,7 +408,13 @@ export const DesignSystemDemo: React.FC = () => {
               <Text style={{ color: theme.colors.text.primary }}>
                 Accent (Water Green)
               </Text>
-              <Text style={{ color: theme.colors.text.primary, fontSize: 12 }}>
+              <Text
+                style={{
+                  color: theme.colors.text.primary,
+                  fontFamily: fonts.regular,
+                  fontSize: 12,
+                }}
+              >
                 {theme.colors.brand.accent}
               </Text>
             </View>

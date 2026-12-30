@@ -113,24 +113,22 @@ export const SignatureCard: React.FC<SignatureCardProps> = ({
 const createStyles = ({
   colors,
   tokens,
-  mode,
 }: ReturnType<typeof useThemeTokens>) => {
   const titleTypography = {
+    fontFamily: tokens.typography.headingS.fontFamily,
     fontSize: tokens.typography.headingS.fontSize,
     lineHeight: tokens.typography.headingS.lineHeight,
-    fontWeight: tokens.typography.headingS.fontWeight,
     letterSpacing: tokens.typography.headingS.letterSpacing,
   };
 
   const captionTypography = {
+    fontFamily: tokens.typography.caption.fontFamily,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: tokens.typography.caption.fontWeight,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
-  const borderColor =
-    mode === 'dark' ? 'rgba(244, 244, 244, 0.12)' : 'rgba(35, 35, 35, 0.08)';
+  const borderColor = colors.border.contour;
 
   return StyleSheet.create({
     celebrityName: {
@@ -142,7 +140,7 @@ const createStyles = ({
       backgroundColor: colors.surface.card,
       borderColor,
       borderRadius: tokens.radii.regular,
-      borderWidth: 1,
+      borderWidth: tokens.contour.thick,
       flex: 1,
       marginBottom: tokens.spacing.sm,
       overflow: 'hidden',

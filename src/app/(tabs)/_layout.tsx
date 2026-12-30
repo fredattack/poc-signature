@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 import { Icon } from '@/components/ui/Icon';
 
 export default function TabsLayout() {
@@ -16,8 +16,8 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.text.secondary,
         tabBarStyle: {
           backgroundColor: colors.surface.card,
-          borderTopColor: colors.overlay.light,
-          borderTopWidth: 1,
+          borderTopColor: colors.border.contour,
+          borderTopWidth: tokens.contour.thin,
           height: tokens.layout.tabBarHeight,
           paddingBottom: 4,
           paddingTop: 4,
@@ -26,8 +26,8 @@ export default function TabsLayout() {
           marginTop: 0,
         },
         tabBarLabelStyle: {
+          fontFamily: fonts.semibold,
           fontSize: tokens.typography.caption.fontSize,
-          fontWeight: '600',
           letterSpacing: tokens.typography.caption.letterSpacing,
         },
       }}

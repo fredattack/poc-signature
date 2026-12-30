@@ -13,7 +13,7 @@ import { usePremium } from '@/hooks/usePremium';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
 import { PREMIUM_ANNUAL_PRICE, PREMIUM_MONTHLY_PRICE } from '@/utils/constants';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 
 export interface SubscriptionCardProps {
   subscription: Subscription;
@@ -167,30 +167,30 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const headingTypography = {
+    fontFamily: tokens.typography.headingM.fontFamily,
     fontSize: tokens.typography.headingM.fontSize,
     lineHeight: tokens.typography.headingM.lineHeight,
-    fontWeight: tokens.typography.headingM.fontWeight,
     letterSpacing: tokens.typography.headingM.letterSpacing,
   };
 
   const priceTypography = {
+    fontFamily: tokens.typography.headingL.fontFamily,
     fontSize: tokens.typography.headingL.fontSize,
     lineHeight: tokens.typography.headingL.lineHeight,
-    fontWeight: tokens.typography.headingL.fontWeight,
     letterSpacing: tokens.typography.headingL.letterSpacing,
   };
 
   const bodyTypography = {
+    fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: tokens.typography.body.fontWeight,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 
   const captionTypography = {
+    fontFamily: fonts.semibold,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: '600' as const,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
@@ -212,7 +212,7 @@ const createStyles = ({
     detailValue: {
       ...bodyTypography,
       color: colors.text.primary,
-      fontWeight: '500',
+      fontFamily: fonts.semibold,
     },
     detailsContainer: {
       marginBottom: tokens.spacing.md,

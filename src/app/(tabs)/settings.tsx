@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useThemeTokens } from '@/theme';
+import { contour, fonts, radii, useThemeTokens } from '@/theme';
 import { Toggle } from '@/components/ui';
 
 export default function SettingsScreen() {
@@ -52,7 +52,7 @@ export default function SettingsScreen() {
               styles.settingRow,
               {
                 backgroundColor: colors.surface.card,
-                borderColor: colors.overlay.light,
+                borderColor: colors.border.contour,
               },
             ]}
           >
@@ -86,7 +86,7 @@ export default function SettingsScreen() {
               styles.settingRow,
               {
                 backgroundColor: colors.surface.card,
-                borderColor: colors.overlay.light,
+                borderColor: colors.border.contour,
               },
             ]}
           >
@@ -112,7 +112,7 @@ export default function SettingsScreen() {
               styles.settingRow,
               {
                 backgroundColor: colors.surface.card,
-                borderColor: colors.overlay.light,
+                borderColor: colors.border.contour,
               },
             ]}
           >
@@ -138,7 +138,7 @@ export default function SettingsScreen() {
               styles.settingRow,
               {
                 backgroundColor: colors.surface.card,
-                borderColor: colors.overlay.light,
+                borderColor: colors.border.contour,
               },
             ]}
           >
@@ -171,7 +171,7 @@ export default function SettingsScreen() {
               styles.debugBox,
               {
                 backgroundColor: colors.surface.card,
-                borderColor: colors.overlay.light,
+                borderColor: colors.border.contour,
               },
             ]}
           >
@@ -193,8 +193,8 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   checkmark: {
+    fontFamily: fonts.semibold,
     fontSize: 20,
-    fontWeight: '600',
   },
   container: {
     flex: 1,
@@ -203,8 +203,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   debugBox: {
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: radii.regular,
+    borderWidth: contour.thin,
     marginHorizontal: 16,
     padding: 16,
   },
@@ -219,8 +219,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   headerTitle: {
+    fontFamily: fonts.semibold,
     fontSize: 22,
-    fontWeight: '600',
   },
   scrollView: {
     flex: 1,
@@ -229,13 +229,14 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   sectionTitle: {
+    fontFamily: fonts.semibold,
     fontSize: 13,
-    fontWeight: '600',
     letterSpacing: 0.5,
     marginBottom: 8,
     paddingHorizontal: 16,
   },
   settingDescription: {
+    fontFamily: fonts.regular,
     fontSize: 13,
   },
   settingInfo: {
@@ -243,14 +244,14 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   settingLabel: {
+    fontFamily: fonts.semibold,
     fontSize: 16,
-    fontWeight: '500',
     marginBottom: 4,
   },
   settingRow: {
     alignItems: 'center',
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: radii.regular,
+    borderWidth: contour.thin,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 4,

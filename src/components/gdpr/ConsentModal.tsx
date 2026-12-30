@@ -6,7 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { asyncStorage } from '@/services/storage/async-storage';
 import { STORAGE_KEYS } from '@/utils/constants';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 
 export interface ConsentModalProps {
   onConsent: (accepted: boolean) => void;
@@ -110,23 +110,23 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const bodyTypography = {
+    fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: tokens.typography.body.fontWeight,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 
   const labelTypography = {
+    fontFamily: fonts.semibold,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: '600' as const,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
   const captionTypography = {
+    fontFamily: tokens.typography.caption.fontFamily,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: tokens.typography.caption.fontWeight,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 

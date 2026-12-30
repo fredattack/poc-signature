@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -6,7 +7,7 @@ import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { ScreenTracker } from '@/components/analytics/ScreenTracker';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { fileSystem } from '@/services/storage/file-system';
-import { ThemeProvider, useThemeTokens } from '@/theme';
+import { fontAssets, ThemeProvider, useThemeTokens } from '@/theme';
 
 // Create QueryClient instance
 const queryClient = new QueryClient({
@@ -78,10 +79,17 @@ function RootLayoutContent() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+
   // Initialize file system on app launch
   useEffect(() => {
     void fileSystem.init();
   }, []);
+
+  // If a font fails to load, show the app with the system font
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
 
   return (
     <ThemeProvider>

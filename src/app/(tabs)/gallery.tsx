@@ -12,7 +12,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useSignaturesStore } from '@/store/signatures-store';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { useHaptics } from '@/hooks/useHaptics';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
 import { Signature } from '@/types/signature.types';
 
@@ -127,8 +127,8 @@ const createStyles = ({ colors, tokens }: ReturnType<typeof useThemeTokens>) =>
     },
     backText: {
       color: colors.brand.primary,
+      fontFamily: fonts.semibold,
       fontSize: tokens.typography.body.fontSize,
-      fontWeight: '500',
     },
     cardWrapper: {
       flex: 1,

@@ -33,6 +33,7 @@ import { spacing } from '@/constants/spacing';
 import { formatDateTime, formatLocation } from '@/utils/formatters';
 import { SignatureColor } from '@/types/signature.types';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '@/utils/constants';
+import { fonts } from '@/theme';
 
 export default function SignatureDetailScreen() {
   const router = useRouter();
@@ -596,7 +597,7 @@ const styles = StyleSheet.create({
   backText: {
     ...typography.body,
     color: colors.primary,
-    fontWeight: '500',
+    fontFamily: fonts.semibold,
   },
   colorActionButtons: {
     alignItems: 'center',
@@ -685,7 +686,7 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
     flex: 1,
-    fontWeight: '500',
+    fontFamily: fonts.semibold,
     marginLeft: spacing.md,
     textAlign: 'right',
   },

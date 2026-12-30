@@ -19,7 +19,6 @@ import {
   AUTH_COLORS,
   AUTH_DIMENSIONS,
   AUTH_RADIUS,
-  AUTH_SHADOWS,
   AUTH_SPACING,
   AUTH_TYPOGRAPHY,
 } from '@/constants/auth-design';
@@ -42,7 +41,7 @@ export interface AuthButtonProps {
  * AuthButton - Enhanced button for authentication
  *
  * Variants:
- * - PRIMARY: Gradient background, white text, level3 shadow
+ * - PRIMARY: Gradient background, white text
  * - SECONDARY: Surface background, border, primary text
  * - GHOST: Transparent, primary text
  *
@@ -219,8 +218,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: AUTH_SPACING.md,
   },
   buttonText: {
+    fontFamily: AUTH_TYPOGRAPHY.button.fontFamily,
     fontSize: AUTH_TYPOGRAPHY.button.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.button.fontWeight,
     lineHeight: AUTH_TYPOGRAPHY.button.lineHeight,
   },
   disabled: {
@@ -236,11 +235,10 @@ const styles = StyleSheet.create({
   primaryButton: {
     alignItems: 'center',
     backgroundColor: AUTH_COLORS.primary.base, // Solid color until gradient is installed
-    borderRadius: AUTH_RADIUS.generous,
+    borderRadius: AUTH_RADIUS.mild,
     flexDirection: 'row',
     justifyContent: 'center',
     paddingHorizontal: AUTH_SPACING.md,
-    ...AUTH_SHADOWS.level3,
   },
   primaryText: {
     color: AUTH_COLORS.text.inverse,
@@ -248,8 +246,8 @@ const styles = StyleSheet.create({
   secondaryButton: {
     backgroundColor: AUTH_COLORS.background.surface,
     borderColor: AUTH_COLORS.border.light,
-    borderRadius: AUTH_RADIUS.regular,
-    borderWidth: 1,
+    borderRadius: AUTH_RADIUS.mild,
+    borderWidth: AUTH_DIMENSIONS.inputBorderWidth,
   },
   secondaryText: {
     color: AUTH_COLORS.primary.base,

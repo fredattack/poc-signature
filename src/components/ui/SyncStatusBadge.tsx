@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SyncStatus } from '@/types/sync.types';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 
 export interface SyncStatusBadgeProps {
   status: SyncStatus;
@@ -21,27 +21,24 @@ export const SyncStatusBadge: React.FC<SyncStatusBadgeProps> = ({
         return {
           label: 'Pending',
           backgroundColor: theme.colors.feedback.warning,
-          textColor: theme.colors.text.inverse,
+          textColor: theme.colors.text.onLight,
         };
       case SyncStatus.Synced:
         return {
           label: 'Synced',
           backgroundColor: theme.colors.feedback.success,
-          textColor: theme.colors.text.inverse,
+          textColor: theme.colors.text.onDark,
         };
       case SyncStatus.Failed:
         return {
           label: 'Failed',
           backgroundColor: theme.colors.feedback.critical,
-          textColor: theme.colors.text.inverse,
+          textColor: theme.colors.text.onDark,
         };
       default:
         return {
           label: 'Unknown',
-          backgroundColor:
-            theme.mode === 'dark'
-              ? 'rgba(244, 244, 244, 0.12)'
-              : 'rgba(35, 35, 35, 0.12)',
+          backgroundColor: theme.colors.border.subtle,
           textColor: theme.colors.text.primary,
         };
     }
@@ -77,9 +74,9 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const captionTypography = {
+    fontFamily: fonts.semibold,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: '600' as const,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 

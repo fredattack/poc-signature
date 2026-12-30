@@ -105,6 +105,10 @@ export const Toast: React.FC<ToastProps> = ({
   }
 
   const iconName = getIconName();
+  const contentColor =
+    variant === 'info' || variant === 'warning'
+      ? theme.colors.text.onLight
+      : theme.colors.text.onDark;
 
   return (
     <Animated.View
@@ -122,15 +126,10 @@ export const Toast: React.FC<ToastProps> = ({
     >
       {iconName && (
         <View style={styles.iconContainer}>
-          <Icon
-            name={iconName}
-            size={20}
-            color={theme.colors.text.inverse}
-            weight="fill"
-          />
+          <Icon name={iconName} size={20} color={contentColor} weight="fill" />
         </View>
       )}
-      <Text style={[styles.text, styles[`${variant}Text`]]}>{message}</Text>
+      <Text style={[styles.text, { color: contentColor }]}>{message}</Text>
     </Animated.View>
   );
 };
@@ -140,9 +139,9 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const bodyTypography = {
+    fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: tokens.typography.body.fontWeight,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 
@@ -150,7 +149,9 @@ const createStyles = ({
     container: {
       alignItems: 'center',
       backgroundColor: colors.surface.card,
+      borderColor: colors.border.contour,
       borderRadius: tokens.radii.regular,
+      borderWidth: tokens.contour.thin,
       flexDirection: 'row',
       justifyContent: 'center',
       left: tokens.spacing.sm,
@@ -165,35 +166,22 @@ const createStyles = ({
     errorContainer: {
       backgroundColor: colors.feedback.critical,
     },
-    errorText: {
-      color: colors.text.inverse,
-    },
     iconContainer: {
       marginRight: tokens.spacing.xs,
     },
     infoContainer: {
       backgroundColor: colors.feedback.info,
     },
-    infoText: {
-      color: colors.text.inverse,
-    },
     successContainer: {
       backgroundColor: colors.feedback.success,
     },
-    successText: {
-      color: colors.text.inverse,
-    },
     text: {
       ...bodyTypography,
-      color: colors.text.inverse,
       flex: 1,
       textAlign: 'center',
     },
     warningContainer: {
       backgroundColor: colors.feedback.warning,
-    },
-    warningText: {
-      color: colors.text.inverse,
     },
   });
 };

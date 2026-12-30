@@ -16,6 +16,7 @@ import {
   AUTH_SPACING,
   AUTH_TYPOGRAPHY,
 } from '@/constants/auth-design';
+import { tokens } from '@/theme';
 
 export interface LoadingOverlayProps {
   visible: boolean;
@@ -83,15 +84,15 @@ const styles = StyleSheet.create({
   },
   message: {
     color: AUTH_COLORS.text.primary,
+    fontFamily: AUTH_TYPOGRAPHY.body.fontFamily,
     fontSize: AUTH_TYPOGRAPHY.body.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.body.fontWeight,
     lineHeight: AUTH_TYPOGRAPHY.body.lineHeight,
     marginTop: AUTH_SPACING.md,
     textAlign: 'center',
   },
   overlay: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: tokens.colors.overlay.dark,
     flex: 1,
     justifyContent: 'center',
   },

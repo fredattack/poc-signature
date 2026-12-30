@@ -19,7 +19,7 @@ import {
   PREMIUM_MONTHLY_PRICE,
   TRIAL_DURATION_DAYS,
 } from '@/utils/constants';
-import { useThemeTokens } from '@/theme';
+import { fonts, useThemeTokens } from '@/theme';
 
 export interface PaywallModalProps {
   visible: boolean;
@@ -177,43 +177,41 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 const createStyles = ({
   colors,
   tokens,
-  mode,
 }: ReturnType<typeof useThemeTokens>) => {
   const bodyTypography = {
+    fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: tokens.typography.body.fontWeight,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 
   const headingTypography = {
+    fontFamily: tokens.typography.headingM.fontFamily,
     fontSize: tokens.typography.headingM.fontSize,
     lineHeight: tokens.typography.headingM.lineHeight,
-    fontWeight: tokens.typography.headingM.fontWeight,
     letterSpacing: tokens.typography.headingM.letterSpacing,
   };
 
   const priceTypography = {
+    fontFamily: tokens.typography.headingL.fontFamily,
     fontSize: tokens.typography.headingL.fontSize,
     lineHeight: tokens.typography.headingL.lineHeight,
-    fontWeight: tokens.typography.headingL.fontWeight,
     letterSpacing: tokens.typography.headingL.letterSpacing,
   };
 
   const captionTypography = {
+    fontFamily: tokens.typography.caption.fontFamily,
     fontSize: tokens.typography.caption.fontSize,
     lineHeight: tokens.typography.caption.lineHeight,
-    fontWeight: tokens.typography.caption.fontWeight,
     letterSpacing: tokens.typography.caption.letterSpacing,
   };
 
   const captionBoldTypography = {
     ...captionTypography,
-    fontWeight: '600' as const,
+    fontFamily: fonts.semibold,
   };
 
-  const selectedBackground =
-    mode === 'dark' ? 'rgba(129, 144, 85, 0.18)' : 'rgba(138, 154, 91, 0.08)';
+  const selectedBackground = colors.surface.selected;
 
   return StyleSheet.create({
     benefitRow: {
@@ -242,12 +240,9 @@ const createStyles = ({
     },
     planCard: {
       backgroundColor: colors.surface.card,
-      borderColor:
-        mode === 'dark'
-          ? 'rgba(244, 244, 244, 0.16)'
-          : 'rgba(35, 35, 35, 0.12)',
+      borderColor: colors.border.subtle,
       borderRadius: tokens.radii.regular,
-      borderWidth: 2,
+      borderWidth: tokens.contour.thin,
       padding: tokens.spacing.md,
     },
     planCardSelected: {
@@ -278,14 +273,14 @@ const createStyles = ({
       marginBottom: tokens.spacing.lg,
     },
     savingsBadge: {
-      backgroundColor: colors.brand.accent,
+      backgroundColor: colors.brand.highlight,
       borderRadius: tokens.radii.mild,
       paddingHorizontal: tokens.spacing.sm,
       paddingVertical: tokens.spacing.micro,
     },
     savingsText: {
       ...captionBoldTypography,
-      color: colors.text.inverse,
+      color: colors.text.onLight,
     },
     subtitle: {
       ...bodyTypography,

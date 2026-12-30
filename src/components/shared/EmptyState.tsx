@@ -65,16 +65,16 @@ const createStyles = ({
   tokens,
 }: ReturnType<typeof useThemeTokens>) => {
   const titleTypography = {
+    fontFamily: tokens.typography.headingL.fontFamily,
     fontSize: tokens.typography.headingL.fontSize,
     lineHeight: tokens.typography.headingL.lineHeight,
-    fontWeight: tokens.typography.headingL.fontWeight,
     letterSpacing: tokens.typography.headingL.letterSpacing,
   };
 
   const bodyTypography = {
+    fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
     lineHeight: tokens.typography.body.lineHeight,
-    fontWeight: tokens.typography.body.fontWeight,
     letterSpacing: tokens.typography.body.letterSpacing,
   };
 
