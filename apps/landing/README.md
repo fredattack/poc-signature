@@ -93,12 +93,14 @@ apps/landing/
 pnpm build
 ```
 
-Le build statique est généré dans `dist/` et prêt pour:
-- **Netlify**
-- **Vercel**
-- **GitHub Pages**
-- **Cloudflare Pages**
-- N'importe quel hébergement statique
+Le build statique est généré dans `dist/`.
+
+### DigitalOcean
+
+`.do/landing.yaml` décrit le site statique (App Platform). Variables à définir au moment du build :
+
+- `VITE_ROBOTS` : la page est en `noindex, nofollow` par défaut. Mettre `index, follow` au lancement.
+- `VITE_API_URL` : ouvre la liste d'attente. À laisser vide tant que la page de confidentialité n'existe pas.
 
 ### Optimisations
 
