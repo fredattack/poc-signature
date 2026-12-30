@@ -1,120 +1,58 @@
-import { buttonStyle } from '@signature/ui/components';
-import {
-  colors,
-  outline,
-  palette,
-  radii,
-  shadows,
-  spacing,
-  tilt,
-  typography,
-} from '@signature/ui/theme/web';
-import selfie from '@signature/ui/assets/selfie-1.svg';
-import signature from '@signature/ui/assets/signature.svg';
-import { isWaitlistOpen } from '../waitlist';
-
-const SignedSelfie = () => (
-  <div
-    style={{
-      backgroundColor: colors.surface.card,
-      borderRadius: radii.subtle,
-      boxShadow: shadows.object,
-      flexShrink: 0,
-      maxWidth: '100%',
-      padding: '12px 12px 40px',
-      position: 'relative',
-      transform: `rotate(${tilt.object})`,
-      width: 300,
-    }}
-  >
-    <img
-      src={selfie}
-      alt="Un selfie souriant avec une star, signé par la star"
-      style={{
-        aspectRatio: '4 / 5',
-        borderRadius: radii.subtle,
-        display: 'block',
-        height: 'auto',
-        objectFit: 'cover',
-        objectPosition: 'bottom',
-        width: '100%',
-      }}
-    />
-    <img
-      src={signature}
-      alt=""
-      style={{
-        bottom: '14%',
-        filter: 'drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)',
-        left: '26%',
-        position: 'absolute',
-        transform: `rotate(${tilt.strong})`,
-        width: '68%',
-      }}
-    />
-  </div>
-);
+import { colors, outline, radii, typography } from '@signature/ui/theme/web';
+import { backdrops, outlined } from '../styles';
+import SelfieDemo from './SelfieDemo';
 
 export default function Hero() {
   return (
-    <section
-      style={{
-        background: `repeating-conic-gradient(from 0deg at 50% 45%, ${palette.sauge600} 0 10deg, ${palette.sauge500} 10deg 20deg)`,
-        borderBottom: outline.thick,
-        overflow: 'hidden',
-        padding: `${spacing.xxl}px ${spacing.md}px`,
-      }}
+    <header
+      id="haut"
+      className="lp-hero"
+      style={{ borderBottom: outline.thick }}
     >
-      <div
-        style={{
-          alignItems: 'center',
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: spacing.xxl,
-          justifyContent: 'center',
-          margin: '0 auto',
-          maxWidth: 1120,
-        }}
-      >
-        <div
-          className="sa-on-dark"
-          style={{ color: colors.text.inverse, flex: '1 1 320px' }}
-        >
+      <div className="lp-hero-content">
+        <div className="lp-hero-text">
           <h1
             style={{
-              ...typography.displayXL,
-              marginBottom: spacing.md,
-              paintOrder: 'stroke fill',
-              WebkitTextStroke: `10px ${colors.border.contour}`,
+              ...outlined,
+              fontSize: 'clamp(50px, 7.4vw, 104px)',
+              transform: 'rotate(-2deg)',
             }}
           >
-            <span style={{ display: 'block' }}>Ton selfie. </span>
-            <span style={{ display: 'block' }}>Sa signature. </span>
-            <span style={{ color: colors.brand.highlight, display: 'block' }}>
-              Votre histoire.
-            </span>
+            Ta star signe ton selfie.
           </h1>
-          <p
-            style={{
-              ...typography.button,
-              lineHeight: 1.5,
-              marginBottom: spacing.lg,
-              maxWidth: 520,
-            }}
-          >
-            Transforme tes signatures en fonds d'écran uniques. Bientôt sur iOS
-            et Android.
+          <p className="lp-lead" style={{ fontWeight: 600 }}>
+            Tu la croises enfin ? Un gros bouton, un sourire au 1, 2, 3, et ta
+            star signe au doigt, directement sur la photo.
           </p>
           <a
-            href={isWaitlistOpen ? '#liste-attente' : '#fonctionnalites'}
-            className="sa-press"
-            style={buttonStyle({ variant: 'action' })}
+            href="#comment"
+            className="sa-press lp-hero-more"
+            style={{
+              ...typography.button,
+              alignItems: 'center',
+              backgroundColor: colors.surface.card,
+              border: outline.thin,
+              borderRadius: radii.full,
+              color: colors.text.primary,
+              display: 'inline-flex',
+              minHeight: 56,
+              padding: '8px 28px',
+              textDecoration: 'none',
+            }}
           >
-            {isWaitlistOpen ? 'Préviens-moi' : "Découvrir l'app"}
+            Comment ça marche
           </a>
+          <p style={{ fontWeight: 600 }}>Bientôt sur iOS et Android</p>
         </div>
-        <SignedSelfie />
+        <div className="lp-hero-demo">
+          <div
+            aria-hidden="true"
+            className="lp-hero-rays"
+            style={{ background: backdrops.pop() }}
+          />
+          <SelfieDemo />
+        </div>
       </div>
-    </section>
+    </header>
   );
 }

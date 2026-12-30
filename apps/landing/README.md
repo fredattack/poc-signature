@@ -62,61 +62,28 @@ import { colors, typography, spacing } from '@signature/ui/theme/web';
 ```
 apps/landing/
 ├── src/
-│   ├── components/       # Composants de la landing
-│   │   ├── Hero.tsx     # Hero section
-│   │   ├── Features.tsx # Features section
-│   │   ├── CTA.tsx      # Call-to-action
-│   │   └── Footer.tsx   # Footer
-│   ├── lib/             # Utilitaires (si nécessaire)
-│   ├── App.tsx          # Composant racine
-│   └── main.tsx         # Entry point
-├── public/              # Assets statiques
-├── index.html           # HTML template
-├── vite.config.ts       # Configuration Vite
-├── tsconfig.json        # Configuration TypeScript
-└── package.json
-```
-
-## 🎨 Design
-
-Utilise le design system de `@signature/ui` :
-
-```typescript
-import { colors, typography, spacing } from '@signature/ui/theme/web';
-
-<section style={{
-  padding: `${spacing.xxl * 2}px ${spacing.lg}px`,
-  backgroundColor: colors.brand.primary,
-  color: colors.text.inverse
-}}>
-  <h1 style={typography.displayL}>
-    SignatureApp
-  </h1>
-</section>
+│   ├── assets/          # Écrans de l'app (WebP)
+│   ├── components/      # Une section par fichier, plus Phone et Polaroid
+│   ├── pages/           # Vitrine des composants (/components-showcase)
+│   ├── brand.ts         # Nom affiché
+│   ├── landing.css      # Mise en page et animations
+│   ├── stars.ts         # Stars inventées, leurs selfies et signatures
+│   ├── styles.ts        # Fonds à rayons, titres détourés
+│   ├── waitlist.ts      # Inscription à la liste d'attente
+│   └── App.tsx
+├── index.html
+└── vite.config.ts       # Contient le nom de l'app
 ```
 
 ## 🎯 Sections de la Landing Page
 
-### 1. Hero
-- Titre principal
-- Description
-- Bouton « Découvrir l'app »
-- Rayons sauge et selfie signé
-
-### 2. Features
-- 3 fonctionnalités principales
-- Cartes au contour épais
-- Icônes Phosphor et descriptions
-
-### 3. CTA
-- Annonce de la sortie (« Bientôt ! »), à remplacer par le bouton de téléchargement une fois l'app publiée
-- Mascotte sur fond sauge clair
-- Inscription à la liste d'attente si `VITE_API_URL` est définie (adresse de l'API, sans `/api/v1`). Sans elle, la page affiche seulement « Bientôt ! » et ne demande aucun e-mail
-
-### 4. Footer
-- Liens de navigation
-- Copyright
-- Mentions légales
+1. **Hero** : titre, gros bouton « Selfie ! » et essai du geste (1, 2, 3, photo dessinée, signature au doigt). Pas de caméra, rien n'est envoyé.
+2. **Steps** : les trois gestes, avec les écrans de l'app.
+3. **StarWall** : le mur de stars. Stars inventées uniquement.
+4. **Wallpaper** : photo, signature ou les deux, sur cinq fonds.
+5. **Faq** : quatre questions.
+6. **Waitlist** : inscription à la liste d'attente si `VITE_API_URL` est définie (adresse de l'API, sans `/api/v1`). Sans elle, la page affiche seulement « Bientôt ! » et ne demande aucun e-mail.
+7. **Footer**
 
 ## 🌍 Déploiement
 
@@ -146,13 +113,13 @@ Le build statique est généré dans `dist/` et prêt pour:
 
 Modifiez `packages/ui/src/theme/foundations.ts` pour changer les couleurs brand.
 
+### Nom de l'app
+
+Changez `VITE_APP_NAME` dans `vite.config.ts` (ou dans l'environnement au moment du build). Le titre de l'onglet et toute la page suivent.
+
 ### Contenu
 
-Éditez les composants dans `src/components/` :
-- `Hero.tsx` : Titre et description principale
-- `Features.tsx` : Liste des features
-- `CTA.tsx` : Appel à l'action
-- `Footer.tsx` : Liens et mentions
+Éditez les composants dans `src/components/`, un fichier par section.
 
 ### Ajouter des Sections
 

@@ -14,7 +14,7 @@ type Status = 'idle' | 'sending' | 'joined';
 const messages = {
   invalid: 'Vérifie ton adresse e-mail.',
   busy: 'Trop de demandes. Réessaie dans une minute.',
-  failed: "Ça n'a pas marché. Réessaie dans un instant.",
+  failed: 'Ça n’a pas marché. Réessaie dans un instant.',
 };
 
 export default function WaitlistForm() {
@@ -34,25 +34,23 @@ export default function WaitlistForm() {
   };
 
   return (
-    <div aria-live="polite">
+    <div
+      aria-live="polite"
+      style={{
+        backgroundColor: colors.surface.card,
+        border: outline.thick,
+        borderRadius: radii.generous,
+        maxWidth: 460,
+        padding: spacing.md,
+        width: '100%',
+      }}
+    >
       {status === 'joined' ? (
         <p style={typography.headingL}>
-          C'est noté ! On t'écrit dès que l'app est prête.
+          C’est noté ! On t’écrit dès que l’app est prête.
         </p>
       ) : (
-        <form
-          onSubmit={submit}
-          noValidate
-          style={{
-            backgroundColor: colors.surface.card,
-            border: outline.thick,
-            borderRadius: radii.generous,
-            margin: '0 auto',
-            maxWidth: 460,
-            padding: spacing.md,
-            textAlign: 'left',
-          }}
-        >
+        <form onSubmit={submit} noValidate style={{ textAlign: 'left' }}>
           <Input
             label="Ton e-mail"
             type="email"
@@ -78,7 +76,7 @@ export default function WaitlistForm() {
               textAlign: 'center',
             }}
           >
-            On garde ton e-mail uniquement pour t'annoncer la sortie.
+            On garde ton e-mail uniquement pour t’annoncer la sortie.
           </p>
         </form>
       )}

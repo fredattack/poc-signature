@@ -2,6 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
+// The name shown on the page, in index.html and in src/brand.ts
+process.env.VITE_APP_NAME ??= 'SignatureApp';
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
