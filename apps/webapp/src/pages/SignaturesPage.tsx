@@ -1,33 +1,22 @@
-import { colors, typography, spacing } from '@signature/ui/theme/web';
+import { Card } from '@signature/ui/components';
+import { colors, spacing, typography } from '@signature/ui/theme/web';
 
 export default function SignaturesPage() {
   return (
-    <div>
-      <h2
-        style={{
-          fontSize: typography.headingL.fontSize,
-          fontWeight: typography.headingL.fontWeight,
-          marginBottom: spacing.md,
-        }}
-      >
-        Mes Signatures
-      </h2>
-      <p style={{ color: colors.text.secondary, marginBottom: spacing.xl }}>
-        Page des signatures - À implémenter
+    <>
+      <h1 style={{ ...typography.displayL, marginBottom: spacing.sm }}>
+        Mes signatures
+      </h1>
+      <p style={{ color: colors.text.secondary, marginBottom: spacing.lg }}>
+        Page des signatures, à implémenter.
       </p>
 
-      <div
-        style={{
-          padding: spacing.xl,
-          backgroundColor: colors.surface.card,
-          borderRadius: '12px',
-          textAlign: 'center',
-        }}
-      >
-        <p style={{ color: colors.text.tertiary }}>
-          Cette page utilisera <code>@signature/shared/api</code> pour récupérer les signatures.
+      <Card variant="outlined" padding="lg" style={{ textAlign: 'center' }}>
+        <p>
+          Cette page utilisera <code>@signature/shared/api</code> pour récupérer
+          les signatures.
         </p>
-      </div>
-    </div>
+      </Card>
+    </>
   );
 }

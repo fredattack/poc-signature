@@ -1,13 +1,14 @@
 /**
  * Shared UI Components for SignatureApp
  *
- * Reusable components across mobile and web applications
+ * React components for the web apps. The mobile app has its own, in
+ * apps/mobile/src/components/ui, with the same names and the same look.
  */
 
-export { Button } from './Button';
+export { Button, buttonStyle } from './Button';
 export type { ButtonProps } from './Button';
 
-export { Card } from './Card';
+export { Card, cardStyle } from './Card';
 export type { CardProps } from './Card';
 
 export { Badge } from './Badge';

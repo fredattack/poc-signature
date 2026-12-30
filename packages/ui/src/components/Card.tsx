@@ -1,62 +1,77 @@
 import React from 'react';
-import { colors, spacing, radius, shadows } from '../theme/index.web';
+import {
+  colors,
+  outline,
+  radii,
+  shadows,
+  spacing,
+  type SpacingToken,
+} from '../theme/tokens.web';
+
+export type CardVariant = 'elevated' | 'outlined' | 'filled';
 
 export interface CardProps {
   children: React.ReactNode;
-  variant?: 'elevated' | 'outlined' | 'filled';
-  padding?: keyof typeof spacing;
+  variant?: CardVariant;
+  padding?: SpacingToken;
   onClick?: () => void;
   className?: string;
   style?: React.CSSProperties;
 }
 
+const variantStyles: Record<CardVariant, React.CSSProperties> = {
+  elevated: {
+    backgroundColor: colors.surface.card,
+    boxShadow: shadows.card,
+  },
+  outlined: {
+    backgroundColor: colors.surface.card,
+  },
+  filled: {
+    backgroundColor: colors.surface.backgroundTint,
+  },
+};
+
+/** The look of a card, for links that must look like one. */
+export const cardStyle = (
+  variant: CardVariant = 'elevated',
+  padding: SpacingToken = 'md'
+): React.CSSProperties => ({
+  border: outline.thin,
+  borderRadius: radii.regular,
+  padding: spacing[padding],
+  ...variantStyles[variant],
+});
+
 export const Card: React.FC<CardProps> = ({
   children,
-  variant = 'elevated',
-  padding = 'md',
+  variant,
+  padding,
   onClick,
   className = '',
   style,
 }) => {
-  const variantStyles = {
-    elevated: {
-      backgroundColor: colors.background.primary,
-      boxShadow: shadows.md,
-      border: 'none',
-    },
-    outlined: {
-      backgroundColor: colors.background.primary,
-      boxShadow: 'none',
-      border: `1px solid ${colors.pearl[200]}`,
-    },
-    filled: {
-      backgroundColor: colors.background.secondary,
-      boxShadow: 'none',
-      border: 'none',
-    },
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onClick?.();
+    }
   };
-
-  const baseStyles: React.CSSProperties = {
-    borderRadius: `${radius.regular}px`,
-    padding: `${spacing[padding]}px`,
-    overflow: 'hidden',
-    cursor: onClick ? 'pointer' : 'default',
-    transition: 'all 0.2s ease-in-out',
-    ...variantStyles[variant],
-    ...style,
-  };
-
-  const Tag = onClick ? 'div' : 'div';
 
   return (
-    <Tag
+    <div
       onClick={onClick}
-      className={className}
-      style={baseStyles}
+      onKeyDown={onClick && handleKeyDown}
+      className={`${onClick ? 'sa-lift ' : ''}${className}`.trim()}
+      style={{
+        ...cardStyle(variant, padding),
+        cursor: onClick ? 'pointer' : undefined,
+        ...style,
+      }}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
     >
       {children}
-    </Tag>
+    </div>
   );
 };

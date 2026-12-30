@@ -45,7 +45,7 @@ pnpm clean        # Nettoyer dist et cache
 ### Packages Monorepo
 
 ```typescript
-import { colors, typography, spacing } from '@signature/ui/theme';
+import { colors, typography, spacing } from '@signature/ui/theme/web';
 ```
 
 **Note** : La landing page utilise uniquement `@signature/ui` pour le design system. Elle n'a pas besoin de `@signature/shared` (pas de logique métier).
@@ -69,8 +69,7 @@ apps/landing/
 │   │   └── Footer.tsx   # Footer
 │   ├── lib/             # Utilitaires (si nécessaire)
 │   ├── App.tsx          # Composant racine
-│   ├── main.tsx         # Entry point
-│   └── index.css        # Styles globaux
+│   └── main.tsx         # Entry point
 ├── public/              # Assets statiques
 ├── index.html           # HTML template
 ├── vite.config.ts       # Configuration Vite
@@ -83,17 +82,14 @@ apps/landing/
 Utilise le design system de `@signature/ui` :
 
 ```typescript
-import { colors, typography, spacing } from '@signature/ui/theme';
+import { colors, typography, spacing } from '@signature/ui/theme/web';
 
 <section style={{
   padding: `${spacing.xxl * 2}px ${spacing.lg}px`,
   backgroundColor: colors.brand.primary,
-  color: '#fff'
+  color: colors.text.inverse
 }}>
-  <h1 style={{
-    fontSize: typography.displayL.fontSize,
-    fontWeight: typography.displayL.fontWeight
-  }}>
+  <h1 style={typography.displayL}>
     SignatureApp
   </h1>
 </section>
@@ -104,18 +100,17 @@ import { colors, typography, spacing } from '@signature/ui/theme';
 ### 1. Hero
 - Titre principal
 - Description
-- CTAs (Télécharger, En savoir plus)
-- Gradient de fond avec couleurs brand
+- Bouton « Découvrir l'app »
+- Rayons sauge et selfie signé
 
 ### 2. Features
 - 3 fonctionnalités principales
-- Cards avec hover effects
-- Icons et descriptions
+- Cartes au contour épais
+- Icônes Phosphor et descriptions
 
 ### 3. CTA
-- Appel à l'action secondaire
-- Bouton de téléchargement
-- Background accent
+- Annonce de la sortie (« Bientôt ! »), à remplacer par le bouton de téléchargement une fois l'app publiée
+- Mascotte sur fond sauge clair
 
 ### 4. Footer
 - Liens de navigation
@@ -148,7 +143,7 @@ Le build statique est généré dans `dist/` et prêt pour:
 
 ### Couleurs
 
-Modifiez `packages/ui/src/theme/colors.ts` pour changer les couleurs brand.
+Modifiez `packages/ui/src/theme/foundations.ts` pour changer les couleurs brand.
 
 ### Contenu
 
