@@ -50,7 +50,7 @@ Un écran, une idée : un objet central, une phrase courte, un fond franc.
 1. Barre de navigation blanche, trait `ink` en bas.
 2. Haut de page : rayons sauge, slogan de marque, bouton `action`, selfie signé.
 3. Fonctionnalités : cartes au contour de 4px.
-4. Appel final : mascotte et bouton `action`.
+4. Appel final : mascotte et sticker « Bientôt ! », puis bouton `action` quand l’app sera publiée.
 5. Pied de page `sauge-800`.
 
 ### Webapp

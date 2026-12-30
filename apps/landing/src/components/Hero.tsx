@@ -1,4 +1,4 @@
-import { Button, buttonStyle } from '@signature/ui/components';
+import { buttonStyle } from '@signature/ui/components';
 import {
   colors,
   outline,
@@ -101,19 +101,16 @@ export default function Hero() {
               maxWidth: 520,
             }}
           >
-            Transforme tes signatures en fonds d'écran uniques. Disponible sur
-            iOS et Android.
+            Transforme tes signatures en fonds d'écran uniques. Bientôt sur iOS
+            et Android.
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.sm }}>
-            <Button variant="action">Télécharger l'app</Button>
-            <a
-              href="#fonctionnalites"
-              className="sa-press"
-              style={buttonStyle({ variant: 'secondary' })}
-            >
-              En savoir plus
-            </a>
-          </div>
+          <a
+            href="#fonctionnalites"
+            className="sa-press"
+            style={buttonStyle({ variant: 'action' })}
+          >
+            Découvrir l'app
+          </a>
         </div>
         <SignedSelfie />
       </div>

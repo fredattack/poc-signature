@@ -19,20 +19,21 @@ const features: Feature[] = [
   {
     title: 'Un style à toi',
     description:
-      'Choisis tes couleurs, tes polices et ton style pour chaque signature.',
+      'Choisis la couleur du trait et du fond pour chaque signature.',
     Icon: Palette,
     tile: colors.brand.highlight,
   },
   {
-    title: 'Des modèles à gogo',
-    description: "Pioche dans des centaines de fonds d'écran et de modèles.",
+    title: '15 modèles',
+    description:
+      "Du blanc minimaliste à l'aurore boréale : choisis le fond qui va avec ta signature.",
     Icon: Images,
     tile: colors.brand.accent,
   },
   {
-    title: 'Une image bien nette',
+    title: 'Prêt à poser',
     description:
-      'Exporte tes créations en haute résolution, pour tous tes appareils.',
+      "Enregistre ton fond d'écran en image, directement sur ton téléphone.",
     Icon: Export,
     tile: colors.brand.highlight,
   },

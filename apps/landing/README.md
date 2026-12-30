@@ -100,7 +100,7 @@ import { colors, typography, spacing } from '@signature/ui/theme/web';
 ### 1. Hero
 - Titre principal
 - Description
-- CTAs (Télécharger, En savoir plus)
+- Bouton « Découvrir l'app »
 - Rayons sauge et selfie signé
 
 ### 2. Features
@@ -109,8 +109,7 @@ import { colors, typography, spacing } from '@signature/ui/theme/web';
 - Icônes Phosphor et descriptions
 
 ### 3. CTA
-- Appel à l'action secondaire
-- Bouton de téléchargement
+- Annonce de la sortie (« Bientôt ! »), à remplacer par le bouton de téléchargement une fois l'app publiée
 - Mascotte sur fond sauge clair
 
 ### 4. Footer

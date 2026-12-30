@@ -1,5 +1,11 @@
-import { Button } from '@signature/ui/components';
-import { colors, outline, spacing, typography } from '@signature/ui/theme/web';
+import {
+  colors,
+  outline,
+  radii,
+  spacing,
+  tilt,
+  typography,
+} from '@signature/ui/theme/web';
 import mascot from '@signature/ui/assets/mascotte.svg';
 
 export default function CTA() {
@@ -18,11 +24,21 @@ export default function CTA() {
           Prêt pour ta star ?
         </h2>
         <p style={{ marginBottom: spacing.lg }}>
-          Télécharge SignatureApp et crée tes premiers fonds d'écran signés.
+          SignatureApp arrive sur iOS et Android.
         </p>
-        <Button variant="action" size="lg">
-          Télécharger gratuitement
-        </Button>
+        <span
+          style={{
+            ...typography.headingL,
+            backgroundColor: colors.brand.highlight,
+            border: outline.thin,
+            borderRadius: radii.mild,
+            display: 'inline-block',
+            padding: `${spacing.xs}px ${spacing.sm}px`,
+            transform: `rotate(${tilt.object})`,
+          }}
+        >
+          Bientôt !
+        </span>
       </div>
     </section>
   );
