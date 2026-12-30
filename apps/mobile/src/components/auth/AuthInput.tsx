@@ -125,11 +125,11 @@ export const AuthInput: React.FC<AuthInputProps> = ({
       // Shake animation: left -> right -> left -> center
       const shakeSequence = async () => {
         shakeTranslateX.value = withSpring(-10, { damping: 10 });
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise<void>((resolve) => setTimeout(resolve, 100));
         shakeTranslateX.value = withSpring(10, { damping: 10 });
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise<void>((resolve) => setTimeout(resolve, 100));
         shakeTranslateX.value = withSpring(-10, { damping: 10 });
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise<void>((resolve) => setTimeout(resolve, 100));
         shakeTranslateX.value = withSpring(0, { damping: 10 });
       };
 

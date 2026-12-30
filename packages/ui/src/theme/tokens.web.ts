@@ -25,6 +25,16 @@ export const spacing = {
 
 export type SpacingToken = keyof typeof spacing;
 
+export const typography = {
+  displayL: { fontSize: 32, lineHeight: '40px', fontWeight: 700 },
+  displayM: { fontSize: 28, lineHeight: '36px', fontWeight: 600 },
+  headingL: { fontSize: 24, lineHeight: '32px', fontWeight: 600 },
+  headingM: { fontSize: 20, lineHeight: '28px', fontWeight: 600 },
+  headingS: { fontSize: 18, lineHeight: '26px', fontWeight: 600 },
+  body: { fontSize: 15, lineHeight: '24px', fontWeight: 400 },
+  caption: { fontSize: 13, lineHeight: '20px', fontWeight: 500 },
+} as const;
+
 export const motion = {
   duration: {
     instant: 100,

@@ -6,7 +6,7 @@
 
 import { httpClient } from './httpClient';
 import { ApiResponse } from '@signature/shared/types';
-import { BackendSubscription, SubscriptionPlan } from '@signature/shared/types';
+import { BackendSubscription, SubscriptionPlan } from '@/types/backend.types';
 
 // ============================================================================
 // SUBSCRIPTIONS API SERVICE

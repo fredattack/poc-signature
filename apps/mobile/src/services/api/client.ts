@@ -46,8 +46,8 @@ class ApiClient {
    */
   private async buildHeaders(
     customHeaders: Record<string, string> = {}
-  ): Promise<HeadersInit> {
-    const headers: HeadersInit = {
+  ): Promise<Record<string, string>> {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       ...customHeaders,
     };

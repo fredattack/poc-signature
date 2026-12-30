@@ -37,7 +37,7 @@ export default function TabsLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
-            <Icon name="house" size={size} color={color} />
+            <Icon name="house" size={size} color={color as string} />
           ),
         }}
       />
@@ -46,7 +46,7 @@ export default function TabsLayout() {
         options={{
           title: 'Gallery',
           tabBarIcon: ({ color, size }) => (
-            <Icon name="books" size={size} color={color} />
+            <Icon name="books" size={size} color={color as string} />
           ),
         }}
       />
@@ -55,7 +55,7 @@ export default function TabsLayout() {
         options={{
           title: 'Settings',
           tabBarIcon: ({ color, size }) => (
-            <Icon name="gear" size={size} color={color} />
+            <Icon name="gear" size={size} color={color as string} />
           ),
         }}
       />

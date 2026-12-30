@@ -53,7 +53,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
   const baseStyles: React.CSSProperties = {
     width: `${sizeMap[size]}px`,
     height: `${sizeMap[size]}px`,
-    borderRadius: `${radius.pill}px`,
+    borderRadius: `${radius.full}px`,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

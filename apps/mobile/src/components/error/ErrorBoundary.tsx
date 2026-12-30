@@ -5,7 +5,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { useThemeTokens } from '@signature/ui/theme';
-import type { Tokens as _Tokens } from '@signature/ui/theme';
 
 interface Props {
   children: ReactNode;

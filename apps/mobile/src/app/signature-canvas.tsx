@@ -9,6 +9,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  type ViewInstance,
 } from 'react-native';
 import Animated, { SlideInUp } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -32,7 +33,7 @@ const COMPACT_CANVAS_HEIGHT = 280;
 
 export default function SignatureCanvasScreen() {
   const router = useRouter();
-  const canvasRef = useRef<View | null>(null);
+  const canvasRef = useRef<ViewInstance | null>(null);
   const [clearSignal, setClearSignal] = useState(0);
   const [showLandscapeControls, setShowLandscapeControls] = useState(false);
   const { track } = useAnalytics();

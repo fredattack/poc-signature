@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing, typography, radius, shadows } from '../theme/index.web';
+import { colors, spacing, typography, radius, shadows, fontFamily } from '../theme/index.web';
 
 export interface ButtonProps {
   children: React.ReactNode;
@@ -74,7 +74,7 @@ export const Button: React.FC<ButtonProps> = ({
     gap: icon ? '8px' : '0',
     borderRadius: `${radius.generous}px`,
     fontWeight: 600,
-    fontFamily: typography.fontFamily.default,
+    fontFamily: fontFamily.default,
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.5 : 1,
     transition: 'all 0.2s ease-in-out',

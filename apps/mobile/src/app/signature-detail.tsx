@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -66,7 +67,7 @@ export default function SignatureDetailScreen() {
     signature?.backgroundColor
   );
 
-  const canvasRef = useRef<View | null>(null);
+  const canvasRef = useRef<ViewInstance | null>(null);
 
   useEffect(() => {
     if (signature) {
@@ -359,7 +360,7 @@ export default function SignatureDetailScreen() {
     try {
       // Small delay to ensure Skia has rendered the current frame
       console.log('[regenerateSignatureImage] Waiting for canvas to render...');
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise<void>((resolve) => setTimeout(resolve, 100));
 
       console.log('[regenerateSignatureImage] Capturing canvas...');
       // Capture the visible canvas as image

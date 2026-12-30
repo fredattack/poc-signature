@@ -13,3 +13,15 @@ export * from './subscription.types';
 export * from './sync.types';
 export * from './template.types';
 export * from './wallpaper.types';
+
+// Names declared in several modules: the explicit export wins.
+export type { AnalyticsEvent } from './analytics.types';
+export type {
+  AuthResponse,
+  LoginRequest,
+  MFASetupResponse,
+  RegisterRequest,
+  ValidationError,
+} from './auth.types';
+export { SyncStatus } from './signature.types';
+export { SubscriptionPlan } from './subscription.types';

@@ -1,7 +1,7 @@
 // Permission request helpers
 
 import * as Location from 'expo-location';
-import * as MediaLibrary from 'expo-media-library';
+import * as MediaLibrary from 'expo-media-library/legacy';
 
 export interface PermissionResult {
   granted: boolean;

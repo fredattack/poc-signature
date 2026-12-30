@@ -9,7 +9,6 @@ export const usePremium = () => {
     isLoading,
     error,
     checkPremiumStatus,
-    activatePremium,
     cancelSubscription,
     setIsPremium,
   } = usePremiumStore();
@@ -20,7 +19,6 @@ export const usePremium = () => {
     isLoading,
     error,
     checkPremiumStatus,
-    activatePremium,
     cancelSubscription,
     setIsPremium,
   };

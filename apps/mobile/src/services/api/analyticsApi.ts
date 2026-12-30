@@ -6,7 +6,7 @@
 
 import { httpClient } from './httpClient';
 import { ApiResponse } from '@signature/shared/types';
-import { AnalyticsEvent, AnalyticsStats } from '@signature/shared/types';
+import { AnalyticsEvent, AnalyticsStats } from '@/types/backend.types';
 
 // ============================================================================
 // ANALYTICS API SERVICE

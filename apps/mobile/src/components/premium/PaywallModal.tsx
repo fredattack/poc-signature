@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -40,10 +41,10 @@ const benefits = [
 export const PaywallModal: React.FC<PaywallModalProps> = ({
   visible,
   onClose,
-  onSuccess,
+
   feature,
 }) => {
-  const { activatePremium, isLoading } = usePremium();
+  const { isLoading } = usePremium();
   const { track } = useAnalytics();
   const theme = useThemeTokens();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -60,7 +61,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     }
   }, [visible, feature, track]);
 
-  const handleSubscribe = async () => {
+  const handleSubscribe = () => {
     track(ANALYTICS_EVENTS.SUBSCRIPTION_STARTED, {
       plan_type: selectedPlan,
       price:
@@ -69,18 +70,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           : PREMIUM_MONTHLY_PRICE,
     });
 
-    // Mock subscription activation
-    const success = await activatePremium(selectedPlan);
-
-    if (success) {
-      track(ANALYTICS_EVENTS.SUBSCRIPTION_COMPLETED, {
-        plan_type: selectedPlan,
-        is_trial: true,
-      });
-
-      onSuccess?.();
-      onClose();
-    }
+    // Store in-app purchase is not implemented yet.
+    Alert.alert('Coming soon', 'Premium is not available yet.');
   };
 
   const annualSavings = (

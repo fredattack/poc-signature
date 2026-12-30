@@ -24,7 +24,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   const radiusMap = {
-    circle: radius.pill,
+    circle: radius.full,
     rounded: radius.mild,
   };
 

@@ -78,7 +78,7 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 const resolveMode = (
   requestedMode: ThemeProviderMode,
-  systemMode: ColorSchemeName
+  systemMode: ColorSchemeName | null | undefined
 ): ThemeMode => {
   if (requestedMode === 'system') {
     return systemMode === 'dark' ? 'dark' : 'light';

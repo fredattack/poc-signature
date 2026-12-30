@@ -1,7 +1,7 @@
 // Wallpaper preview with real-time updates
 
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { Dimensions, StyleSheet, View, type ViewInstance } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withSpring,
@@ -14,7 +14,7 @@ import { useThemeTokens } from '@signature/ui/theme';
 export interface WallpaperPreviewProps {
   signature: Signature;
   options: WallpaperOptions;
-  onRefReady?: (ref: React.RefObject<unknown>) => void;
+  onRefReady?: (ref: React.RefObject<ViewInstance | null>) => void;
 }
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');

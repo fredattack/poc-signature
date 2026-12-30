@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { Platform as _Platform } from 'react-native';
+import type { ViewInstance } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import {
   CanvasPath,
@@ -30,7 +31,7 @@ interface UseSignatureResult {
   paths: CanvasPath[];
   currentColor: SignatureColor;
   backgroundColor?: string;
-  canvasRef: React.RefObject<unknown> | null;
+  canvasRef: React.RefObject<ViewInstance | null> | null;
 
   // Form state
   celebrityName: string;
@@ -50,7 +51,7 @@ interface UseSignatureResult {
   setColor: (color: SignatureColor) => void;
   setBackgroundColor: (color: string) => void;
   setCelebrityName: (name: string) => void;
-  setCanvasRef: (ref: React.RefObject<unknown>) => void;
+  setCanvasRef: (ref: React.RefObject<ViewInstance | null>) => void;
   toggleLocationCapture: () => void;
   saveSignature: () => Promise<Signature | null>;
 }
@@ -66,7 +67,7 @@ export const useSignature = (
   const [currentColor, setCurrentColor] =
     useState<SignatureColor>(initialColor);
   const [backgroundColor, setBackgroundColor] = useState<string | undefined>();
-  const [canvasRef, setCanvasRef] = useState<React.RefObject<unknown> | null>(
+  const [canvasRef, setCanvasRef] = useState<React.RefObject<ViewInstance | null> | null>(
     null
   );
 

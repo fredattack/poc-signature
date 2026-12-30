@@ -12,4 +12,7 @@ export * from './storage';
 export * from './validation';
 export * from './validators';
 export * from './soft-delete';
-// debug-auth.ts excluded - depends on app-specific store (will be in apps/mobile)
+
+// Names declared in several modules: the explicit export wins.
+export { STORAGE_KEYS } from './constants';
+export { validateEmail, validatePassword } from './validation';

@@ -10,6 +10,10 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
       // Use web-compatible theme for landing app
       '@signature/ui/theme': path.resolve(__dirname, '../../packages/ui/src/theme/index.web.ts'),
+      '@signature/ui/theme/web': path.resolve(
+        __dirname,
+        '../../packages/ui/src/theme/tokens.web.ts'
+      ),
       '@signature/ui': path.resolve(__dirname, '../../packages/ui/src'),
       // Exclude React Native for web
       'react-native': path.resolve(__dirname, './src/polyfills/react-native-web.ts'),

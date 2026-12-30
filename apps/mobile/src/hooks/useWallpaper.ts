@@ -1,8 +1,9 @@
 // Wallpaper hook with template selection, customization, and generation
 
 import { useCallback, useState } from 'react';
+import type { ViewInstance } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
-import * as MediaLibrary from 'expo-media-library';
+import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import {
   Wallpaper as _Wallpaper,
@@ -27,12 +28,12 @@ interface UseWallpaperResult {
   isGenerating: boolean;
   isSaving: boolean;
   error: string | null;
-  wallpaperRef: React.RefObject<unknown> | null;
+  wallpaperRef: React.RefObject<ViewInstance | null> | null;
 
   // Actions
   selectTemplate: (templateId: string) => void;
   updateOptions: (options: Partial<WallpaperOptions>) => void;
-  setWallpaperRef: (ref: React.RefObject<unknown>) => void;
+  setWallpaperRef: (ref: React.RefObject<ViewInstance | null>) => void;
   generateWallpaper: () => Promise<string | null>;
   saveToGallery: () => Promise<boolean>;
   setAsWallpaper: () => Promise<boolean>;
@@ -55,7 +56,7 @@ export const useWallpaper = (
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [wallpaperRef, setWallpaperRefState] =
-    useState<React.RefObject<unknown> | null>(null);
+    useState<React.RefObject<ViewInstance | null> | null>(null);
   const [generatedImageUri, setGeneratedImageUri] = useState<string | null>(
     null
   );
@@ -96,7 +97,7 @@ export const useWallpaper = (
     [trackWallpaperEvent]
   );
 
-  const setWallpaperRef = useCallback((ref: React.RefObject<unknown>) => {
+  const setWallpaperRef = useCallback((ref: React.RefObject<ViewInstance | null>) => {
     setWallpaperRefState(ref);
   }, []);
 

@@ -25,3 +25,6 @@ export * from './utils';
 // Constants
 // ==========================
 export * from './constants';
+
+// Names declared in several modules: the explicit export wins.
+export type { AuthResponse } from './types';

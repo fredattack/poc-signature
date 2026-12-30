@@ -169,7 +169,7 @@ const createStyles = ({
       marginVertical: tokens.spacing.md,
     },
     gradientPreview: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
     },
     lockBadge: {
       alignItems: 'center',

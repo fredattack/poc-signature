@@ -10,12 +10,12 @@ import React, {
 import {
   Dimensions,
   type GestureResponderEvent,
-  type View as RNView,
+  type ViewInstance,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { Canvas, Path, Skia } from '@shopify/react-native-skia';
+import { Canvas, Path } from '@shopify/react-native-skia';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -39,8 +39,8 @@ export interface SignatureCanvasProps {
   paths?: CanvasPath[];
   onStrokeComplete: (path: CanvasPath) => void;
   captureRef?:
-    | React.RefObject<RNView | null>
-    | React.MutableRefObject<RNView | null>;
+    | React.RefObject<ViewInstance | null>
+    | React.MutableRefObject<ViewInstance | null>;
   clearSignal?: number;
   onBeginStroke?: () => void;
   onEndStroke?: () => void;
@@ -80,6 +80,17 @@ const SIGNATURE_HEX: Record<SignatureColor, string> = {
 const getColorHex = (color: SignatureColor): string =>
   SIGNATURE_HEX[color] ?? '#000000';
 
+const toSvgPath = (
+  points: { x: number; y: number }[],
+  offset: { offsetX: number; offsetY: number }
+): string =>
+  points
+    .map(
+      ({ x, y }, index) =>
+        `${index === 0 ? 'M' : 'L'}${x + offset.offsetX} ${y + offset.offsetY}`
+    )
+    .join(' ');
+
 export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   color,
   backgroundColor,
@@ -98,7 +109,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   const [currentDrawingPath, setCurrentDrawingPath] = useState<
     { x: number; y: number }[]
   >([]);
-  const currentPath = useRef(Skia.Path.Make());
   const currentPoints = useRef<{ x: number; y: number }[]>([]);
   const centeringOffsetRef = useRef({ offsetX: 0, offsetY: 0 });
   const theme = useThemeTokens();
@@ -124,7 +134,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
 
   useEffect(() => {
     if (clearSignal !== undefined) {
-      currentPath.current = Skia.Path.Make();
       currentPoints.current = [];
       setCurrentDrawingPath([]);
       setIsDrawing(false);
@@ -146,7 +155,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
     onStrokeComplete(newPath);
     setIsComplete(true);
 
-    currentPath.current = Skia.Path.Make();
     currentPoints.current = [];
     setCurrentDrawingPath([]);
     setIsDrawing(false);
@@ -172,8 +180,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
         setHasStartedDrawing(true);
       }
 
-      currentPath.current = Skia.Path.Make();
-      currentPath.current.moveTo(point.x, point.y);
       currentPoints.current = [point];
       setCurrentDrawingPath([point]);
       setIsDrawing(true);
@@ -196,7 +202,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
       y: rawPoint.y - centeringOffsetRef.current.offsetY,
     };
 
-    currentPath.current.lineTo(point.x, point.y);
     currentPoints.current.push(point);
 
     // Force re-render by updating state with current drawing path
@@ -220,7 +225,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   const handleTouchCancel = useCallback(() => {
     console.log('[SignatureCanvas] Touch CANCEL - clearing current stroke');
     currentPoints.current = [];
-    currentPath.current = Skia.Path.Make();
     setCurrentDrawingPath([]);
     setIsDrawing(false);
     onEndStroke?.();
@@ -288,28 +292,10 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   const renderCompletedPaths = useMemo(
     () =>
       paths.map((pathData, index) => {
-        const skiaPath = Skia.Path.Make();
-        if (pathData.points.length > 0 && pathData.points[0]) {
-          const firstPoint = pathData.points[0];
-          skiaPath.moveTo(
-            firstPoint.x + centeringOffset.offsetX,
-            firstPoint.y + centeringOffset.offsetY
-          );
-          for (let i = 1; i < pathData.points.length; i++) {
-            const point = pathData.points[i];
-            if (point) {
-              skiaPath.lineTo(
-                point.x + centeringOffset.offsetX,
-                point.y + centeringOffset.offsetY
-              );
-            }
-          }
-        }
-
         return (
           <Path
             key={`path-${index}`}
-            path={skiaPath}
+            path={toSvgPath(pathData.points, centeringOffset)}
             color={getColorHex(pathData.color)}
             style="stroke"
             strokeWidth={CANVAS_STROKE_WIDTH}
@@ -344,36 +330,16 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
       >
         {renderCompletedPaths}
         {isDrawing &&
-          currentDrawingPath.length > 0 &&
-          (() => {
-            const renderPath = Skia.Path.Make();
-            if (currentPoints.current.length > 0 && currentPoints.current[0]) {
-              const firstPoint = currentPoints.current[0];
-              renderPath.moveTo(
-                firstPoint.x + centeringOffset.offsetX,
-                firstPoint.y + centeringOffset.offsetY
-              );
-              for (let i = 1; i < currentPoints.current.length; i++) {
-                const point = currentPoints.current[i];
-                if (point) {
-                  renderPath.lineTo(
-                    point.x + centeringOffset.offsetX,
-                    point.y + centeringOffset.offsetY
-                  );
-                }
-              }
-            }
-            return (
-              <Path
-                path={renderPath}
-                color={getColorHex(color)}
-                style="stroke"
-                strokeWidth={CANVAS_STROKE_WIDTH}
-                strokeCap="round"
-                strokeJoin="round"
-              />
-            );
-          })()}
+          currentDrawingPath.length > 0 && (
+            <Path
+              path={toSvgPath(currentDrawingPath, centeringOffset)}
+              color={getColorHex(color)}
+              style="stroke"
+              strokeWidth={CANVAS_STROKE_WIDTH}
+              strokeCap="round"
+              strokeJoin="round"
+            />
+          )}
       </Canvas>
 
       {/* TRANSPARENT TOUCH OVERLAY - Captures all touch events */}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing, typography, radius } from '../theme/index.web';
+import { colors, spacing, typography, radius, fontFamily } from '../theme/index.web';
 
 export interface BadgeProps {
   children: React.ReactNode;
@@ -54,7 +54,7 @@ export const Badge: React.FC<BadgeProps> = ({
     justifyContent: 'center',
     borderRadius: `${radius.subtle}px`,
     fontWeight: 600,
-    fontFamily: typography.fontFamily.default,
+    fontFamily: fontFamily.default,
     alignSelf: 'flex-start',
     lineHeight: 1.2,
     ...sizeStyles[size],

@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -47,7 +47,7 @@ export const MFACodeInput: React.FC<MFACodeInputProps> = ({
   error,
   autoFocus = true,
 }) => {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [isFocused, setIsFocused] = useState(false);
   const shakeTranslateX = useSharedValue(0);
 
@@ -65,11 +65,11 @@ export const MFACodeInput: React.FC<MFACodeInputProps> = ({
     if (error) {
       const shakeSequence = async () => {
         shakeTranslateX.value = withSpring(-10, { damping: 10 });
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise<void>((resolve) => setTimeout(resolve, 100));
         shakeTranslateX.value = withSpring(10, { damping: 10 });
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise<void>((resolve) => setTimeout(resolve, 100));
         shakeTranslateX.value = withSpring(-10, { damping: 10 });
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise<void>((resolve) => setTimeout(resolve, 100));
         shakeTranslateX.value = withSpring(0, { damping: 10 });
       };
 

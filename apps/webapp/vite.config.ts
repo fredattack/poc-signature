@@ -9,6 +9,10 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
       '@signature/shared': path.resolve(__dirname, '../../packages/shared/src'),
+      '@signature/ui/theme/web': path.resolve(
+        __dirname,
+        '../../packages/ui/src/theme/tokens.web.ts'
+      ),
       '@signature/ui': path.resolve(__dirname, '../../packages/ui/src'),
     },
   },

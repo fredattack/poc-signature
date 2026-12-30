@@ -17,7 +17,7 @@ import {
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/authStore';
-import { debugAuthState, resetAuth } from '@signature/shared/utils';
+import { debugAuthState, resetAuth } from '@/utils/debug-auth';
 
 export default function DebugAuthScreen() {
   const router = useRouter();

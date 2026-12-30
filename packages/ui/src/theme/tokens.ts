@@ -29,6 +29,7 @@ const createTypographyToken = (
 });
 
 export const typography = {
+  displayXL: createTypographyToken(40, 48, '700', -1),
   displayL: createTypographyToken(32, 40, '700', -1),
   displayM: createTypographyToken(28, 36, '600', -0.5),
   headingL: createTypographyToken(24, 32, '600', 0),
@@ -37,7 +38,9 @@ export const typography = {
   bodyL: createTypographyToken(17, 26, '400', 0.5),
   body: createTypographyToken(15, 24, '400', 1),
   caption: createTypographyToken(13, 20, '500', 2),
-  legal: createTypographyToken(12, 18, '400', 3),
+  legal: createTypographyToken(11, 18, '400', 3),
+  micro: createTypographyToken(8, 12, '400', 0),
+  tiny: createTypographyToken(10, 16, '500', 2),
 } as const;
 
 export type TypographyScale = keyof typeof typography;
@@ -89,6 +92,61 @@ export const colors = {
     medium: 'rgba(0, 0, 0, 0.16)',
     dark: 'rgba(0, 0, 0, 0.32)',
   },
+  signature: {
+    strokeBlack: '#000000',
+    strokeBlue: '#2563EB',
+    strokeRed: '#DC2626',
+    strokeWhite: '#FFFFFF',
+    strokeSage: '#8A9A5B',
+    backgroundPearl: '#F2F4ED',
+    backgroundWhite: '#FFFFFF',
+    backgroundSage: '#8A9A5B',
+    backgroundBeige: '#D4C5B1',
+    backgroundLightBlue: '#A8C5DA',
+    backgroundBlack: '#000000',
+  },
+  templates: {
+    neutralBlack: '#000000',
+    neutralWhite: '#FFFFFF',
+    modernPurple: '#6366F1',
+    modernPink: '#EC4899',
+    colorfulAmber: '#F59E0B',
+    colorfulSlate: '#111827',
+    darkModeSlate: '#111827',
+    darkModeText: '#F9FAFB',
+    darkModeAccent: '#818CF8',
+    luxuryBackground: '#1F2937',
+    luxuryText: '#D97706',
+    luxuryAccent: '#FBBF24',
+    neonText: '#A855F7',
+    gradientViolet: '#7C3AED',
+    oceanDeep: '#0C4A6E',
+    oceanBright: '#06B6D4',
+    sunsetOrange: '#EA580C',
+    sunsetRed: '#DC2626',
+    sunsetPurple: '#A21CAF',
+    forestDeep: '#064E3B',
+    forestAccent: '#10B981',
+    roseBackground: '#FFF7ED',
+    roseText: '#9F1239',
+    roseAccent: '#F472B6',
+    midnightBackground: '#1E293B',
+    midnightText: '#E0F2FE',
+    midnightAccent: '#0EA5E9',
+    auroraGreen: '#10B981',
+    auroraBlue: '#3B82F6',
+    auroraPurple: '#8B5CF6',
+    cosmicDeep: '#4C1D95',
+    vintageBackground: '#FEF3C7',
+    vintageText: '#78350F',
+    vintageAccent: '#B45309',
+  },
+  premium: {
+    midnight: '#1a1a2e',
+    roseGold: '#b76e79',
+    emerald: '#2d6a4f',
+    lavender: '#9d84b7',
+  },
 } as const;
 
 export type BrandColor = keyof typeof colors.brand;
@@ -97,9 +155,11 @@ export type TextColor = keyof typeof colors.text;
 export type FeedbackColor = keyof typeof colors.feedback;
 
 export const spacing = {
+  xxs: 2,
   micro: 4,
   xs: 8,
   sm: 16,
+  compact: 20,
   md: 24,
   lg: 32,
   xl: 48,
@@ -109,11 +169,14 @@ export const spacing = {
 export type SpacingToken = keyof typeof spacing;
 
 export const radii = {
+  minimal: 2,
   subtle: 4,
   mild: 8,
   regular: 12,
   generous: 16,
+  rounded: 20,
   full: 24,
+  pill: 9999,
 } as const;
 
 export type RadiusToken = keyof typeof radii;
@@ -190,9 +253,16 @@ export const layout = {
   touchGap: 8,
   buttonHeight: 56,
   buttonHeightSmall: 48,
+  buttonMedium: 40,
+  iconButtonSmall: 32,
+  iconButtonMedium: 40,
+  headerAction: 60,
   inputHeight: 56,
   headerHeight: 88,
   tabBarHeight: 60,
+  toggleThumb: 20,
+  toggleTrack: 24,
+  toastOffset: 50,
 } as const;
 
 export type LayoutToken = keyof typeof layout;

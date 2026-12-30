@@ -1,4 +1,4 @@
-import { colors, typography, spacing } from '@signature/ui/theme';
+import { colors, typography, spacing } from '@signature/ui/theme/web';
 
 export default function SignaturesPage() {
   return (

@@ -1,5 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
-import { colors, typography, spacing } from '@signature/ui/theme';
+import { colors, typography, spacing } from '@signature/ui/theme/web';
 import HomePage from './pages/HomePage';
 import SignaturesPage from './pages/SignaturesPage';
 import NotFoundPage from './pages/NotFoundPage';

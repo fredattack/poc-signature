@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing, typography, radius } from '../theme/index.web';
+import { colors, spacing, typography, radius, fontFamily } from '../theme/index.web';
 
 export interface InputProps {
   label?: string;
@@ -34,7 +34,7 @@ export const Input: React.FC<InputProps> = ({
     fontWeight: 600,
     color: colors.text.secondary,
     marginBottom: `${spacing.sm}px`,
-    fontFamily: typography.fontFamily.default,
+    fontFamily: fontFamily.default,
   };
 
   const inputStyles: React.CSSProperties = {
@@ -48,7 +48,7 @@ export const Input: React.FC<InputProps> = ({
     minHeight: rows ? undefined : '56px',
     color: colors.text.primary,
     fontSize: '16px',
-    fontFamily: typography.fontFamily.default,
+    fontFamily: fontFamily.default,
     outline: 'none',
     transition: 'all 0.2s ease-in-out',
     resize: rows ? 'vertical' : 'none',
@@ -58,7 +58,7 @@ export const Input: React.FC<InputProps> = ({
     fontSize: '12px',
     color: colors.error.base,
     marginTop: `${spacing.xs}px`,
-    fontFamily: typography.fontFamily.default,
+    fontFamily: fontFamily.default,
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

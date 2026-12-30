@@ -180,7 +180,7 @@ export const TemplateRenderer: React.FC<TemplateRendererProps> = ({
 const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
   StyleSheet.create({
     background: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
     },
     container: {
       borderRadius: tokens.radii.generous,
