@@ -124,7 +124,6 @@ export default function SignatureCanvasScreen() {
             photoUri={photoUri}
             backgroundColor={signature.backgroundColor}
             accessibilityLabel={t('sign.canvas')}
-            onBeginStroke={haptics.triggerLight}
             onStrokeComplete={signature.addPath}
           />
         )}

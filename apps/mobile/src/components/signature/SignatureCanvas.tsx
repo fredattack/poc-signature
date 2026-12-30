@@ -35,7 +35,6 @@ export interface SignatureCanvasProps {
   photoUri?: string;
   backgroundColor?: string;
   accessibilityLabel?: string;
-  onBeginStroke?: () => void;
   /** Without it, the canvas only displays. */
   onStrokeComplete?: (path: CanvasPath) => void;
 }
@@ -48,7 +47,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   photoUri,
   backgroundColor,
   accessibilityLabel,
-  onBeginStroke,
   onStrokeComplete,
 }) => {
   const scale = width / canvasSize.width;
@@ -62,7 +60,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   const builder = useSharedValue(Skia.PathBuilder.Make());
   const livePath = useSharedValue<SkPath>(NO_PATH);
 
-  const beginStroke = () => onBeginStroke?.();
   const completeStroke = (stroke: Points) =>
     onStrokeComplete?.({ points: stroke, color });
 
@@ -101,7 +98,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
       builder.value.moveTo(point.x, point.y);
       builder.value.lineTo(point.x + 0.01, point.y);
       livePath.value = builder.value.build();
-      scheduleOnRN(beginStroke);
     },
     onTouchesMove: ({ changedTouches }) => {
       'worklet';
