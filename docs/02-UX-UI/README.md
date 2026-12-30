@@ -1,210 +1,77 @@
-# 🎨 GUIDE UX/UI 2025
-## SignatureApp — Mise en application de la charte graphique
+# Design system SignatureApp
 
-**Version**: 2.0  
-**Date**: 31 octobre 2025  
-**Référence maîtresse**: `docs/02-UX-UI/SIGNATURE-APP_MANIFESTE-CHARTE-GRAPHIQUE.md`
+SignatureApp transforme une rencontre avec une star en souvenir : un selfie pris tout seul après un compte 1, 2, 3, puis signé par la star directement sur la photo. Le style est celui d’un autocollant : des aplats vifs, un contour noir épais, et tout est posé un peu de travers.
 
-> Ce document traduit le manifeste graphique en directives opérationnelles pour l'équipe produit (designers, développeurs, QA). Il ne remplace pas la charte complète ; il en résume les décisions majeures et précise comment les implémenter dans les parcours mobiles et web de SignatureApp.
+## Principes
 
----
+1. **Une idée par écran.** Un objet central, une phrase courte, un fond franc.
+2. **Le contour fait la marque.** Toute forme illustrée porte un contour `ink` (`contour-epais` ou `contour-fin`).
+3. **Le selfie signé est le héros.** Montre d’abord la photo et la signature, ensuite le reste de l’app.
+4. **Fun, jamais trompeur.** Les stars montrées sont inventées et toute projection chiffrée est signalée.
 
-## 📋 Table des matières
+## Ton et mots
 
-1. [Essence de marque & principes directeurs](#essence-de-marque--principes-directeurs)
-2. [Palette de couleurs et contrastes](#palette-de-couleurs-et-contrastes)
-3. [Système typographique](#système-typographique)
-4. [Grille, espaces & surfaces](#grille-espaces--surfaces)
-5. [Composants essentiels](#composants-essentiels)
-6. [États, micro-interactions & animations](#états-micro-interactions--animations)
-7. [Accessibilité & inclusivité](#accessibilité--inclusivité)
-8. [Dark mode intelligent](#dark-mode-intelligent)
-9. [Iconographie, illustrations & médias](#iconographie-illustrations--médias)
-10. [Processus design ↔ dev & QA](#processus-design--dev--qa)
-11. [Annexes & ressources](#annexes--ressources)
+- Tutoie. Phrases courtes, rythme oral : « Un, deux, trois… clic ! », « Tes potes sont jaloux. Normal ! »
+- Signature de marque : « Ton selfie. Sa signature. Votre histoire. »
+- Dis « ta star », « selfie », « signature », « collection ». Évite « célébrité », « contenu », « utilisateur » face au public.
+- Le nom s’écrit **SignatureApp**, en un mot, avec un S et un A majuscules.
+- Un point d’exclamation par phrase au maximum.
 
----
+## Couleurs
 
-## ✨ Essence de marque & principes directeurs
+- **Marque :** `sauge-500`, `sauge-600`, `sauge-800`. **Énergie :** `rose`, `jaune`, `indigo`. **Calme :** `creme`, `sauge-100`, `beige`, `eau`. **Spectacle :** `violet` au centre vers `nuit` au bord.
+- Un seul fond dominant par écran, et deux accents au plus, en plus du `jaune` de la mascotte.
+- `rose` est la couleur de l’action. Ne l’utilise pas pour un bouton secondaire.
+- Le dégradé `indigo`, `rose`, `ambre` est réservé à l’écran de marque.
 
-- **Authenticité, Accessibilité, Sophistication** : toutes les décisions de design doivent exprimer ces trois valeurs fondatrices.
-- **Élégance naturelle** : palette inspirée de matériaux organiques, sobriété premium, pas de surcharge décorative.
-- **Clarté intentionnelle** : chaque écran révèle l'information par paliers (progressive disclosure) et conserve une hiérarchie lisible.
-- **Interfaces adaptatives** : anticiper les variations d'état (profil utilisateur, contexte d'usage, préférences système).
-- **Éco-responsabilité** : privilégier les médias optimisés, animations sobres et assets mutualisés pour réduire l'empreinte carbone.
+### Lisibilité
 
----
+- Texte courant : `ink` ou `sauge-800` sur fond clair ; `blanc` sur `sauge-600`, `sauge-800`, `violet` ou `nuit`.
+- `blanc` sur `rose`, `indigo` ou `sauge-500` : seulement en gras à partir de 19px.
+- Jamais de `blanc` sur `ambre`, `jaune`, `beige` ou `eau`, sauf dans un sous-titre avec contour `ink`.
 
-## 🎨 Palette de couleurs et contrastes
+## Typographie
 
-| Rôle principal | Couleur | Hex | Usage clé |
-| -------------- | ------- | --- | --------- |
-| Primaire        | Sauge Élégante | `#8A9A5B` | CTA principaux, éléments interactifs majeurs, icône app |
-| Secondaire      | Beige Terre     | `#D4C5B1` | Backgrounds secondaires, cartes neutres, onboarding |
-| Accent          | Eau Minérale    | `#A8C3BC` | Feedback positif, badges informatifs, actions secondaires |
-| Fond clair      | Gris Perlé      | `#E6E6E6` | Surface background, zones respirantes |
-| Fond profond    | Graphite Doux   | `#232323` | Dark mode surfaces, hero inversés |
-| Feedback succès | Sauge Profonde  | `#6F7F43` | Alertes succès, checkmarks |
-| Feedback alerte | Ambre Doux      | `#D9A441` | Alertes douces, warnings non-bloquants |
-| Feedback erreur | Argile Brique   | `#B86445` | Erreurs critiques, validation |
+- **Inter Display Black** pour les titres, sous-titres et étiquettes, serré (`-0.045em`) et incliné de `inclinaison-douce`.
+- **Inter** pour l’interface, toujours droite.
+- **Polices de signature** pour les maquettes et vidéos seulement. Dans l’app, la signature est le vrai tracé de la star.
+- En vidéo 1080 × 1920, multiplie tailles, contours et rayons par 3.
 
-**Règles de contraste**
-- Texte sur fond clair : ratio minimum 7:1 pour le contenu, 4.5:1 toléré uniquement pour éléments discrets (labels secondaires).
-- Texte sur fond sombre : utiliser `#FFFFFF` (100%) ou `#F4F4F4` (87%) selon le niveau de contraste requis.
-- Jamais d'information portée uniquement par la couleur : associer icône, label ou pattern.
-- Prévoir variations `--tint` et `--shade` (±8%) pour hover/focus sans casser les contrastes.
+## Illustration
 
----
+- La mascotte étoile à lunettes joue toutes les stars. Les fans sont des personnages simples, souriants, aux carnations et coiffures variées.
+- Traits ronds, couleurs plates, petits reflets blancs. Pas de photo réaliste ni de visage de personne réelle.
+- Les emojis servent de réactions autour du téléphone (« 😮 🤯 😍 »), jamais d’icônes d’interface. L’app garde ses icônes Phosphor.
 
-## 🔤 Système typographique
+## Mise en page
 
-- **Famille principale** : SF Pro (iOS), Inter (Android & Web), fallback Roboto.
-- **Poids disponibles** : 400 (Regular), 500 (Medium), 600 (SemiBold), 700 (Bold).
-- **Échelle mobile** (multiples d'1 pt arrondi, line-height 1.3 à 1.45) :
+- Marges et grille sur les pas `espace-1` à `espace-6`.
+- Vidéo verticale : garde l’essentiel entre 15 % et 85 % de la hauteur, avec les sous-titres vers 78 %.
+- Objets inclinés de 2 à 8 degrés ; l’interface réelle de l’app reste droite.
 
-| Style | Usage | Taille / Line-height | Tracking |
-| ----- | ----- | -------------------- | -------- |
-| Display L | Hero, onboarding | 32 / 40 | -1% |
-| Display M | Titres d'écran | 28 / 36 | -0.5% |
-| Heading L | Sections majeures | 24 / 32 | 0% |
-| Heading M | Sous-sections | 20 / 28 | 0% |
-| Heading S | Titres de cartes | 18 / 26 | 0% |
-| Body L | Textes riches | 17 / 26 | +0.5% |
-| Body | Paragraphe standard | 15 / 24 | +1% |
-| Caption | Libellés, statuts | 13 / 20 | +2% |
-| Legal | Mentions légales | 12 / 18 | +3% (jamais en dessous) |
+## Mouvement
 
-**Bonnes pratiques**
-- Limiter à 3 styles par écran pour garantir la hiérarchie.
-- Utiliser `Dynamic Type` (iOS) et `Font Scaling` (Android) : respecter la plage 85% — 130%.
-- Conserver un `max-width` de 72 caractères sur les paragraphes pour améliorer la lecture.
+- Entrée en rebond d’environ 0,4 seconde, avec un léger dépassement. Un élément à la fois, calé sur la voix.
+- La signature s’écrit de gauche à droite en 1,5 seconde environ.
+- Pas plus d’un flash par scène. Si l’utilisateur réduit les animations, affiche l’état final.
 
----
+## Logo
 
-## 📐 Grille, espaces & surfaces
+L’icône actuelle est une **proposition** : un S signé, blanc sur sauge ou rose sur blanc. Laisse autour une marge égale au quart de sa largeur et n’ajoute pas de contour.
 
-- **Grille 8pt** : tous les espacements, marges et tailles suivent des multiples de 8. Exception 4pt uniquement pour micro-ajustements.
-- **Marges globales** : 16pt sur mobile, 24pt sur tablette, 32pt sur desktop.
-- **Radii** :
-  - 4pt (Subtle) : tags, badges.
-  - 8pt (Mild) : inputs standards, chip filtrage.
-  - 12pt (Regular) : cartes, modales, feuilles.
-  - 16pt (Generous) : CTA principaux, hero cards.
-  - 24pt+ (Full) : surfaces immersives, header hero.
-- **Ombres** (rgba(44, 44, 44, opacité)) :
-  - Level 0 : pas d'ombre (backgrounds).
-  - Level 1 : `0px 2px 4px 0px @0.05` (hover léger).
-  - Level 2 : `0px 2px 8px 0px @0.08` (carte standard).
-  - Level 3 : `0px 6px 12px 0px @0.12` (modale secondaire).
-  - Level 4 : `0px 12px 24px 0px @0.18` (éléments focus premium).
-- **Safe areas** : intégrer `react-native-safe-area-context` et aligner les compos avec notches (iPhone 14 Pro, Pixel 7).
+## Dans le code
 
----
+- `src/theme/tokens.ts` est la seule source des valeurs dans l’app. `tokens.json` est la référence d’origine : modifie les deux ensemble.
+- Dans un composant, lis les valeurs avec `useThemeTokens()`. N’écris pas de couleur en dur.
+- Choisis une police avec `fontFamily` (`fonts.bold`, `fonts.displayBlack`), jamais avec `fontWeight`.
+- `<Button variant="action">` est le bouton `rose` : un seul par écran.
+- Sur `eau`, `ambre` et `jaune`, le texte est `colors.text.onLight`. Sur `rose` et les fonds d’erreur, `colors.text.onDark`.
+- L’écran `/theme-sandbox` montre les tokens et les composants dans l’app.
+- `tokens.css`, `composants.css` et `composants/` servent au web et aux maquettes. Les polices de signature ne sont pas dans l’app.
 
-## 🧩 Composants essentiels
+### Écarts assumés avec `tokens.json`
 
-### Boutons
-- **Primary CTA** : fond `#8A9A5B`, radius 16pt, hauteur 56pt, label SemiBold 17pt.
-- **Secondary CTA** : fond transparent, contour 1.5pt `#8A9A5B`, radius 16pt, hover en `rgba(138,154,91,0.08)`.
-- **Tertiary** : texte + icône, couleur `#6F7F43`, soulignement uniquement sur lien inline.
-- **Loading** : spinner `FlashList`/`ActivityIndicator` aligné à droite du label (20pt).
-
-### Inputs
-- Hauteur 56pt, radius 12pt, padding horizontal 16pt.
-- Fond `#F7F4F0` (clair) ou `#2C2C2C` (sombre), bordure 1pt `rgba(138,154,91,0.16)` en repos.
-- Label flottant 13pt Medium, placeholder 15pt Regular `rgba(35,35,35,0.4)`.
-- États : focus (bordure 1.5pt `#8A9A5B` + shadow Level 1), erreur (bordure `#B86445` + helper text 13pt).
-
-### Cartes
-- Padding interne 16pt, radius 12pt, shadow Level 2.
-- Titres 18pt SemiBold, body 15pt.
-- Prévoir espaces modulaires (16/24/32pt) pour aligner contenu riche (signatures, badges).
-
-### Navigation
-- **Tab Bar** : 5 items max, icône 24pt, label 13pt. Indicateur actif `#8A9A5B`.
-- **Header** : hauteur 88pt incluant safe area, titre centré, boutons d'action 44pt min.
-- **Drawer / Sheet** : radius top 24pt, handle 48x4pt `#C9D3C1`.
-
----
-
-## ⚡ États, micro-interactions & animations
-
-- **Durée standard** : 180ms (ease-out). Max 260ms pour transitions de contexte.
-- **Courbes** : `cubic-bezier(0.16, 1, 0.3, 1)` pour entrées, `cubic-bezier(0.7, 0, 0.3, 1)` pour sorties.
-- **Haptique** : légère (impact light) sur validations, medium sur erreurs critiques.
-- **Transitions** :
-  - Hover/Press : opacité +2%, scale 1.02 max (jamais plus).
-  - Skeleton loading : shimmer 1200ms, gradient `rgba(212,197,177,0.24)`.
-- **Feedback** : toast 3s max, radius 12pt, icon 20pt, ancre bottom safe area.
-- **Réduction animée** : détecter `prefers-reduced-motion` et fallback fade 100ms.
-
----
-
-## ♿ Accessibilité & inclusivité
-
-- **Contraste** : respecter WCAG 3.0 AAA par défaut (4.5:1 minimum acceptée uniquement en état désactivé).
-- **Tailles minimales** : zones tactiles 44x44pt, gap 8pt.
-- **Navigation clavier** (web) : ordre logique, focus visible (ring 2pt `#A8C3BC` + offset 2pt).
-- **Screen readers** : libellés explicites, `accessibilityRole` et `accessibilityHint` renseignés.
-- **Langues** : contenu localisable, pas de texte dans les images.
-- **Tests** : intégrer `@testing-library/react-native` avec scénarios VoiceOver/TalkBack simulés.
-
----
-
-## 🌙 Dark mode intelligent
-
-- Surfaces principales `#232323`, cartes `#2C2C2C`, séparateurs `rgba(255,255,255,0.08)`.
-- Couleurs de marque désaturées de 8% pour limiter la luminance (`#819055` primaire).
-- Texte principal `#F4F4F4`, texte secondaire `rgba(244,244,244,0.72)`, désactivé `rgba(244,244,244,0.40)`.
-- Ombres remplacées par `elevation` et overlays translucides (`rgba(0,0,0,0.32)`).
-- Composants sensibles (input, modales) : conserver ratio contrastes identiques au thème clair.
-- **Activation** : suivre préférences système, proposer toggle manuel (persisté `AsyncStorage`), mode adaptatif énergie (batterie <20% → dark par défaut).
-
----
-
-## 🖼️ Iconographie, illustrations & médias
-
-- **Style** : ligne continue 1.5pt, coins doux, angles arrondis.
-- **Formats** : SVG (web), Vector (React Native) via `react-native-svg`.
-- **Pictogrammes** : cohérence avec `Phosphor Icons` (set recommandé), recolorables via palette.
-- **Illustrations** : textures organiques, gradients subtils `#D4C5B1 → #A8C3BC`.
-- **Images** : WebP ≤ 100KB, 2x/3x pour écrans retina. Prévoir version dark (luminance ajustée).
-- **Logotype** : respecter zones de respiration (1x hauteur logo), jamais modifier la proportion ni ajouter d'effets.
-
----
-
-## 🔄 Processus design ↔ dev & QA
-
-1. **Brief & cadrage**  
-   - Point d'entrée obligatoire : lecture du manifeste + ce guide.  
-   - Définir la valeur brand + impact utilisateur recherché.
-2. **Design system**  
-   - Créer/mettre à jour les composants dans Figma en partant de la librairie SignatureApp 2025.  
-   - Vérifier tokens (couleurs, radius, ombres) avant export.
-3. **Handoff**  
-   - Exporter via Figma Inspect + Storybook/Expo Snack si besoin.  
-   - Documenter interactions dans la section `Prototype` ou `FigJam`.
-4. **Implémentation**  
-   - Utiliser TypeScript + Expo Router.  
-   - Centraliser tokens dans `src/theme` (JSON + hooks).  
-   - Respecter la structure 8pt, vérifier responsive (375, 393, 412, 768).
-5. **QA design & accessibilité**  
-   - Checklists `Design QA` (voir charte) + `Accessibility` (section dédiée).  
-   - Tests instrumentés (Detox/E2E) sur iOS 16+, Android 14+.
-6. **Validation finale**  
-   - Revue conjointe Designer + Développeur + QA.  
-   - Mettre à jour ce README ou la charte si un pattern est officialisé.
-
----
-
-## 📎 Annexes & ressources
-
-- **Charte complète** : `docs/02-UX-UI/SIGNATURE-APP_MANIFESTE-CHARTE-GRAPHIQUE.md`
-- **Maquettes Figma** : voir `DESIGN-SPECS-maquettes-figma.md`
-- **Checklist Design QA** : section dédiée dans la charte (copiée en annexe projet Notion)
-- **Tokens recommandés** : créer un fichier `src/theme/tokens.ts` en suivant les valeurs de ce guide
-- **Contact** : Design Lead SignatureApp (Slack #design-system), QA lead pour audits accessibilité
-
----
-
-> Ce guide doit évoluer avec les retours utilisateurs, audits d'accessibilité et itérations produit. Toute divergence avec la charte officielle doit être signalée immédiatement pour validation.
+- **Erreur :** le design system ne définit pas de couleur d’erreur. L’app garde le brique `#A95C3F` de l’ancienne charte.
+- **Mode sombre :** il n’est pas défini non plus. L’app le dérive de la même palette (`ink`, `sauge-800`, `sauge-500`).
+- **Grands titres :** interlignes plus larges et espacement de `-3 %`, car React Native coupe les accents et ne gère pas l’espacement des mots.
+- **Couleurs des signatures et des fonds d’écran :** ce sont des contenus de l’utilisateur. Leurs valeurs n’ont pas changé.

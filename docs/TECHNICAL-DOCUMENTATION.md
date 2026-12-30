@@ -1432,70 +1432,8 @@ The app uses a centralized design token system defined in `src/theme/tokens.ts`.
 
 ### Design Tokens
 
-#### Typography Scale
-
-| Token | Font Size | Line Height | Weight | Use Case |
-|-------|-----------|-------------|--------|----------|
-| `displayL` | 32px | 40px | 700 | Hero titles |
-| `displayM` | 28px | 36px | 600 | Page titles |
-| `headingL` | 24px | 32px | 600 | Section headers |
-| `headingM` | 20px | 28px | 600 | Card titles |
-| `headingS` | 18px | 26px | 600 | Subsections |
-| `bodyL` | 17px | 26px | 400 | Prominent body |
-| `body` | 15px | 24px | 400 | Default body |
-| `caption` | 13px | 20px | 500 | Labels, meta |
-| `legal` | 12px | 18px | 400 | Fine print |
-
-#### Color Palette
-
-**Brand Colors**:
-- Primary: `#8A9A5B` (olive green)
-- Secondary: `#D4C5B1` (warm beige)
-- Accent: `#A8C3BC` (sage)
-
-**Surface Colors**:
-- Background: `#E6E6E6` (light gray)
-- Card: `#FFFFFF` (white)
-- Background Dark: `#232323` (near black)
-
-**Text Colors**:
-- Primary: `#232323` (dark gray)
-- Secondary: `rgba(35, 35, 35, 0.64)` (60% opacity)
-- Inverse: `#F4F4F4` (light, for dark backgrounds)
-
-**Feedback Colors**:
-- Success: `#6F7F43`
-- Warning: `#D9A441`
-- Critical: `#B86445`
-- Info: `#A8C3BC`
-
-#### Spacing Scale
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `micro` | 4px | Tiny gaps |
-| `xs` | 8px | Small spacing |
-| `sm` | 16px | Default spacing |
-| `md` | 24px | Section spacing |
-| `lg` | 32px | Large sections |
-| `xl` | 48px | Extra large |
-| `xxl` | 64px | Maximum spacing |
-
-#### Border Radius
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `subtle` | 4px | Input borders |
-| `mild` | 8px | Small cards |
-| `regular` | 12px | Default cards |
-| `generous` | 16px | Prominent cards |
-| `full` | 24px | Pill shapes |
-
-#### Elevation (Shadows)
-
-5 levels: `level0` (none) to `level4` (prominent)
-
-Platform-specific shadow properties for iOS/Android consistency.
+Values and usage rules are documented in one place only:
+[docs/02-UX-UI/README.md](./02-UX-UI/README.md).
 
 ### Theme Provider
 

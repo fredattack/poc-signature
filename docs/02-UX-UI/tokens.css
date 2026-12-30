@@ -1,0 +1,16 @@
+/* SignatureApp Design System, generated from tokens.json */
+:root, [data-theme="pop"] {--ink:#2c2c2c;--blanc:#ffffff;--creme:#faf7f3;--sauge-100:#e3e8d9;--sauge-200:#c7d1b3;--sauge-500:#8a9a5b;--sauge-600:#6b7a3f;--sauge-800:#383e20;--sauge-rayon:#95a567;--beige:#d4c5b1;--eau:#a8c3bc;--rose:#ec4899;--rose-rayon:#f472b6;--jaune:#fbbf24;--jaune-rayon:#fcd34d;--ambre:#f59e0b;--indigo:#6366f1;--violet:#7c3aed;--nuit:#1e1b4b;--encre-signature:#4c1d95;--menthe:#6ee7b7;--lavande:#a5b4fc;--gris:#737373;--ombre-carte:0 8px 14px rgba(56, 62, 32, 0.28);--ombre-objet:0 16px 30px rgba(30, 34, 15, 0.38);}
+:root {--espace-1:4px;--espace-2:8px;--espace-3:16px;--espace-4:24px;--espace-5:32px;--espace-6:48px;--rayon-s:8px;--rayon-m:14px;--rayon-l:20px;--rayon-xl:28px;--rayon-plein:999px;--contour-fin:3px;--contour-epais:4px;--contour-texte:7px;--inclinaison-douce:-2deg;--inclinaison-objet:-4deg;--inclinaison-vive:-8deg;--font-titre:"Inter Display", Inter, system-ui, sans-serif;--font-texte:Inter, system-ui, sans-serif;--font-signature:"Mr Dafoe", cursive;--font-signature-fine:"Herr Von Muellerhoff", cursive;--font-signature-elegante:"Mr De Haviland", cursive;--font-signature-ample:"Mrs Saint Delafield", cursive;--font-signature-feutre:"Permanent Marker", cursive;}
+.titre-geant{font-family:var(--font-titre);font-size:80px;line-height:0.92;font-weight:900;letter-spacing:-0.045em}
+.titre-1{font-family:var(--font-titre);font-size:56px;line-height:0.92;font-weight:900;letter-spacing:-0.045em}
+.titre-2{font-family:var(--font-titre);font-size:36px;line-height:0.95;font-weight:900;letter-spacing:-0.045em}
+.titre-3{font-family:var(--font-titre);font-size:24px;line-height:1.05;font-weight:900;letter-spacing:-0.03em}
+.ecran-titre{font-family:var(--font-titre);font-size:20px;line-height:1.2;font-weight:800;letter-spacing:-0.03em}
+.bouton{font-family:var(--font-texte);font-size:19px;line-height:1.2;font-weight:700;}
+.corps{font-family:var(--font-texte);font-size:16px;line-height:1.5;font-weight:400;}
+.legende{font-family:var(--font-texte);font-size:13px;line-height:1.4;font-weight:600;}
+.signature-1{font-family:var(--font-signature);font-size:48px;line-height:1;font-weight:400;}
+.signature-2{font-family:var(--font-signature-fine);font-size:50px;line-height:1;font-weight:400;}
+.signature-3{font-family:var(--font-signature-elegante);font-size:58px;line-height:1;font-weight:400;}
+.signature-4{font-family:var(--font-signature-ample);font-size:62px;line-height:1;font-weight:400;}
+.signature-5{font-family:var(--font-signature-feutre);font-size:38px;line-height:1;font-weight:400;}
