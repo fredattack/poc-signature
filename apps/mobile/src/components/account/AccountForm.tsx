@@ -114,7 +114,7 @@ export const AccountForm = ({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <OutlinedText width={width} size={42} lines={lines} />
+      <OutlinedText width={width - 48} size={42} lines={lines} />
       <Text style={styles.text}>{t(text)}</Text>
       <OutlinedCard style={styles.card}>
         {message && (

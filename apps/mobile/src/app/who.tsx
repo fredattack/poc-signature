@@ -100,10 +100,7 @@ const Who = ({
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior="padding"
-      style={[styles.page, { paddingBottom: bottom }]}
-    >
+    <KeyboardAvoidingView behavior="padding" style={styles.page}>
       <TopBar>
         {isEdit ? (
           <RoundButton
@@ -191,7 +188,7 @@ const Who = ({
       <PillButton
         title={t(isEdit ? 'who.save' : 'who.done')}
         onPress={() => void save()}
-        style={styles.done}
+        style={[styles.done, { marginBottom: bottom }]}
       />
       {notice}
     </KeyboardAvoidingView>
@@ -203,6 +200,8 @@ const styles = StyleSheet.create({
     gap: 22,
     paddingBottom: 20,
     paddingHorizontal: 24,
+    // The corner of the tilted photo goes above it
+    paddingTop: 10,
   },
   date: {
     alignItems: 'center',

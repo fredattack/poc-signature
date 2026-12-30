@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { BackHandler } from 'react-native';
-import { type Href, useRouter } from 'expo-router';
+import { type Href, useNavigation, useRouter } from 'expo-router';
 import { isCloudAvailable } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
 import { useOnboardingStore } from '@/store/onboarding-store';
@@ -53,8 +53,13 @@ export const useGoOn = () => {
 /** Start an autograph. Without an account, only one can be kept. */
 export const useStart = () => {
   const router = useRouter();
+  const navigation = useNavigation();
   return useCallback(
     (start: Start) => {
+      // Two quick taps must not open two screens
+      if (!navigation.isFocused()) {
+        return;
+      }
       useOnboardingStore.getState().finish();
       const isFull =
         isCloudAvailable &&
@@ -69,7 +74,7 @@ export const useStart = () => {
         router.push(ROUTES[start]);
       }
     },
-    [router]
+    [navigation, router]
   );
 };
 

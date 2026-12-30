@@ -1,12 +1,13 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { Signature } from '@signature/shared/types';
-import { fonts, palette } from '@signature/ui/theme';
+import { palette } from '@signature/ui/theme';
 import { Backdrop, type BackdropName } from '@/components/design/Backdrop';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { Polaroid } from '@/components/design/Pieces';
 import { APP_NAME } from '@/constants/app';
+import { brandFont } from '@/theme';
 import { t } from '@/i18n';
 
 /** The image is drawn for this width, then enlarged to the size asked. */
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: palette.blanc,
     color: palette.ink,
-    fontFamily: fonts.displayBlack,
+    fontFamily: brandFont,
     overflow: 'hidden',
     position: 'absolute',
   },

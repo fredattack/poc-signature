@@ -3,7 +3,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { captureRef } from 'react-native-view-shot';
 import { palette } from '@signature/ui/theme';
 import { Backdrop } from '@/components/design/Backdrop';
@@ -30,7 +29,6 @@ const PREVIEW_WIDTH = 220;
 export default function ShareScreen() {
   return (
     <Screen background="night">
-      <StatusBar style="light" />
       <Share />
     </Screen>
   );

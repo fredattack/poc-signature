@@ -46,6 +46,11 @@ export const OutlinedText = ({
   );
   const step = fontSize * lineHeight;
   const isDisplay = fontFamily === fonts.displayBlack;
+  const letterSpacing = isDisplay ? fontSize * -0.045 : 0;
+  const wordSpacing = isDisplay ? fontSize * 0.09 : 0;
+  // The library centres a line without counting the space added between words
+  const middleOf = (text: string) =>
+    (width - (text.split(' ').length - 1) * wordSpacing + letterSpacing) / 2;
 
   return (
     <View
@@ -60,13 +65,13 @@ export const OutlinedText = ({
           content.map(({ text, color }, index) => (
             <Text
               key={`${isOutline}-${index}`}
-              x={align === 'center' ? width / 2 : outline}
+              x={align === 'center' ? middleOf(text) : outline}
               y={outline + step * (index + 0.5) + fontSize * 0.36}
               textAnchor={align === 'center' ? 'middle' : 'start'}
               fontFamily={fontFamily}
               fontSize={fontSize}
-              letterSpacing={isDisplay ? fontSize * -0.045 : 0}
-              wordSpacing={isDisplay ? fontSize * 0.09 : 0}
+              letterSpacing={letterSpacing}
+              wordSpacing={wordSpacing}
               fill={isOutline ? outlineColor : color}
               stroke={isOutline ? outlineColor : 'none'}
               strokeWidth={isOutline ? outline : 0}

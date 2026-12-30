@@ -74,7 +74,11 @@ const Settings = () => {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <OutlinedText width={width} size={44} lines={[t('settings.title')]} />
+        <OutlinedText
+          width={width - 48}
+          size={44}
+          lines={[t('settings.title')]}
+        />
         {isCloudAvailable &&
           (account ? <AccountCard email={account.email} /> : <GuestCard />)}
         <View style={styles.rows}>

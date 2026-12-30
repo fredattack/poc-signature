@@ -10,7 +10,6 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { FlashList } from '@shopify/flash-list';
 import Svg, { Polygon } from 'react-native-svg';
 import type { Signature } from '@signature/shared/types';
@@ -37,7 +36,6 @@ const SPOTS = [
 export default function GalleryScreen() {
   return (
     <Screen background="night">
-      <StatusBar style="light" />
       <Spotlights />
       <Wall />
     </Screen>

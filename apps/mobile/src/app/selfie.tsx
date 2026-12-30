@@ -3,6 +3,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   Image,
   Linking,
   StyleSheet,
@@ -11,7 +12,6 @@ import {
   type ViewInstance,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { type CameraType, CameraView, useCameraPermissions } from 'expo-camera';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { captureRef } from 'react-native-view-shot';
@@ -62,7 +62,6 @@ export default function SelfieScreen() {
   }
   return permission.granted ? (
     <Screen background={palette.ink}>
-      <StatusBar style="light" />
       <Camera />
     </Screen>
   ) : (
@@ -108,6 +107,18 @@ const Camera = () => {
   const [count, setCount] = useState(1);
   const [photo, setPhoto] = useState<Photo | null>(null);
 
+  // iOS may ask to save the new password on top of the camera: wait behind it
+  const [isInFront, setIsInFront] = useState(
+    AppState.currentState === 'active'
+  );
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (state) => {
+      setIsInFront(state === 'active');
+      setCount(1);
+    });
+    return () => listener.remove();
+  }, []);
+
   const start = () => {
     setPhoto(null);
     setCount(1);
@@ -115,7 +126,7 @@ const Camera = () => {
   };
 
   useEffect(() => {
-    if (!isReady || phase !== 'counting') {
+    if (!isReady || !isInFront || phase !== 'counting') {
       return undefined;
     }
     haptics.triggerLight();
@@ -124,7 +135,7 @@ const Camera = () => {
       STEP
     );
     return () => clearTimeout(timer);
-  }, [count, haptics, isReady, phase]);
+  }, [count, haptics, isInFront, isReady, phase]);
 
   useEffect(() => {
     if (phase !== 'shot') {

@@ -157,7 +157,7 @@ const Choice = ({
   const pitch = usePitch(isNew, reason, isBlank);
   return (
     <View style={[styles.choice, { paddingBottom: bottom - 8 }]}>
-      <OutlinedText width={width} size={42} lines={pitch.lines} />
+      <OutlinedText width={width - 48} size={42} lines={pitch.lines} />
       <Text style={styles.pitch}>{pitch.text}</Text>
       <View style={styles.mascot}>
         <Mascot size={isNew ? 176 : 230} />

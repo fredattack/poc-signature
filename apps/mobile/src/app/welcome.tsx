@@ -18,6 +18,7 @@ import { OutlinedText } from '@/components/design/OutlinedText';
 import { Polaroid, Sticker } from '@/components/design/Pieces';
 import { Screen, useStage } from '@/components/design/Screen';
 import { APP_NAME } from '@/constants/app';
+import { brandFont } from '@/theme';
 import { t } from '@/i18n';
 import { useStart } from '@/lib/navigation';
 import { isCloudAvailable } from '@/services/cloud/api';
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
   },
   name: {
     color: palette.ink,
-    fontFamily: fonts.displayBlack,
+    fontFamily: brandFont,
     fontSize: 20,
     letterSpacing: -0.6,
     textAlign: 'center',

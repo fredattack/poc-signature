@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   base: {
     backgroundColor: palette.blanc,
     borderColor: palette.ink,
-    borderRadius: 157,
+    borderRadius: '50%',
     borderWidth: 5,
     height: 184,
     position: 'absolute',
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   side: {
     backgroundColor: palette.roseFonce,
     borderColor: palette.ink,
-    borderRadius: 130,
+    borderRadius: '50%',
     borderWidth: 5,
     height: 204,
     position: 'absolute',
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: palette.rose,
     borderColor: palette.ink,
-    borderRadius: 130,
+    borderRadius: '50%',
     borderWidth: 5,
     boxShadow: `inset 0 10px 0 ${palette.roseClair}`,
     height: 204,

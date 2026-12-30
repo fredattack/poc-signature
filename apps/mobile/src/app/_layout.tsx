@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
@@ -10,7 +9,7 @@ import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { fileSystem } from '@/services/storage/file-system';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import { useOnboardingStore } from '@/store/onboarding-store';
-import { fontAssets, ThemeProvider, useThemeTokens } from '@/theme';
+import { fontAssets, ThemeProvider } from '@/theme';
 
 // Create QueryClient instance
 const queryClient = new QueryClient({
@@ -25,16 +24,15 @@ const queryClient = new QueryClient({
 const NO_SWIPE = ['signature-canvas', 'souvenir', 'who', 'share', 'account'];
 
 function RootLayoutContent() {
-  const { mode } = useThemeTokens();
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <AnalyticsProvider>
-            <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
             <ScreenTracker />
-            <Stack screenOptions={{ headerShown: false }}>
+            <Stack
+              screenOptions={{ headerShown: false, statusBarStyle: 'dark' }}
+            >
               {/* No way back by a swipe: a stroke would trigger it on the
                   signature, and the others have their own way out */}
               {NO_SWIPE.map((name) => (

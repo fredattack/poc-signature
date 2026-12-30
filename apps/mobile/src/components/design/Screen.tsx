@@ -1,6 +1,8 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useIsFocused, useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { palette } from '@signature/ui/theme';
 import { Backdrop, type BackdropName } from './Backdrop';
 
 /** The screens are drawn for this size; a smaller phone shrinks them. */
@@ -25,6 +27,8 @@ const StageContext = createContext<Stage>({
 });
 
 export const useStage = () => useContext(StageContext);
+
+const LIGHT_TEXT_ON: string[] = ['night', palette.ink, palette.indigo];
 
 interface ScreenProps {
   /** Rays, night, or a plain colour. */
@@ -54,6 +58,8 @@ export const Screen = ({ background, center, children }: ScreenProps) => {
     [insets.bottom, insets.top, scale, window.height, window.width]
   );
 
+  useStatusBar(LIGHT_TEXT_ON.includes(background));
+
   return (
     <View style={styles.screen}>
       <Backdrop name={background} center={center} {...window} />
@@ -71,6 +77,20 @@ export const Screen = ({ background, center, children }: ScreenProps) => {
       </StageContext.Provider>
     </View>
   );
+};
+
+/** The pages of the bar share one screen of the stack, which holds the option. */
+const useStatusBar = (isLight: boolean) => {
+  const navigation = useNavigation();
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    if (isFocused) {
+      const isTab = navigation.getState()?.type === 'tab';
+      (isTab ? navigation.getParent() : navigation)?.setOptions({
+        statusBarStyle: isLight ? 'light' : 'dark',
+      });
+    }
+  }, [isFocused, isLight, navigation]);
 };
 
 const styles = StyleSheet.create({

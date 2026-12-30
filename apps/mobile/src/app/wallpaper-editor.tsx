@@ -8,7 +8,6 @@ import {
   type ViewInstance,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { captureRef } from 'react-native-view-shot';
 import type { Signature } from '@signature/shared/types';
 import { fonts, palette } from '@signature/ui/theme';
@@ -37,7 +36,6 @@ export default function WallpaperEditorScreen() {
   );
   return (
     <Screen background={palette.indigo}>
-      <StatusBar style="light" />
       {signature && <Editor signature={signature} />}
     </Screen>
   );

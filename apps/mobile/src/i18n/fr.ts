@@ -139,7 +139,7 @@ export const fr = {
     editFailed: 'La modification n’a pas pu être enregistrée.',
     deleteTitle: 'Décoller cet autographe ?',
     deleteText:
-      'Il disparaît de ton mur pour toujours. Ta star ne sera peut-être pas là pour re-signer !',
+      'Il disparaît de ton mur pour toujours. Ta star ne sera peut-être pas là pour re‑signer !',
     keep: 'Le garder',
   },
   photos: {
