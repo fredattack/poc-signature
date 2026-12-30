@@ -117,7 +117,7 @@ Modifiez `packages/ui/src/theme/foundations.ts` pour changer les couleurs brand.
 
 ### Nom de l'app
 
-Changez `VITE_APP_NAME` dans `vite.config.ts` (ou dans l'environnement au moment du build). Le titre de l'onglet et toute la page suivent.
+Changez `VITE_APP_NAME` dans `vite.config.ts` (ou dans l'environnement au moment du build). Le titre de l'onglet et les textes suivent. Le logo et l'icône sont des dessins à remplacer à part : `logo.svg`, `logo-sur-couleur.svg` et `icone.svg` dans `packages/ui/src/assets`.
 
 ### Contenu
 

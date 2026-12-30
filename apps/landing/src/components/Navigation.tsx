@@ -1,12 +1,12 @@
 import {
   colors,
-  fonts,
   outline,
   radii,
   shadows,
   typography,
 } from '@signature/ui/theme/web';
-import AppName from './AppName';
+import logo from '@signature/ui/assets/logo.svg';
+import { APP_NAME } from '../brand';
 import { isWaitlistOpen } from '../waitlist';
 
 const links = [
@@ -27,17 +27,14 @@ export default function Navigation() {
         boxShadow: shadows.card,
       }}
     >
-      <a
-        href="#haut"
-        className="sa-link"
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 'clamp(18px, 6vw, 24px)',
-          fontWeight: 900,
-          letterSpacing: '-0.045em',
-        }}
-      >
-        <AppName />
+      <a href="#haut" style={{ display: 'flex' }}>
+        <img
+          src={logo}
+          alt={APP_NAME}
+          width={1683}
+          height={460}
+          className="lp-logo"
+        />
       </a>
       <div className="lp-nav-links">
         {links.map(({ label, href }) => (
