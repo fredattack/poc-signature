@@ -24,55 +24,17 @@ export const fileSystem = {
   },
 
   // Signature image operations
-  async saveSignatureImage(
-    imageUri: string,
-    signatureId: string
-  ): Promise<string | null> {
-    try {
-      await this.ensureDirectoryExists(SIGNATURES_DIR);
-      const fileName = `${signatureId}.png`;
-      const filePath = `${SIGNATURES_DIR}${fileName}`;
 
-      await FileSystem.copyAsync({
-        from: imageUri,
-        to: filePath,
-      });
-
-      return filePath;
-    } catch (error) {
-      console.error('Save signature image error:', error);
-      return null;
-    }
-  },
-
-  async getSignatureImage(signatureId: string): Promise<string | null> {
-    try {
-      const filePath = `${SIGNATURES_DIR}${signatureId}.png`;
-      const fileInfo = await FileSystem.getInfoAsync(filePath);
-
-      if (fileInfo.exists) {
-        return filePath;
-      }
-      return null;
-    } catch (error) {
-      console.error('Get signature image error:', error);
-      return null;
-    }
-  },
-
-  async deleteSignatureImage(signatureId: string): Promise<boolean> {
-    try {
-      const filePath = `${SIGNATURES_DIR}${signatureId}.png`;
-      const fileInfo = await FileSystem.getInfoAsync(filePath);
-
-      if (fileInfo.exists) {
-        await FileSystem.deleteAsync(filePath);
-      }
-      return true;
-    } catch (error) {
-      console.error('Delete signature image error:', error);
-      return false;
-    }
+  /**
+   * Copy a file into the signatures folder. The name changes each time,
+   * because the app keeps showing the old image of a file that is replaced.
+   */
+  async saveSignatureFile(uri: string, name: string): Promise<string> {
+    await this.ensureDirectoryExists(SIGNATURES_DIR);
+    const extension = uri.split('.').pop() ?? 'png';
+    const filePath = `${SIGNATURES_DIR}${name}-${Date.now()}.${extension}`;
+    await FileSystem.copyAsync({ from: uri, to: filePath });
+    return filePath;
   },
 
   // Wallpaper image operations

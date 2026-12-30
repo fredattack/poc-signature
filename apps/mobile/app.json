@@ -3,32 +3,36 @@
     "name": "SignatureApp",
     "slug": "signature-app",
     "version": "0.1.0",
-    "orientation": "default",
+    "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.signatureapp.app",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "We need access to save your wallpapers to your photo library.",
-        "NSLocationWhenInUseUsageDescription": "We need your location to tag where you captured the signature.",
-        "NSFaceIDUsageDescription": "We use Face ID to secure your account."
+        "NSPhotoLibraryUsageDescription": "SignatureApp shows your photos so that you can pick a background.",
+        "NSLocationWhenInUseUsageDescription": "SignatureApp notes the city where you got the autograph, only when you ask for it.",
+        "NSFaceIDUsageDescription": "We use Face ID to secure your account.",
+        "NSPhotoLibraryAddUsageDescription": "SignatureApp saves your signed photos and wallpapers to Photos.",
+        "NSCameraUsageDescription": "SignatureApp takes the selfie that the star will sign.",
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "monochromeImage": "./assets/adaptive-icon-mono.png",
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.signatureapp.app",
-      "permissions": [
-        "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_EXTERNAL_STORAGE"
+      "permissions": ["ACCESS_COARSE_LOCATION", "android.permission.CAMERA"],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
@@ -40,18 +44,39 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/icon.png",
-          "imageWidth": 200,
-          "backgroundColor": "#ffffff"
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "backgroundColor": "#FAF7F3"
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "SignatureApp takes the selfie that the star will sign.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      "expo-localization"
     ],
     "scheme": "signatureapp",
     "extra": {
       "router": {
-        "origin": false
+        "origin": false,
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "8922d9a9-3722-4bba-9bba-dc8754c9c0db"
       }
-    }
+    },
+    "locales": {
+      "fr": "./locales/fr.json",
+      "en": "./locales/en.json"
+    },
+    "owner": "fredattack"
   }
 }

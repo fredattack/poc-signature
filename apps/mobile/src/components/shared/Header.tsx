@@ -14,6 +14,9 @@ export interface HeaderProps {
   rightAction?: React.ReactNode;
   onLeftPress?: () => void;
   onRightPress?: () => void;
+  /** What VoiceOver reads when the action is only an icon. */
+  leftLabel?: string;
+  rightLabel?: string;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -22,6 +25,8 @@ export const Header: React.FC<HeaderProps> = ({
   rightAction,
   onLeftPress,
   onRightPress,
+  leftLabel,
+  rightLabel,
 }) => {
   const theme = useThemeTokens();
   const insets = useSafeAreaInsets();
@@ -54,7 +59,13 @@ export const Header: React.FC<HeaderProps> = ({
     <Animated.View style={[styles.container, animatedStyle]}>
       <View style={styles.leftSlot}>
         {leftAction && onLeftPress ? (
-          <TouchableOpacity onPress={onLeftPress} style={styles.action}>
+          <TouchableOpacity
+            onPress={onLeftPress}
+            style={styles.action}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={leftLabel}
+          >
             {leftAction}
           </TouchableOpacity>
         ) : (
@@ -68,7 +79,13 @@ export const Header: React.FC<HeaderProps> = ({
       </View>
       <View style={styles.rightSlot}>
         {rightAction && onRightPress ? (
-          <TouchableOpacity onPress={onRightPress} style={styles.action}>
+          <TouchableOpacity
+            onPress={onRightPress}
+            style={styles.action}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={rightLabel}
+          >
             {rightAction}
           </TouchableOpacity>
         ) : (

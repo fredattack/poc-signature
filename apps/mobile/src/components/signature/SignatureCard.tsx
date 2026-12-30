@@ -8,10 +8,9 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Signature } from '@signature/shared/types';
-import { SyncStatusBadge } from '@/components/ui/SyncStatusBadge';
 import { Icon } from '@/components/ui/Icon';
 import { useThemeTokens } from '@signature/ui/theme';
-import { formatRelativeTime } from '@signature/shared/utils';
+import { formatDate, t } from '@/i18n';
 
 export interface SignatureCardProps {
   signature: Signature;
@@ -68,6 +67,8 @@ export const SignatureCard: React.FC<SignatureCardProps> = ({
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
+      accessibilityRole="button"
+      accessibilityLabel={`${signature.celebrityName || t('detail.unnamed')}, ${formatDate(signature.capturedAt)}`}
     >
       <Animated.View style={[styles.container, animatedStyle]}>
         {/* Signature Thumbnail */}
@@ -75,22 +76,17 @@ export const SignatureCard: React.FC<SignatureCardProps> = ({
           <Image
             source={{ uri: signature.signatureImagePath }}
             style={styles.thumbnail}
-            resizeMode="contain"
+            resizeMode="cover"
           />
-
-          {/* Sync Status Badge */}
-          <View style={styles.statusBadge}>
-            <SyncStatusBadge status={signature.syncStatus} size="small" />
-          </View>
         </View>
 
         {/* Signature Info */}
         <View style={styles.infoContainer}>
           <Text style={styles.celebrityName} numberOfLines={1}>
-            {signature.celebrityName}
+            {signature.celebrityName || t('detail.unnamed')}
           </Text>
           <Text style={styles.date} numberOfLines={1}>
-            {formatRelativeTime(signature.capturedAt)}
+            {formatDate(signature.capturedAt)}
           </Text>
           {signature.location && (
             <View style={styles.locationContainer}>
@@ -141,8 +137,6 @@ const createStyles = ({
       borderColor,
       borderRadius: tokens.radii.regular,
       borderWidth: tokens.contour.thick,
-      flex: 1,
-      marginBottom: tokens.spacing.sm,
       overflow: 'hidden',
       ...tokens.elevation.level2,
     },
@@ -162,11 +156,6 @@ const createStyles = ({
       alignItems: 'center',
       flexDirection: 'row',
       marginTop: tokens.spacing.xs,
-    },
-    statusBadge: {
-      position: 'absolute',
-      right: tokens.spacing.xs,
-      top: tokens.spacing.xs,
     },
     thumbnail: {
       height: '100%',

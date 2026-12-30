@@ -5,6 +5,7 @@
  * Signatures are stored locally first, then synced to the cloud backend.
  */
 
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import {
   Signature,
@@ -13,7 +14,10 @@ import {
   SyncStatus,
 } from '@signature/shared/types';
 import { BackendSignature, signaturesApi } from '@signature/shared/api';
+import * as FileSystem from 'expo-file-system/legacy';
+import { fileSystem } from '../services/storage/file-system';
 import { asyncStorage } from '../services/storage/async-storage';
+import { fromStored, toStored } from '../lib/stored-signature';
 import { STORAGE_KEYS } from '@signature/shared/utils';
 
 // ============================================================================
@@ -69,6 +73,31 @@ function mapBackendToLocal(backend: BackendSignature): Signature {
   };
 }
 
+const persist = async (signatures: Signature[]): Promise<void> => {
+  const saved = await asyncStorage.set(
+    STORAGE_KEYS.SIGNATURES,
+    signatures.map(toStored)
+  );
+  if (!saved) {
+    throw new Error('The signatures could not be saved');
+  }
+};
+
+/**
+ * Show the change at once, so that two quick changes never start from the same
+ * old list, and take it back if it cannot be saved.
+ */
+const commit = async (signatures: Signature[]): Promise<void> => {
+  const previous = useSignaturesStore.getState().signatures;
+  useSignaturesStore.setState({ signatures });
+  try {
+    await persist(signatures);
+  } catch (error) {
+    useSignaturesStore.setState({ signatures: previous });
+    throw error;
+  }
+};
+
 // ============================================================================
 // STORE
 // ============================================================================
@@ -90,7 +119,9 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
       const stored = await asyncStorage.get<Signature[]>(
         STORAGE_KEYS.SIGNATURES
       );
-      const signatures = stored ?? [];
+      const signatures = (stored ?? []).map((signature) =>
+        fromStored(signature, FileSystem.documentDirectory ?? '')
+      );
 
       // Filter out permanently deleted signatures
       const activeSignatures = signatures.filter(
@@ -120,8 +151,7 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
       const currentSignatures = get().signatures;
       const updatedSignatures = [...currentSignatures, signatureWithStatus];
 
-      await asyncStorage.set(STORAGE_KEYS.SIGNATURES, updatedSignatures);
-      set({ signatures: updatedSignatures });
+      await commit(updatedSignatures);
     } catch (error) {
       set({ error: 'Failed to add signature' });
       console.error('Add signature error:', error);
@@ -139,8 +169,7 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
         sig.id === id ? { ...sig, ...updates } : sig
       );
 
-      await asyncStorage.set(STORAGE_KEYS.SIGNATURES, updatedSignatures);
-      set({ signatures: updatedSignatures });
+      await commit(updatedSignatures);
     } catch (error) {
       set({ error: 'Failed to update signature' });
       console.error('Update signature error:', error);
@@ -149,41 +178,27 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
   },
 
   /**
-   * Soft delete signature locally
-   * Will be synced to cloud on next sync
+   * Delete the signature and its images. One that is in the cloud leaves a
+   * trace until the cloud has deleted it too.
    */
   removeSignature: async (id: string) => {
-    try {
-      const currentSignatures = get().signatures;
-      const signature = currentSignatures.find((sig) => sig.id === id);
+    const signature = get().signatures.find((sig) => sig.id === id);
+    if (!signature) {
+      return;
+    }
 
-      // Also delete from cloud if synced
-      if (signature?.syncStatus === SyncStatus.Synced) {
-        try {
-          await signaturesApi.delete(id);
-        } catch (error) {
-          console.error('Failed to delete from cloud:', error);
-          // Continue with local delete even if cloud delete fails
-        }
-      }
+    if (signature.syncStatus === SyncStatus.Synced) {
+      await get().updateSignature(id, {
+        status: SignatureStatus.SoftDeleted,
+        deletedAt: new Date(),
+      });
+    } else {
+      await commit(get().signatures.filter((sig) => sig.id !== id));
+    }
 
-      // Soft delete locally
-      const updatedSignatures = currentSignatures.map((sig) =>
-        sig.id === id
-          ? {
-              ...sig,
-              status: SignatureStatus.SoftDeleted,
-              deletedAt: new Date(),
-            }
-          : sig
-      );
-
-      await asyncStorage.set(STORAGE_KEYS.SIGNATURES, updatedSignatures);
-      set({ signatures: updatedSignatures });
-    } catch (error) {
-      set({ error: 'Failed to remove signature' });
-      console.error('Remove signature error:', error);
-      throw error;
+    await fileSystem.deleteFile(signature.signatureImagePath);
+    if (signature.photoPath) {
+      await fileSystem.deleteFile(signature.photoPath);
     }
   },
 
@@ -313,7 +328,7 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
 
       const mergedSignatures = Array.from(mergedMap.values());
 
-      await asyncStorage.set(STORAGE_KEYS.SIGNATURES, mergedSignatures);
+      await persist(mergedSignatures);
       set({
         signatures: mergedSignatures,
         isSyncing: false,
@@ -373,3 +388,15 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
     }
   },
 }));
+
+/** What the person sees: deleted ones left out, the latest first. */
+export const useActiveSignatures = (): Signature[] => {
+  const signatures = useSignaturesStore((state) => state.signatures);
+  return useMemo(
+    () =>
+      signatures
+        .filter(({ status }) => status === SignatureStatus.Active)
+        .sort((a, b) => b.capturedAt.getTime() - a.capturedAt.getTime()),
+    [signatures]
+  );
+};

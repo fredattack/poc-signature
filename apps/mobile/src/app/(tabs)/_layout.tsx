@@ -4,6 +4,7 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { fonts, useThemeTokens } from '@signature/ui/theme';
 import { Icon } from '@/components/ui/Icon';
+import { t } from '@/i18n';
 
 export default function TabsLayout() {
   const { colors, tokens } = useThemeTokens();
@@ -35,7 +36,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: t('tabs.home'),
           tabBarIcon: ({ color, size }) => (
             <Icon name="house" size={size} color={color as string} />
           ),
@@ -44,7 +45,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="gallery"
         options={{
-          title: 'Gallery',
+          title: t('tabs.gallery'),
           tabBarIcon: ({ color, size }) => (
             <Icon name="books" size={size} color={color as string} />
           ),
@@ -53,7 +54,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
+          title: t('tabs.settings'),
           tabBarIcon: ({ color, size }) => (
             <Icon name="gear" size={size} color={color as string} />
           ),

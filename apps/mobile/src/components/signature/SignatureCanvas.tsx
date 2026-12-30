@@ -1,458 +1,181 @@
-// Signature canvas with 60fps Skia rendering
+import React, { useEffect } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
+import {
+  GestureDetector,
+  GestureStateManager,
+  useManualGesture,
+} from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
+import {
+  Canvas,
+  Group,
+  Path,
+  Skia,
+  type SkPath,
+} from '@shopify/react-native-skia';
+import {
+  CanvasPath,
+  CanvasSize,
+  SignatureColor,
+} from '@signature/shared/types';
+import { STROKE_HEX, strokeWidthFor, toSmoothPath } from '@/lib/strokes';
 
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Dimensions,
-  type GestureResponderEvent,
-  StyleSheet,
-  Text,
-  View,
-  type ViewInstance,
-} from 'react-native';
-import { Canvas, Path } from '@shopify/react-native-skia';
-import Animated, {
-  FadeIn,
-  FadeOut,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
-import { CanvasPath, SignatureColor } from '@signature/shared/types';
-import {
-  CANVAS_HEIGHT,
-  CANVAS_STROKE_WIDTH,
-  CANVAS_WIDTH,
-} from '@signature/shared/utils';
-import { fonts, useThemeTokens } from '@signature/ui/theme';
+type Points = CanvasPath['points'];
+
+const NO_PATH = Skia.PathBuilder.Make().build();
 
 export interface SignatureCanvasProps {
-  color: SignatureColor;
+  /** Coordinate space of the strokes. */
+  canvasSize: CanvasSize;
+  /** Width on screen, in points. The height follows the canvas shape. */
+  width: number;
+  paths: CanvasPath[];
+  color?: SignatureColor;
+  photoUri?: string;
   backgroundColor?: string;
-  paths?: CanvasPath[];
-  onStrokeComplete: (path: CanvasPath) => void;
-  captureRef?:
-    | React.RefObject<ViewInstance | null>
-    | React.MutableRefObject<ViewInstance | null>;
-  clearSignal?: number;
+  accessibilityLabel?: string;
   onBeginStroke?: () => void;
-  onEndStroke?: () => void;
-  height?: number;
-  width?: number;
+  /** Without it, the canvas only displays. */
+  onStrokeComplete?: (path: CanvasPath) => void;
 }
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CANVAS_ACTUAL_WIDTH = Math.min(SCREEN_WIDTH - 32, CANVAS_WIDTH);
-
-const getTouchPoint = (
-  event: GestureResponderEvent
-): { x: number; y: number } | null => {
-  const { locationX, locationY } = event.nativeEvent;
-
-  if (locationX == null || locationY == null) {
-    console.log(
-      '[SignatureCanvas] Invalid touch point - locationX or locationY is null'
-    );
-    return null;
-  }
-
-  return {
-    x: locationX,
-    y: locationY,
-  };
-};
-
-const SIGNATURE_HEX: Record<SignatureColor, string> = {
-  [SignatureColor.Black]: '#000000',
-  [SignatureColor.Blue]: '#2563EB',
-  [SignatureColor.Red]: '#DC2626',
-  [SignatureColor.White]: '#FFFFFF',
-  [SignatureColor.SageGreen]: '#8A9A5B',
-};
-
-const getColorHex = (color: SignatureColor): string =>
-  SIGNATURE_HEX[color] ?? '#000000';
-
-const toSvgPath = (
-  points: { x: number; y: number }[],
-  offset: { offsetX: number; offsetY: number }
-): string =>
-  points
-    .map(
-      ({ x, y }, index) =>
-        `${index === 0 ? 'M' : 'L'}${x + offset.offsetX} ${y + offset.offsetY}`
-    )
-    .join(' ');
-
 export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
-  color,
-  backgroundColor,
-  paths = [],
-  onStrokeComplete,
-  captureRef,
-  clearSignal,
-  onBeginStroke,
-  onEndStroke,
-  height = CANVAS_HEIGHT,
+  canvasSize,
   width,
+  paths,
+  color = SignatureColor.Black,
+  photoUri,
+  backgroundColor,
+  accessibilityLabel,
+  onBeginStroke,
+  onStrokeComplete,
 }) => {
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [hasStartedDrawing, setHasStartedDrawing] = useState(false);
-  const [isComplete, setIsComplete] = useState(false);
-  const [currentDrawingPath, setCurrentDrawingPath] = useState<
-    { x: number; y: number }[]
-  >([]);
-  const currentPoints = useRef<{ x: number; y: number }[]>([]);
-  const centeringOffsetRef = useRef({ offsetX: 0, offsetY: 0 });
-  const theme = useThemeTokens();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  const hintOpacity = useSharedValue(0.5);
+  const scale = width / canvasSize.width;
+  const height = canvasSize.height * scale;
+  const strokeWidth = strokeWidthFor(canvasSize);
 
-  // Pulse animation for hint overlay
+  // The stroke in progress lives on the UI thread: React Native drops moves
+  // when JavaScript is busy, and a signature must keep every one of them.
+  const finger = useSharedValue<number | null>(null);
+  const points = useSharedValue<Points>([]);
+  const builder = useSharedValue(Skia.PathBuilder.Make());
+  const livePath = useSharedValue<SkPath>(NO_PATH);
+
+  const beginStroke = () => onBeginStroke?.();
+  const completeStroke = (stroke: Points) =>
+    onStrokeComplete?.({ points: stroke, color });
+
+  // The finished stroke stays until React has drawn it
   useEffect(() => {
-    const hasContent = hasStartedDrawing || paths.length > 0;
-    if (!hasContent) {
-      hintOpacity.value = withRepeat(
-        withSequence(
-          withTiming(0.8, { duration: 1500 }),
-          withTiming(0.5, { duration: 1500 })
-        ),
-        -1,
-        true
-      );
-    } else {
-      hintOpacity.value = withTiming(0, { duration: 300 });
+    scheduleOnUI(() => {
+      'worklet';
+      if (finger.value === null) {
+        livePath.value = NO_PATH;
+      }
+    });
+  }, [paths, finger, livePath]);
+
+  // Only the finger that began the stroke draws: the hand that holds the
+  // phone often touches the screen too.
+  const finishStroke = (touchIds: number[]) => {
+    'worklet';
+    if (finger.value !== null && touchIds.includes(finger.value)) {
+      finger.value = null;
+      scheduleOnRN(completeStroke, points.value);
     }
-  }, [hasStartedDrawing, paths.length, hintOpacity]);
+  };
 
-  useEffect(() => {
-    if (clearSignal !== undefined) {
-      currentPoints.current = [];
-      setCurrentDrawingPath([]);
-      setIsDrawing(false);
-      setHasStartedDrawing(false);
-      setIsComplete(false);
-    }
-  }, [clearSignal]);
-
-  const completeStroke = useCallback(() => {
-    if (currentPoints.current.length === 0) {
-      return;
-    }
-
-    const newPath: CanvasPath = {
-      points: [...currentPoints.current],
-      color,
-    };
-
-    onStrokeComplete(newPath);
-    setIsComplete(true);
-
-    currentPoints.current = [];
-    setCurrentDrawingPath([]);
-    setIsDrawing(false);
-  }, [color, onStrokeComplete]);
-
-  const handleTouchStart = useCallback(
-    (event: GestureResponderEvent) => {
-      const rawPoint = getTouchPoint(event);
-      console.log('[SignatureCanvas] Touch START:', rawPoint);
-
-      if (!rawPoint) {
-        console.log('[SignatureCanvas] Touch START - no valid point, aborting');
+  const gesture = useManualGesture({
+    onTouchesDown: ({ changedTouches, handlerTag }) => {
+      'worklet';
+      const touch = changedTouches[0];
+      if (finger.value !== null || !touch) {
         return;
       }
-
-      const point = {
-        x: rawPoint.x - centeringOffsetRef.current.offsetX,
-        y: rawPoint.y - centeringOffsetRef.current.offsetY,
-      };
-
-      if (!hasStartedDrawing) {
-        console.log('[SignatureCanvas] First stroke - hiding hint');
-        setHasStartedDrawing(true);
-      }
-
-      currentPoints.current = [point];
-      setCurrentDrawingPath([point]);
-      setIsDrawing(true);
-      console.log('[SignatureCanvas] Drawing started at', point);
-      onBeginStroke?.();
+      GestureStateManager.activate(handlerTag);
+      finger.value = touch.id;
+      const point = { x: touch.x / scale, y: touch.y / scale };
+      points.value = [point];
+      builder.value.reset();
+      builder.value.moveTo(point.x, point.y);
+      builder.value.lineTo(point.x + 0.01, point.y);
+      livePath.value = builder.value.build();
+      scheduleOnRN(beginStroke);
     },
-    [hasStartedDrawing, onBeginStroke]
-  );
-
-  const handleTouchMove = useCallback((event: GestureResponderEvent) => {
-    const rawPoint = getTouchPoint(event);
-
-    if (!rawPoint) {
-      console.log('[SignatureCanvas] Touch MOVE - no valid point, skipping');
-      return;
-    }
-
-    const point = {
-      x: rawPoint.x - centeringOffsetRef.current.offsetX,
-      y: rawPoint.y - centeringOffsetRef.current.offsetY,
-    };
-
-    currentPoints.current.push(point);
-
-    // Force re-render by updating state with current drawing path
-    setCurrentDrawingPath([...currentPoints.current]);
-    console.log(
-      '[SignatureCanvas] Touch MOVE - points:',
-      currentPoints.current.length
-    );
-  }, []);
-
-  const handleTouchEnd = useCallback(() => {
-    console.log(
-      '[SignatureCanvas] Touch END - completing stroke with',
-      currentPoints.current.length,
-      'points'
-    );
-    completeStroke();
-    onEndStroke?.();
-  }, [completeStroke, onEndStroke]);
-
-  const handleTouchCancel = useCallback(() => {
-    console.log('[SignatureCanvas] Touch CANCEL - clearing current stroke');
-    currentPoints.current = [];
-    setCurrentDrawingPath([]);
-    setIsDrawing(false);
-    onEndStroke?.();
-  }, [onEndStroke]);
-
-  const calculatePathsBounds = useCallback(
-    (
-      allPaths: CanvasPath[]
-    ): { minX: number; maxX: number; minY: number; maxY: number } | null => {
-      if (allPaths.length === 0) {
-        return null;
+    onTouchesMove: ({ changedTouches }) => {
+      'worklet';
+      const touch = changedTouches.find(({ id }) => id === finger.value);
+      const last = points.value[points.value.length - 1];
+      if (!touch || !last) {
+        return;
       }
-
-      let minX = Infinity;
-      let maxX = -Infinity;
-      let minY = Infinity;
-      let maxY = -Infinity;
-
-      for (const pathData of allPaths) {
-        for (const point of pathData.points) {
-          minX = Math.min(minX, point.x);
-          maxX = Math.max(maxX, point.x);
-          minY = Math.min(minY, point.y);
-          maxY = Math.max(maxY, point.y);
-        }
-      }
-
-      return { minX, maxX, minY, maxY };
+      const point = { x: touch.x / scale, y: touch.y / scale };
+      points.value = [...points.value, point];
+      builder.value.quadTo(
+        last.x,
+        last.y,
+        (last.x + point.x) / 2,
+        (last.y + point.y) / 2
+      );
+      livePath.value = builder.value.build();
     },
-    []
-  );
-
-  const getCenteringOffset = useCallback(
-    (canvasWidth: number, canvasHeight: number) => {
-      const bounds = calculatePathsBounds(paths);
-      if (!bounds) {
-        return { offsetX: 0, offsetY: 0 };
+    onTouchesUp: ({ changedTouches, numberOfTouches, handlerTag }) => {
+      'worklet';
+      finishStroke(changedTouches.map(({ id }) => id));
+      if (numberOfTouches === 0) {
+        GestureStateManager.deactivate(handlerTag);
       }
-
-      const signatureWidth = bounds.maxX - bounds.minX;
-      const signatureHeight = bounds.maxY - bounds.minY;
-      const signatureCenterX = bounds.minX + signatureWidth / 2;
-      const signatureCenterY = bounds.minY + signatureHeight / 2;
-
-      const canvasCenterX = canvasWidth / 2;
-      const canvasCenterY = canvasHeight / 2;
-
-      return {
-        offsetX: canvasCenterX - signatureCenterX,
-        offsetY: canvasCenterY - signatureCenterY,
-      };
     },
-    [paths, calculatePathsBounds]
-  );
-
-  const centeringOffset = useMemo(
-    () => getCenteringOffset(width ?? CANVAS_ACTUAL_WIDTH, height),
-    [width, height, getCenteringOffset]
-  );
-
-  useEffect(() => {
-    centeringOffsetRef.current = centeringOffset;
-  }, [centeringOffset]);
-
-  const renderCompletedPaths = useMemo(
-    () =>
-      paths.map((pathData, index) => {
-        return (
-          <Path
-            key={`path-${index}`}
-            path={toSvgPath(pathData.points, centeringOffset)}
-            color={getColorHex(pathData.color)}
-            style="stroke"
-            strokeWidth={CANVAS_STROKE_WIDTH}
-            strokeCap="round"
-            strokeJoin="round"
-          />
-        );
-      }),
-    [paths, centeringOffset]
-  );
-
-  const animatedHintStyle = useAnimatedStyle(() => ({
-    opacity: hintOpacity.value,
-  }));
+    onTouchesCancel: ({ changedTouches }) => {
+      'worklet';
+      finishStroke(changedTouches.map(({ id }) => id));
+    },
+  });
 
   return (
     <View
-      style={styles.container}
-      ref={captureRef}
-      onStartShouldSetResponder={() => false} // Let children handle
+      style={[styles.container, { backgroundColor, height, width }]}
+      accessible={accessibilityLabel !== undefined}
+      accessibilityLabel={accessibilityLabel}
     >
-      {/* Canvas - RENDERING ONLY, no touch handlers */}
-      <Canvas
-        style={[
-          styles.canvas,
-          {
-            width: width ?? CANVAS_ACTUAL_WIDTH,
-            height,
-            backgroundColor: backgroundColor ?? theme.colors.surface.background,
-          },
-        ]}
-      >
-        {renderCompletedPaths}
-        {isDrawing && currentDrawingPath.length > 0 && (
+      {photoUri && (
+        <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} />
+      )}
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Group transform={[{ scale }]}>
+          {paths.map((stroke, index) => (
+            <Path
+              key={index}
+              path={toSmoothPath(stroke.points)}
+              color={STROKE_HEX[stroke.color]}
+              style="stroke"
+              strokeWidth={strokeWidth}
+              strokeCap="round"
+              strokeJoin="round"
+            />
+          ))}
           <Path
-            path={toSvgPath(currentDrawingPath, centeringOffset)}
-            color={getColorHex(color)}
+            path={livePath}
+            color={STROKE_HEX[color]}
             style="stroke"
-            strokeWidth={CANVAS_STROKE_WIDTH}
+            strokeWidth={strokeWidth}
             strokeCap="round"
             strokeJoin="round"
           />
-        )}
+        </Group>
       </Canvas>
-
-      {/* TRANSPARENT TOUCH OVERLAY - Captures all touch events */}
-      <View
-        style={StyleSheet.absoluteFill}
-        onStartShouldSetResponder={() => {
-          console.log(
-            '[SignatureCanvas] onStartShouldSetResponder - returning true'
-          );
-          return true;
-        }}
-        onMoveShouldSetResponder={() => {
-          console.log(
-            '[SignatureCanvas] onMoveShouldSetResponder - returning true'
-          );
-          return true;
-        }}
-        onResponderGrant={handleTouchStart}
-        onResponderMove={handleTouchMove}
-        onResponderRelease={handleTouchEnd}
-        onResponderTerminate={handleTouchCancel}
-        onResponderTerminationRequest={() => {
-          console.log(
-            '[SignatureCanvas] onResponderTerminationRequest - returning false (keep control)'
-          );
-          return false; // Don't give up touches
-        }}
-      />
-
-      {/* Hint Overlay - Shows when canvas is empty, doesn't interfere with touches */}
-      {!hasStartedDrawing && paths.length === 0 && (
-        <Animated.View
-          style={[styles.hintOverlay, animatedHintStyle]}
-          pointerEvents="none"
-        >
-          <Text style={styles.hintIcon}>✍️</Text>
-          <Text style={styles.hintText}>Draw here</Text>
-          <Text style={styles.hintSubtext}>Touch & drag with finger</Text>
-        </Animated.View>
-      )}
-
-      {/* Checkmark - Shows when signature is complete */}
-      {isComplete && paths.length > 0 && (
-        <Animated.View
-          entering={FadeIn.duration(300)}
-          exiting={FadeOut.duration(200)}
-          style={styles.checkmark}
-          pointerEvents="none"
-        >
-          <Text style={styles.checkmarkText}>✓</Text>
-        </Animated.View>
+      {onStrokeComplete && (
+        <GestureDetector gesture={gesture}>
+          <View style={StyleSheet.absoluteFill} collapsable={false} />
+        </GestureDetector>
       )}
     </View>
   );
 };
 
-const createStyles = ({
-  colors,
-  tokens,
-}: ReturnType<typeof useThemeTokens>) => {
-  const borderColor = colors.border.contour;
-
-  return StyleSheet.create({
-    canvas: {},
-    checkmark: {
-      alignItems: 'center',
-      backgroundColor: colors.surface.card,
-      borderRadius: 20,
-      bottom: 12,
-      height: 40,
-      justifyContent: 'center',
-      position: 'absolute',
-      right: 12,
-      width: 40,
-      ...tokens.elevation.level2,
-    },
-    checkmarkText: {
-      color: colors.brand.primary,
-      fontFamily: fonts.semibold,
-      fontSize: 24,
-    },
-    container: {
-      alignItems: 'center',
-      backgroundColor: colors.surface.card,
-      borderColor,
-      borderRadius: tokens.radii.generous,
-      borderWidth: tokens.contour.thin,
-      justifyContent: 'center',
-      overflow: 'hidden',
-      ...tokens.elevation.level1,
-    },
-    hintIcon: {
-      fontSize: 32,
-      marginBottom: tokens.spacing.xs,
-    },
-    hintOverlay: {
-      alignItems: 'center',
-      bottom: 0,
-      justifyContent: 'center',
-      left: 0,
-      position: 'absolute',
-      right: 0,
-      top: 0,
-    },
-    hintSubtext: {
-      color: colors.text.tertiary,
-      fontFamily: tokens.typography.caption.fontFamily,
-      fontSize: tokens.typography.caption.fontSize,
-      marginTop: tokens.spacing.xs,
-    },
-    hintText: {
-      color: colors.text.secondary,
-      fontFamily: fonts.semibold,
-      fontSize: tokens.typography.body.fontSize,
-    },
-  });
-};
+const styles = StyleSheet.create({
+  container: {
+    overflow: 'hidden',
+  },
+});

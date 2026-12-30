@@ -35,6 +35,10 @@ export interface Signature {
   signatureColor: SignatureColor;
   backgroundColor?: string;
   paths?: CanvasPath[];
+  /** Coordinate space of `paths`. Missing on signatures saved before it existed. */
+  canvasSize?: CanvasSize;
+  /** The photo that was signed, untouched. Missing when nothing was photographed. */
+  photoPath?: string;
   capturedAt: Date;
   location?: SignatureLocation;
   syncStatus: SyncStatus;
@@ -47,6 +51,11 @@ export interface SignatureFormData {
   celebrityName: string;
   signatureColor: SignatureColor;
   captureLocation: boolean;
+}
+
+export interface CanvasSize {
+  width: number;
+  height: number;
 }
 
 export interface CanvasPath {

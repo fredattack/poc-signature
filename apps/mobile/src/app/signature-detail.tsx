@@ -1,694 +1,487 @@
-// Signature detail screen
+// One autograph: what to take out of it, and what to note about it
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  Dimensions,
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
-  type ViewInstance,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { captureRef } from 'react-native-view-shot';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { CanvasSize, Signature, SignatureColor } from '@signature/shared/types';
+import { formatLocation } from '@signature/shared/utils';
+import { useThemeTokens } from '@signature/ui/theme';
 import { Header } from '@/components/shared/Header';
-import { Icon } from '@/components/ui/Icon';
-import { SyncStatusBadge } from '@/components/ui/SyncStatusBadge';
-import { Toast } from '@/components/ui/Toast';
-import { ColorPickerDropdown } from '@/components/signature/ColorPickerDropdown';
-import { BackgroundColorPicker } from '@/components/signature/BackgroundColorPicker';
 import { SignatureCanvas } from '@/components/signature/SignatureCanvas';
-import { useSignaturesStore } from '@/store/signatures-store';
+import {
+  BACKGROUNDS,
+  DEFAULT_BACKGROUND,
+  INKS,
+  Swatches,
+} from '@/components/signature/Swatches';
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
+import { Input } from '@/components/ui/Input';
+import { Toast } from '@/components/ui/Toast';
 import { useAnalytics } from '@/hooks/useAnalytics';
-import { shareImage } from '@/services/sharing/share-service';
+import { useLocation } from '@/hooks/useLocation';
+import { formatDateTime, t } from '@/i18n';
+import { fitInside } from '@/lib/strokes';
+import {
+  type ExportVariant,
+  renderSignature,
+} from '@/services/export/signature-image';
+import { saveToPhotos, shareImage } from '@/services/sharing/share-service';
 import { fileSystem } from '@/services/storage/file-system';
-import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
-import { colors } from '@/constants/colors';
-import { typography } from '@/constants/typography';
-import { spacing } from '@/constants/spacing';
-import { formatDateTime, formatLocation } from '@signature/shared/utils';
-import { SignatureColor } from '@signature/shared/types';
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from '@signature/shared/utils';
-import { fonts } from '@signature/ui/theme';
+import { useSignaturesStore } from '@/store/signatures-store';
+
+type Notice = { message: string; variant: 'success' | 'error' };
+type Task = 'share' | 'download' | 'place' | 'edit';
+
+const variantsOf = ({
+  photoPath,
+  paths,
+}: Signature): { value: ExportVariant; label: string }[] => {
+  // Without its strokes, only the image made at the time is left
+  if (!paths?.length) {
+    return [];
+  }
+  return photoPath
+    ? [
+        { value: 'signed', label: t('detail.signed') },
+        { value: 'photo', label: t('detail.photo') },
+        { value: 'signature', label: t('detail.signature') },
+      ]
+    : [
+        { value: 'signed', label: t('detail.withBackground') },
+        { value: 'signature', label: t('detail.signature') },
+      ];
+};
 
 export default function SignatureDetailScreen() {
+  const { signatureId } = useLocalSearchParams<{ signatureId: string }>();
+  const signature = useSignaturesStore((state) =>
+    state.signatures.find(({ id }) => id === signatureId)
+  );
   const router = useRouter();
-  const params = useLocalSearchParams();
-  const signatureId = params.signatureId as string;
 
-  const { getById, removeSignature, updateSignature } = useSignaturesStore();
-  const { track } = useAnalytics();
-
-  const signature = getById(signatureId);
-
-  const [isSharing, setIsSharing] = useState(false);
-  const [toastVisible, setToastVisible] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState<'success' | 'error'>('success');
-  const [isRegenerating, setIsRegenerating] = useState(false);
-
-  const [currentColor, setCurrentColor] = useState<SignatureColor>(
-    signature?.signatureColor ?? SignatureColor.Black
+  return signature ? (
+    <Detail signature={signature} />
+  ) : (
+    <NotFound onBack={() => router.back()} />
   );
-  const [currentBackgroundColor, setCurrentBackgroundColor] = useState<
-    string | undefined
-  >(signature?.backgroundColor);
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+}
 
-  // Store original values for undo
-  const originalColor = useRef<SignatureColor>(
-    signature?.signatureColor ?? SignatureColor.Black
+const NotFound = ({ onBack }: { onBack: () => void }) => {
+  const theme = useThemeTokens();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  return (
+    <View style={styles.container}>
+      <Header
+        title={t('detail.title')}
+        leftAction={<BackIcon />}
+        leftLabel={t('common.back')}
+        onLeftPress={onBack}
+      />
+      <Text style={styles.hint}>{t('detail.notFound')}</Text>
+    </View>
   );
-  const originalBackgroundColor = useRef<string | undefined>(
-    signature?.backgroundColor
-  );
+};
 
-  const canvasRef = useRef<ViewInstance | null>(null);
+const BackIcon = () => (
+  <Icon
+    name="chevron-left"
+    size="md"
+    color={useThemeTokens().colors.text.primary}
+  />
+);
+
+const Detail = ({ signature }: { signature: Signature }) => {
+  const router = useRouter();
+  const theme = useThemeTokens();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { trackSignatureEvent } = useAnalytics();
+  const { requestLocation } = useLocation();
+  const updateSignature = useSignaturesStore((state) => state.updateSignature);
+  const removeSignature = useSignaturesStore((state) => state.removeSignature);
+
+  const [variant, setVariant] = useState<ExportVariant>('signed');
+  const [task, setTask] = useState<Task | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [stageWidth, setStageWidth] = useState(0);
 
   useEffect(() => {
-    if (signature) {
-      track(ANALYTICS_EVENTS.SIGNATURE_VIEWED, {
-        signature_id: signature.id,
-        celebrity_name: signature.celebrityName,
-      });
-    }
-  }, [signature, track]);
+    trackSignatureEvent('viewed', { signature_id: signature.id });
+  }, [signature.id, trackSignatureEvent]);
 
-  // Sync colors with signature when it changes
-  useEffect(() => {
-    console.log('[useEffect - sync colors] Triggered');
-    console.log('[useEffect - sync colors] signature:', signature?.id);
-    console.log(
-      '[useEffect - sync colors] signature.signatureColor:',
-      signature?.signatureColor
-    );
-    console.log(
-      '[useEffect - sync colors] signature.backgroundColor:',
-      signature?.backgroundColor
-    );
-
-    if (signature) {
-      const newColor = signature.signatureColor ?? SignatureColor.Black;
-      const newBgColor = signature.backgroundColor;
-
-      console.log(
-        '[useEffect - sync colors] Setting currentColor to:',
-        newColor
-      );
-      console.log(
-        '[useEffect - sync colors] Setting currentBackgroundColor to:',
-        newBgColor
-      );
-
-      setCurrentColor(newColor);
-      setCurrentBackgroundColor(newBgColor);
-
-      // Update original refs so undo works correctly
-      originalColor.current = newColor;
-      originalBackgroundColor.current = newBgColor;
-
-      // Reset unsaved changes flag (colors are now in sync with saved signature)
-      setHasUnsavedChanges(false);
-
-      console.log('[useEffect - sync colors] Sync complete');
-    }
-  }, [signature?.id, signature?.signatureColor, signature?.backgroundColor]);
-
-  // Debug log for currentColor and currentBackgroundColor changes
-  useEffect(() => {
-    console.log(
-      '[useEffect - color state] currentColor changed to:',
-      currentColor
-    );
-    console.log(
-      '[useEffect - color state] currentBackgroundColor changed to:',
-      currentBackgroundColor
-    );
-  }, [currentColor, currentBackgroundColor]);
-
-  if (!signature) {
-    return (
-      <SafeAreaView
-        style={styles.container}
-        edges={['bottom', 'left', 'right']}
-      >
-        <Header
-          title="Signature"
-          leftAction={
-            <View style={styles.backButton}>
-              <Icon name="chevron-left" size="sm" color={colors.primary} />
-              <Text style={styles.backText}>Back</Text>
-            </View>
-          }
-          onLeftPress={() => router.back()}
-        />
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>Signature not found</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  const handleCreateWallpaper = () => {
-    router.push({
-      pathname: '/wallpaper-editor',
-      params: { signatureId: signature.id },
-    });
-  };
-
-  const handleShare = async () => {
-    setIsSharing(true);
-
-    track(ANALYTICS_EVENTS.SHARE_OPENED, {
-      content_type: 'signature',
-      signature_id: signature.id,
-      celebrity_name: signature.celebrityName,
-    });
-
+  const run = async (
+    name: Task,
+    failure: string,
+    action: () => Promise<Notice | void>
+  ) => {
+    setTask(name);
     try {
-      const result = await shareImage(signature.signatureImagePath, {
-        dialogTitle: `Share ${signature.celebrityName}'s Signature`,
-      });
-
-      if (result.success) {
-        track(ANALYTICS_EVENTS.SHARE_COMPLETED, {
-          content_type: 'signature',
-          signature_id: signature.id,
-        });
-
-        setToastType('success');
-        setToastMessage('Signature shared successfully!');
-        setToastVisible(true);
-      } else {
-        setToastType('error');
-        setToastMessage(result.error ?? 'Failed to share signature');
-        setToastVisible(true);
+      const result = await action();
+      if (result) {
+        setNotice(result);
       }
     } catch (error) {
-      setToastType('error');
-      setToastMessage('An error occurred while sharing');
-      setToastVisible(true);
+      console.error(`Signature ${name} error:`, error);
+      setNotice({ message: failure, variant: 'error' });
     } finally {
-      setIsSharing(false);
+      setTask(null);
     }
   };
+
+  const exportImage = () =>
+    variant === 'signed'
+      ? Promise.resolve(signature.signatureImagePath)
+      : renderSignature(signature, variant);
+
+  const handleShare = () =>
+    run('share', t('detail.shareFailed'), async () => {
+      await shareImage(await exportImage());
+    });
+
+  const handleDownload = () =>
+    run('download', t('detail.downloadFailed'), async () =>
+      (await saveToPhotos(await exportImage()))
+        ? { message: t('detail.downloaded'), variant: 'success' }
+        : { message: t('detail.photosDenied'), variant: 'error' }
+    );
+
+  const handleAddPlace = () =>
+    run('place', t('detail.placeFailed'), async () => {
+      const location = await requestLocation();
+      if (!location) {
+        return { message: t('detail.placeFailed'), variant: 'error' };
+      }
+      await updateSignature(signature.id, { location });
+      return undefined;
+    });
+
+  /** Change the drawing, then remake the image shown in the gallery. */
+  const redraw = (changes: Partial<Signature>) =>
+    run('edit', t('detail.editFailed'), async () => {
+      const image = await renderSignature(
+        { ...signature, ...changes },
+        'signed'
+      );
+      await updateSignature(signature.id, {
+        ...changes,
+        signatureImagePath: await fileSystem.saveSignatureFile(
+          image,
+          signature.id
+        ),
+      });
+      await fileSystem.deleteFile(signature.signatureImagePath);
+    });
+
+  const handleInk = (color: SignatureColor) =>
+    redraw({
+      signatureColor: color,
+      paths: signature.paths?.map((path) => ({ ...path, color })),
+    });
 
   const handleDelete = () => {
-    Alert.alert(
-      'Delete Signature',
-      `Are you sure you want to delete ${signature.celebrityName}'s signature?`,
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
+    Alert.alert(t('detail.deleteTitle'), t('detail.deleteText'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: () => {
+          router.back();
+          trackSignatureEvent('deleted', { signature_id: signature.id });
+          void removeSignature(signature.id);
         },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () =>
-            void (async () => {
-              await removeSignature(signature.id);
-              track(ANALYTICS_EVENTS.SIGNATURE_DELETED, {
-                signature_id: signature.id,
-                celebrity_name: signature.celebrityName,
-              });
-              router.back();
-            })(),
-        },
-      ]
-    );
+      },
+    ]);
   };
 
-  const handleColorChange = (newColor: SignatureColor) => {
-    console.log('[handleColorChange] Called with newColor:', newColor);
-    console.log('[handleColorChange] Current signature:', signature?.id);
-    console.log('[handleColorChange] Has paths:', signature?.paths?.length);
-
-    if (!signature?.paths || signature.paths.length === 0) {
-      console.log('[handleColorChange] No paths available - aborting');
-      setToastType('error');
-      setToastMessage('Cannot change color: signature paths not available');
-      setToastVisible(true);
-      return;
-    }
-
-    console.log(
-      '[handleColorChange] Setting currentColor from',
-      currentColor,
-      'to',
-      newColor
-    );
-    setCurrentColor(newColor);
-    setHasUnsavedChanges(true);
-    console.log('[handleColorChange] hasUnsavedChanges set to true');
-  };
-
-  const handleBackgroundColorChange = (newBgColor: string) => {
-    console.log(
-      '[handleBackgroundColorChange] Called with newBgColor:',
-      newBgColor
-    );
-    console.log(
-      '[handleBackgroundColorChange] Current signature:',
-      signature?.id
-    );
-    console.log(
-      '[handleBackgroundColorChange] Has paths:',
-      signature?.paths?.length
-    );
-
-    if (!signature?.paths || signature.paths.length === 0) {
-      console.log(
-        '[handleBackgroundColorChange] No paths available - aborting'
-      );
-      setToastType('error');
-      setToastMessage('Cannot change color: signature paths not available');
-      setToastVisible(true);
-      return;
-    }
-
-    console.log(
-      '[handleBackgroundColorChange] Setting currentBackgroundColor from',
-      currentBackgroundColor,
-      'to',
-      newBgColor
-    );
-    setCurrentBackgroundColor(newBgColor);
-    setHasUnsavedChanges(true);
-    console.log('[handleBackgroundColorChange] hasUnsavedChanges set to true');
-  };
-
-  const handleSaveChanges = async () => {
-    console.log('[handleSaveChanges] Called');
-    console.log(
-      '[handleSaveChanges] signature?.paths:',
-      signature?.paths?.length
-    );
-    console.log('[handleSaveChanges] hasUnsavedChanges:', hasUnsavedChanges);
-    console.log('[handleSaveChanges] currentColor:', currentColor);
-    console.log(
-      '[handleSaveChanges] currentBackgroundColor:',
-      currentBackgroundColor
-    );
-
-    if (
-      !signature?.paths ||
-      signature.paths.length === 0 ||
-      !hasUnsavedChanges
-    ) {
-      console.log(
-        '[handleSaveChanges] Aborting - missing paths or no unsaved changes'
-      );
-      return;
-    }
-
-    console.log('[handleSaveChanges] Calling regenerateSignatureImage...');
-    await regenerateSignatureImage(currentColor, currentBackgroundColor);
-
-    // Update original values after successful save
-    originalColor.current = currentColor;
-    originalBackgroundColor.current = currentBackgroundColor;
-    setHasUnsavedChanges(false);
-    console.log(
-      '[handleSaveChanges] Save complete, hasUnsavedChanges set to false'
-    );
-  };
-
-  const handleUndo = () => {
-    if (!hasUnsavedChanges) {
-      return;
-    }
-
-    console.log('[handleUndo] Reverting to original colors');
-    console.log('[handleUndo] Original color:', originalColor.current);
-    console.log(
-      '[handleUndo] Original background:',
-      originalBackgroundColor.current
-    );
-
-    // Restore original values (canvas will update automatically)
-    setCurrentColor(originalColor.current);
-    setCurrentBackgroundColor(originalBackgroundColor.current);
-    setHasUnsavedChanges(false);
-
-    setToastType('success');
-    setToastMessage('Changes reverted to original');
-    setToastVisible(true);
-  };
-
-  const regenerateSignatureImage = async (
-    color: SignatureColor,
-    bgColor: string | undefined
-  ) => {
-    if (!signature || !canvasRef.current) {
-      console.log('[regenerateSignatureImage] Missing signature or canvasRef');
-      return;
-    }
-
-    console.log(
-      '[regenerateSignatureImage] Starting with color:',
-      color,
-      'bgColor:',
-      bgColor
-    );
-    setIsRegenerating(true);
-
-    try {
-      // Small delay to ensure Skia has rendered the current frame
-      console.log('[regenerateSignatureImage] Waiting for canvas to render...');
-      await new Promise<void>((resolve) => setTimeout(resolve, 100));
-
-      console.log('[regenerateSignatureImage] Capturing canvas...');
-      // Capture the visible canvas as image
-      const imageUri = await captureRef(canvasRef, {
-        format: 'png',
-        quality: 0.9,
-        result: 'tmpfile',
-      });
-
-      console.log('[regenerateSignatureImage] Captured image URI:', imageUri);
-
-      // Save new image
-      const imagePath = await fileSystem.saveSignatureImage(
-        imageUri,
-        signature.id
-      );
-
-      console.log('[regenerateSignatureImage] Saved image path:', imagePath);
-
-      if (!imagePath) {
-        throw new Error('Failed to save regenerated image');
-      }
-
-      // Update signature in store with new colors and image path
-      await updateSignature(signature.id, {
-        signatureImagePath: imagePath,
-        signatureColor: color,
-        backgroundColor: bgColor,
-      });
-
-      console.log(
-        '[regenerateSignatureImage] Updated signature in store - colors saved permanently'
-      );
-
-      setToastType('success');
-      setToastMessage('Signature colors saved!');
-      setToastVisible(true);
-    } catch (error) {
-      setToastType('error');
-      setToastMessage('Failed to save colors');
-      setToastVisible(true);
-      console.error('Regenerate signature error:', error);
-    } finally {
-      setIsRegenerating(false);
-    }
-  };
+  const variants = variantsOf(signature);
+  const isBusy = task !== null;
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <Header
-        title="Signature Details"
-        leftAction={
-          <View style={styles.backButton}>
-            <Icon name="chevron-left" size="sm" color={colors.primary} />
-            <Text style={styles.backText}>Back</Text>
-          </View>
-        }
+        title={t('detail.title')}
+        leftAction={<BackIcon />}
+        leftLabel={t('common.back')}
         onLeftPress={() => router.back()}
-        rightAction={<Icon name="trash" size="sm" color={colors.error} />}
+        rightAction={
+          <Icon name="trash" size="md" color={theme.colors.feedback.critical} />
+        }
+        rightLabel={t('common.delete')}
         onRightPress={handleDelete}
       />
-
       <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
-        {/* Signature Canvas - Live Preview */}
-        <Card style={styles.imageCard} padding="none">
-          {signature.paths && signature.paths.length > 0 ? (
-            <View ref={canvasRef} collapsable={false}>
-              <SignatureCanvas
-                key={`preview-canvas-${currentColor}-${currentBackgroundColor ?? 'none'}`}
-                color={currentColor}
-                backgroundColor={currentBackgroundColor}
-                paths={signature.paths.map((path) => ({
-                  ...path,
-                  color: currentColor,
-                }))}
-                onStrokeComplete={() => {}}
-                width={Math.min(
-                  Dimensions.get('window').width - 32,
-                  CANVAS_WIDTH
-                )}
-                height={CANVAS_HEIGHT}
-              />
-            </View>
-          ) : (
-            <Image
-              source={{ uri: signature.signatureImagePath }}
-              style={styles.signatureImage}
-              resizeMode="contain"
-            />
-          )}
-        </Card>
+        <View
+          style={styles.stage}
+          onLayout={({ nativeEvent }) =>
+            setStageWidth(nativeEvent.layout.width)
+          }
+        >
+          <Preview signature={signature} variant={variant} width={stageWidth} />
+        </View>
 
-        {/* Metadata Card */}
-        <Card style={styles.metadataCard}>
-          <View style={styles.metadataRow}>
-            <Text style={styles.label}>Celebrity</Text>
-            <Text style={styles.value}>{signature.celebrityName}</Text>
+        {variants.length > 0 && (
+          <View style={styles.tabs} accessibilityRole="radiogroup">
+            {variants.map(({ value, label }) => (
+              <Pressable
+                key={value}
+                onPress={() => setVariant(value)}
+                style={[styles.tab, value === variant && styles.tabSelected]}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: value === variant }}
+              >
+                <Text style={styles.tabText}>{label}</Text>
+              </Pressable>
+            ))}
           </View>
+        )}
+        {variant === 'signature' && (
+          <Text style={styles.hint}>{t('detail.transparent')}</Text>
+        )}
 
-          <View style={styles.metadataRow}>
-            <Text style={styles.label}>Date</Text>
-            <Text style={styles.value}>
-              {formatDateTime(signature.capturedAt)}
-            </Text>
-          </View>
+        <Button
+          title={t('detail.share')}
+          onPress={() => void handleShare()}
+          variant="action"
+          disabled={isBusy}
+          loading={task === 'share'}
+          icon={
+            <Icon name="share" size="sm" color={theme.colors.text.onDark} />
+          }
+          fullWidth
+        />
+        <Button
+          title={t('detail.download')}
+          onPress={() => void handleDownload()}
+          variant="secondary"
+          disabled={isBusy}
+          loading={task === 'download'}
+          fullWidth
+        />
 
-          {signature.location && (
-            <View style={styles.metadataRow}>
-              <Text style={styles.label}>Location</Text>
+        <Input
+          label={t('detail.name')}
+          placeholder={t('detail.namePlaceholder')}
+          value={signature.celebrityName}
+          onChangeText={(celebrityName) =>
+            void updateSignature(signature.id, { celebrityName })
+          }
+          autoCapitalize="words"
+          autoCorrect={false}
+          maxLength={100}
+          returnKeyType="done"
+        />
+
+        <View style={styles.row}>
+          <Text style={styles.label}>{t('detail.date')}</Text>
+          <Text style={styles.value}>
+            {formatDateTime(signature.capturedAt)}
+          </Text>
+        </View>
+        <View style={styles.row}>
+          <Text style={styles.label}>{t('detail.place')}</Text>
+          {signature.location ? (
+            <>
               <Text style={styles.value}>
                 {formatLocation(
                   signature.location.city,
                   signature.location.country
                 )}
               </Text>
-            </View>
+              <Pressable
+                onPress={() =>
+                  void updateSignature(signature.id, { location: undefined })
+                }
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('detail.removePlace')}
+              >
+                <Icon name="x" size="sm" color={theme.colors.text.secondary} />
+              </Pressable>
+            </>
+          ) : (
+            <Button
+              title={t('detail.addPlace')}
+              onPress={() => void handleAddPlace()}
+              variant="ghost"
+              size="small"
+              disabled={isBusy}
+              loading={task === 'place'}
+            />
           )}
-
-          <View style={styles.metadataRow}>
-            <Text style={styles.label}>Sync Status</Text>
-            <SyncStatusBadge status={signature.syncStatus} size="medium" />
-          </View>
-        </Card>
-
-        {/* Color Pickers Card */}
-        <Card style={styles.colorPickersCard}>
-          <Text style={styles.colorPickersTitle}>Signature Colors</Text>
-          <View style={styles.pickerRow}>
-            <ColorPickerDropdown
-              value={currentColor}
-              onChange={handleColorChange}
-              disabled={
-                isRegenerating ||
-                !signature.paths ||
-                signature.paths.length === 0
-              }
-            />
-            <BackgroundColorPicker
-              value={currentBackgroundColor}
-              onChange={handleBackgroundColorChange}
-              disabled={
-                isRegenerating ||
-                !signature.paths ||
-                signature.paths.length === 0
-              }
-            />
-          </View>
-
-          {/* Action buttons for color changes */}
-          {signature.paths &&
-            signature.paths.length > 0 &&
-            hasUnsavedChanges && (
-              <View style={styles.colorActionButtons}>
-                <Button
-                  title="Undo"
-                  onPress={handleUndo}
-                  variant="ghost"
-                  size="small"
-                  disabled={isRegenerating}
-                  icon={
-                    <Icon name="chevron-left" size="xs" color={colors.text} />
-                  }
-                />
-                <Button
-                  title="Save Changes"
-                  onPress={() => void handleSaveChanges()}
-                  variant="primary"
-                  size="small"
-                  disabled={isRegenerating}
-                  loading={isRegenerating}
-                />
-              </View>
-            )}
-
-          {!signature.paths || signature.paths.length === 0 ? (
-            <Text style={styles.infoText}>
-              Color editing not available for this signature
-            </Text>
-          ) : isRegenerating ? (
-            <Text style={styles.regeneratingText}>Saving changes...</Text>
-          ) : null}
-        </Card>
-
-        {/* Actions */}
-        <View style={styles.actions}>
-          <Button
-            title="🎨 Create Wallpaper"
-            onPress={handleCreateWallpaper}
-            variant="primary"
-            fullWidth
-          />
-          <Button
-            title="📤 Share Signature"
-            onPress={() => void handleShare()}
-            variant="secondary"
-            fullWidth
-            loading={isSharing}
-            disabled={isSharing}
-          />
         </View>
 
-        {/* Info */}
-        <Text style={styles.infoText}>
-          Transform this signature into a beautiful custom wallpaper or share it
-          with your friends
-        </Text>
+        {variants.length > 0 && (
+          <View>
+            <Text style={styles.label}>{t('detail.inkTitle')}</Text>
+            <Swatches
+              options={INKS}
+              value={signature.signatureColor}
+              label="colors.ink"
+              disabled={isBusy}
+              onChange={(color) => void handleInk(color)}
+            />
+          </View>
+        )}
+        {variants.length > 0 && !signature.photoPath && (
+          <View>
+            <Text style={styles.label}>{t('detail.backgroundTitle')}</Text>
+            <Swatches
+              options={BACKGROUNDS}
+              value={signature.backgroundColor ?? DEFAULT_BACKGROUND}
+              label="colors.background"
+              disabled={isBusy}
+              onChange={(backgroundColor) => void redraw({ backgroundColor })}
+            />
+          </View>
+        )}
+
+        <Button
+          title={t('detail.wallpaper')}
+          onPress={() =>
+            router.push({
+              pathname: '/wallpaper-editor',
+              params: { signatureId: signature.id },
+            })
+          }
+          variant="secondary"
+          disabled={isBusy}
+          fullWidth
+        />
       </ScrollView>
 
-      {/* Toast notification */}
       <Toast
-        visible={toastVisible}
-        message={toastMessage}
-        variant={toastType}
-        onHide={() => setToastVisible(false)}
+        visible={notice !== null}
+        message={notice?.message ?? ''}
+        variant={notice?.variant}
+        onHide={() => setNotice(null)}
       />
     </SafeAreaView>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  actions: {
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  backButton: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 4,
-  },
-  backText: {
-    ...typography.body,
-    color: colors.primary,
-    fontFamily: fonts.semibold,
-  },
-  colorActionButtons: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-    justifyContent: 'flex-end',
-    marginTop: spacing.md,
-  },
-  colorPickersCard: {
-    marginBottom: spacing.lg,
-  },
-  colorPickersTitle: {
-    ...typography.label,
-    color: colors.text,
-    marginBottom: spacing.sm,
-  },
-  container: {
-    backgroundColor: colors.backgroundSecondary,
-    flex: 1,
-  },
-  deleteText: {
-    ...typography.body,
-    color: colors.error,
-  },
-  errorContainer: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
-  },
-  errorText: {
-    ...typography.body,
-    color: colors.error,
-  },
-  imageCard: {
-    backgroundColor: colors.card,
-    marginBottom: spacing.lg,
-    overflow: 'hidden',
-  },
-  infoText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontStyle: 'italic',
-    marginTop: spacing.xs,
-    textAlign: 'center',
-  },
-  label: {
-    ...typography.label,
-    color: colors.textSecondary,
-  },
-  metadataCard: {
-    marginBottom: spacing.lg,
-  },
-  metadataRow: {
-    alignItems: 'center',
-    borderBottomColor: colors.borderLight,
-    borderBottomWidth: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.sm,
-  },
-  pickerRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  regeneratingText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing.sm,
-    textAlign: 'center',
-  },
-  scrollContent: {
-    padding: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  signatureImage: {
-    aspectRatio: CANVAS_WIDTH / CANVAS_HEIGHT,
-    width: '100%',
-  },
-  value: {
-    ...typography.body,
-    color: colors.text,
-    flex: 1,
-    fontFamily: fonts.semibold,
-    marginLeft: spacing.md,
-    textAlign: 'right',
-  },
-});
+const MAX_PREVIEW_HEIGHT = 460;
+
+const Preview = ({
+  signature,
+  variant,
+  width,
+}: {
+  signature: Signature;
+  variant: ExportVariant;
+  width: number;
+}) => {
+  const { canvasSize, paths, photoPath } = signature;
+  if (!canvasSize || !paths?.length) {
+    return (
+      <Image
+        source={{ uri: signature.signatureImagePath }}
+        style={{ height: width, width }}
+        resizeMode="contain"
+      />
+    );
+  }
+
+  const box: CanvasSize = { width, height: MAX_PREVIEW_HEIGHT };
+  return (
+    <SignatureCanvas
+      canvasSize={canvasSize}
+      width={fitInside(canvasSize, box).width}
+      paths={variant === 'photo' ? [] : paths}
+      photoUri={variant === 'signature' ? undefined : photoPath}
+      backgroundColor={
+        variant === 'signed'
+          ? (signature.backgroundColor ?? DEFAULT_BACKGROUND)
+          : undefined
+      }
+    />
+  );
+};
+
+const createStyles = ({ colors, tokens }: ReturnType<typeof useThemeTokens>) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: colors.surface.background,
+      flex: 1,
+    },
+    content: {
+      gap: tokens.spacing.sm,
+      padding: tokens.spacing.sm,
+      paddingBottom: tokens.spacing.xl,
+    },
+    hint: {
+      color: colors.text.secondary,
+      fontFamily: tokens.typography.body.fontFamily,
+      fontSize: tokens.typography.body.fontSize,
+      lineHeight: tokens.typography.body.lineHeight,
+      textAlign: 'center',
+    },
+    label: {
+      color: colors.text.secondary,
+      fontFamily: tokens.typography.caption.fontFamily,
+      fontSize: tokens.typography.caption.fontSize,
+      lineHeight: tokens.typography.caption.lineHeight,
+    },
+    row: {
+      alignItems: 'center',
+      borderBottomColor: colors.border.subtle,
+      borderBottomWidth: 1,
+      flexDirection: 'row',
+      gap: tokens.spacing.xs,
+      justifyContent: 'space-between',
+      minHeight: tokens.layout.touchTarget,
+    },
+    // Mid-tone, so that a white or a black signature shows without its photo
+    stage: {
+      alignItems: 'center',
+      backgroundColor: colors.brand.secondary,
+      borderColor: colors.border.contour,
+      borderRadius: tokens.radii.regular,
+      borderWidth: tokens.contour.thick,
+      overflow: 'hidden',
+    },
+    tab: {
+      alignItems: 'center',
+      borderRadius: tokens.radii.full,
+      flex: 1,
+      justifyContent: 'center',
+      minHeight: tokens.layout.touchTarget,
+      paddingHorizontal: tokens.spacing.micro,
+    },
+    tabSelected: {
+      backgroundColor: tokens.palette.jaune,
+    },
+    tabText: {
+      color: colors.text.primary,
+      fontFamily: tokens.typography.caption.fontFamily,
+      fontSize: tokens.typography.caption.fontSize,
+      lineHeight: tokens.typography.caption.lineHeight,
+      textAlign: 'center',
+    },
+    tabs: {
+      backgroundColor: colors.surface.card,
+      borderColor: colors.border.contour,
+      borderRadius: tokens.radii.full,
+      borderWidth: tokens.contour.thin,
+      flexDirection: 'row',
+    },
+    value: {
+      color: colors.text.primary,
+      flex: 1,
+      fontFamily: tokens.typography.body.fontFamily,
+      fontSize: tokens.typography.body.fontSize,
+      textAlign: 'right',
+    },
+  });

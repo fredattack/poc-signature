@@ -1,171 +1,85 @@
-// Home screen with "New Signature" CTA
+// Home: one big button, then the latest autographs
 
-import React, { useEffect, useMemo } from 'react';
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useMemo } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { Icon } from '@/components/ui/Icon';
-import { useSignaturesStore } from '@/store/signatures-store';
-import { useAnalytics } from '@/hooks/useAnalytics';
-import { formatRelativeTime } from '@signature/shared/utils';
 import { useThemeTokens } from '@signature/ui/theme';
+import { SignatureCard } from '@/components/signature/SignatureCard';
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
+import { t, tCount } from '@/i18n';
+import { useActiveSignatures } from '@/store/signatures-store';
+
+const RECENT = 4;
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { screen } = useAnalytics();
-  const {
-    signatures: _signatures,
-    loadSignatures,
-    getActiveSignatures,
-  } = useSignaturesStore();
   const theme = useThemeTokens();
   const insets = useSafeAreaInsets();
   const styles = useMemo(
     () => createStyles(theme, insets.top),
     [theme, insets.top]
   );
-
-  useEffect(() => {
-    screen('Home');
-    void loadSignatures();
-  }, [screen, loadSignatures]);
-
-  const activeSignatures = getActiveSignatures();
-  const recentSignatures = activeSignatures.slice(0, 3);
-
-  const handleNewSignature = () => {
-    router.push('/signature-canvas');
-  };
-
-  const handleViewAll = () => {
-    router.push('/(tabs)/gallery');
-  };
-
-  const handleSignaturePress = (signatureId: string) => {
-    router.push({
-      pathname: '/signature-detail',
-      params: { signatureId },
-    });
-  };
+  const signatures = useActiveSignatures();
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Hero Section */}
-      <View style={styles.hero}>
-        <Text style={styles.title}>Digital Autographs</Text>
-        <Text style={styles.subtitle}>
-          Capture and preserve celebrity signatures digitally
-        </Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {t('home.title')}
+      </Text>
+      <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
+      <Button
+        title={t('home.selfie')}
+        onPress={() => router.push('/selfie')}
+        variant="action"
+        fullWidth
+        icon={<Icon name="camera" size="md" color={theme.colors.text.onDark} />}
+      />
+      <Button
+        title={t('home.withoutPhoto')}
+        onPress={() => router.push('/signature-canvas')}
+        variant="ghost"
+        fullWidth
+      />
 
-        <Button
-          title="New Signature"
-          onPress={handleNewSignature}
-          variant="action"
-          fullWidth
-          style={styles.ctaButton}
-          icon={
-            <Icon
-              name="pencil-line"
-              size="sm"
-              color={theme.colors.text.onDark}
-            />
-          }
-        />
-      </View>
-
-      {/* Stats Card */}
-      <Card style={styles.statsCard}>
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>{activeSignatures.length}</Text>
-            <Text style={styles.statLabel}>Signatures</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>
-              {recentSignatures.length > 0 ? 'Recent' : 'None'}
-            </Text>
-            <Text style={styles.statLabel}>This Week</Text>
-          </View>
+      {signatures.length === 0 ? (
+        <View style={styles.empty}>
+          <Text style={styles.sectionTitle}>{t('home.emptyTitle')}</Text>
+          <Text style={styles.emptyText}>{t('home.emptyText')}</Text>
         </View>
-      </Card>
-
-      {/* Recent Signatures */}
-      {recentSignatures.length > 0 && (
-        <View style={styles.section}>
+      ) : (
+        <>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent Signatures</Text>
+            <View style={styles.sectionTexts}>
+              <Text style={styles.sectionTitle}>{t('home.recent')}</Text>
+              <Text style={styles.count}>
+                {tCount('home.count', signatures.length)}
+              </Text>
+            </View>
             <Button
-              title="View All"
-              onPress={handleViewAll}
+              title={t('home.viewAll')}
+              onPress={() => router.push('/(tabs)/gallery')}
               variant="ghost"
               size="small"
             />
           </View>
-
-          {recentSignatures.map((signature) => (
-            <Pressable
-              key={signature.id}
-              onPress={() => handleSignaturePress(signature.id)}
-              style={({ pressed }) => [
-                styles.signaturePressable,
-                pressed && styles.signaturePressablePressed,
-              ]}
-            >
-              <Card style={styles.signatureCard}>
-                <View style={styles.signatureCardContent}>
-                  <View style={styles.signatureTextContainer}>
-                    <Text style={styles.signatureName}>
-                      {signature.celebrityName}
-                    </Text>
-                    <Text style={styles.signatureDate}>
-                      {formatRelativeTime(signature.capturedAt)}
-                    </Text>
-                    {signature.location && (
-                      <View style={styles.signatureLocationContainer}>
-                        <Icon
-                          name="map-pin"
-                          size="xs"
-                          color={theme.colors.text.tertiary}
-                        />
-                        <Text style={styles.signatureLocation}>
-                          {signature.location.city},{' '}
-                          {signature.location.country}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <View style={styles.signatureImageContainer}>
-                    <Image
-                      source={{ uri: signature.signatureImagePath }}
-                      style={styles.signatureImage}
-                      resizeMode="contain"
-                    />
-                  </View>
-                </View>
-              </Card>
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      {/* Empty State */}
-      {activeSignatures.length === 0 && (
-        <Card style={styles.emptyCard}>
-          <Text style={styles.emptyTitle}>No signatures yet</Text>
-          <Text style={styles.emptyText}>
-            Start your collection by capturing your first celebrity signature!
-          </Text>
-        </Card>
+          <View style={styles.grid}>
+            {signatures.slice(0, RECENT).map((signature) => (
+              <View key={signature.id} style={styles.cell}>
+                <SignatureCard
+                  signature={signature}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/signature-detail',
+                      params: { signatureId: signature.id },
+                    })
+                  }
+                />
+              </View>
+            ))}
+          </View>
+        </>
       )}
     </ScrollView>
   );
@@ -176,55 +90,51 @@ const createStyles = (
   topInset: number
 ) =>
   StyleSheet.create({
+    cell: {
+      padding: tokens.spacing.xs,
+      width: '50%',
+    },
     container: {
       backgroundColor: colors.surface.background,
       flex: 1,
     },
     content: {
+      gap: tokens.spacing.xs,
       paddingBottom: tokens.spacing.xl,
-      paddingHorizontal: tokens.spacing.md,
-      paddingTop: topInset + tokens.spacing.md,
+      paddingHorizontal: tokens.spacing.sm,
+      paddingTop: topInset + tokens.spacing.lg,
     },
-    ctaButton: {
-      marginTop: tokens.spacing.md,
+    count: {
+      color: colors.text.secondary,
+      fontFamily: tokens.typography.caption.fontFamily,
+      fontSize: tokens.typography.caption.fontSize,
+      lineHeight: tokens.typography.caption.lineHeight,
     },
-    emptyCard: {
+    empty: {
       alignItems: 'center',
-      marginBottom: tokens.spacing.lg,
+      gap: tokens.spacing.xs,
+      marginTop: tokens.spacing.lg,
     },
     emptyText: {
       color: colors.text.secondary,
       fontFamily: tokens.typography.body.fontFamily,
       fontSize: tokens.typography.body.fontSize,
-      letterSpacing: tokens.typography.body.letterSpacing,
       lineHeight: tokens.typography.body.lineHeight,
       textAlign: 'center',
     },
-    emptyTitle: {
-      color: colors.text.primary,
-      fontFamily: tokens.typography.headingS.fontFamily,
-      fontSize: tokens.typography.headingS.fontSize,
-      letterSpacing: tokens.typography.headingS.letterSpacing,
-      lineHeight: tokens.typography.headingS.lineHeight,
-      marginBottom: tokens.spacing.xs,
-    },
-    galleryButton: {
-      marginTop: tokens.spacing.sm,
-    },
-    hero: {
-      marginBottom: tokens.spacing.lg,
-    },
-    quickActions: {
-      gap: tokens.spacing.sm,
-    },
-    section: {
-      marginBottom: tokens.spacing.lg,
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      marginHorizontal: -tokens.spacing.xs,
     },
     sectionHeader: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginBottom: tokens.spacing.md,
+      marginTop: tokens.spacing.sm,
+    },
+    sectionTexts: {
+      flex: 1,
     },
     sectionTitle: {
       color: colors.text.primary,
@@ -233,102 +143,12 @@ const createStyles = (
       letterSpacing: tokens.typography.headingM.letterSpacing,
       lineHeight: tokens.typography.headingM.lineHeight,
     },
-    signatureCard: {
-      marginBottom: 0,
-    },
-    signatureCardContent: {
-      flexDirection: 'row',
-      gap: tokens.spacing.sm,
-    },
-    signatureDate: {
-      color: colors.text.secondary,
-      fontFamily: tokens.typography.caption.fontFamily,
-      fontSize: tokens.typography.caption.fontSize,
-      letterSpacing: tokens.typography.caption.letterSpacing,
-      lineHeight: tokens.typography.caption.lineHeight,
-    },
-    signatureImage: {
-      height: '100%',
-      width: '100%',
-    },
-    signatureImageContainer: {
-      backgroundColor: colors.surface.background,
-      borderColor: colors.overlay.light,
-      borderRadius: tokens.radii.mild,
-      borderWidth: 1,
-      height: 80,
-      overflow: 'hidden',
-      width: '33%',
-    },
-    signatureLocation: {
-      color: colors.text.secondary,
-      fontFamily: tokens.typography.caption.fontFamily,
-      fontSize: tokens.typography.caption.fontSize,
-      letterSpacing: tokens.typography.caption.letterSpacing,
-      lineHeight: tokens.typography.caption.lineHeight,
-      marginLeft: tokens.spacing.xs,
-    },
-    signatureLocationContainer: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      marginTop: tokens.spacing.xs,
-    },
-    signatureName: {
-      color: colors.text.primary,
-      fontFamily: tokens.typography.headingS.fontFamily,
-      fontSize: tokens.typography.headingS.fontSize,
-      letterSpacing: tokens.typography.headingS.letterSpacing,
-      lineHeight: tokens.typography.headingS.lineHeight,
-    },
-    signaturePressable: {
-      marginBottom: tokens.spacing.sm,
-    },
-    signaturePressablePressed: {
-      opacity: 0.7,
-    },
-    signatureTextContainer: {
-      flex: 1,
-      justifyContent: 'center',
-    },
-    stat: {
-      alignItems: 'center',
-      flex: 1,
-    },
-    statDivider: {
-      backgroundColor: colors.overlay.light,
-      height: 40,
-      width: 1,
-    },
-    statLabel: {
-      color: colors.text.secondary,
-      fontFamily: tokens.typography.caption.fontFamily,
-      fontSize: tokens.typography.caption.fontSize,
-      letterSpacing: tokens.typography.caption.letterSpacing,
-      lineHeight: tokens.typography.caption.lineHeight,
-    },
-    statValue: {
-      color: colors.brand.primary,
-      fontFamily: tokens.typography.headingL.fontFamily,
-      fontSize: tokens.typography.headingL.fontSize,
-      letterSpacing: tokens.typography.headingL.letterSpacing,
-      lineHeight: tokens.typography.headingL.lineHeight,
-      marginBottom: tokens.spacing.xs,
-    },
-    statsCard: {
-      marginBottom: tokens.spacing.lg,
-    },
-    statsRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-around',
-    },
     subtitle: {
       color: colors.text.secondary,
       fontFamily: tokens.typography.body.fontFamily,
       fontSize: tokens.typography.body.fontSize,
-      letterSpacing: tokens.typography.body.letterSpacing,
       lineHeight: tokens.typography.body.lineHeight,
-      marginBottom: tokens.spacing.lg,
+      marginBottom: tokens.spacing.md,
       textAlign: 'center',
     },
     title: {
@@ -337,7 +157,6 @@ const createStyles = (
       fontSize: tokens.typography.displayM.fontSize,
       letterSpacing: tokens.typography.displayM.letterSpacing,
       lineHeight: tokens.typography.displayM.lineHeight,
-      marginBottom: tokens.spacing.xs,
       textAlign: 'center',
     },
   });

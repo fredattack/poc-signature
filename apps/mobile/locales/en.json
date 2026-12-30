@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "SignatureApp shows your photos so that you can pick a background.",
+    "NSLocationWhenInUseUsageDescription": "SignatureApp notes the city where you got the autograph, only when you ask for it.",
+    "NSFaceIDUsageDescription": "We use Face ID to secure your account.",
+    "NSPhotoLibraryAddUsageDescription": "SignatureApp saves your signed photos and wallpapers to Photos.",
+    "NSCameraUsageDescription": "SignatureApp takes the selfie that the star will sign."
+  }
+}
