@@ -11,11 +11,11 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.signatureapp.app",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "SignatureApp shows your photos so that you can pick a background.",
-        "NSLocationWhenInUseUsageDescription": "SignatureApp notes the city where you got the autograph, only when you ask for it.",
-        "NSFaceIDUsageDescription": "We use Face ID to secure your account.",
-        "NSPhotoLibraryAddUsageDescription": "SignatureApp saves your signed photos and wallpapers to Photos.",
-        "NSCameraUsageDescription": "SignatureApp takes the selfie that the star will sign.",
+        "NSPhotoLibraryUsageDescription": "Used to pick a photo from your library.",
+        "NSLocationWhenInUseUsageDescription": "Used to note the city where you got the autograph, only when you ask for it.",
+        "NSFaceIDUsageDescription": "Used to protect your account.",
+        "NSPhotoLibraryAddUsageDescription": "Used to save your signed selfies and wallpapers to Photos.",
+        "NSCameraUsageDescription": "The camera takes the selfie. Nothing is filmed.",
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -53,7 +53,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "SignatureApp takes the selfie that the star will sign.",
+          "cameraPermission": "The camera takes the selfie. Nothing is filmed.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false

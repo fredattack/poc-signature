@@ -6,7 +6,12 @@ export enum SignatureColor {
   Red = 'red',
   White = 'white',
   SageGreen = 'sage_green',
+  Violet = 'violet',
+  Pink = 'pink',
 }
+
+/** Kind of place where the star signed. */
+export type PlaceType = 'concert' | 'stadium' | 'convention' | 'other';
 
 export enum SyncStatus {
   Pending = 'pending',
@@ -42,6 +47,9 @@ export interface Signature {
   photoPath?: string;
   capturedAt: Date;
   location?: SignatureLocation;
+  placeType?: PlaceType;
+  /** Without an account, the signature is erased after this date. */
+  keepUntil?: Date;
   syncStatus: SyncStatus;
   /** `updated_at` of the copy in the cloud this one is equal to. */
   cloudVersion?: string;

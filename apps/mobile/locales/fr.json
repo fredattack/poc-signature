@@ -1,9 +1,9 @@
 {
   "ios": {
-    "NSPhotoLibraryUsageDescription": "SignatureApp affiche vos photos pour que vous choisissiez un fond.",
-    "NSPhotoLibraryAddUsageDescription": "SignatureApp enregistre vos photos signées et vos fonds d’écran dans Photos.",
-    "NSLocationWhenInUseUsageDescription": "SignatureApp note la ville où vous avez obtenu l’autographe, seulement si vous le demandez.",
-    "NSFaceIDUsageDescription": "SignatureApp utilise Face ID pour protéger votre compte.",
-    "NSCameraUsageDescription": "SignatureApp prend le selfie que la star va signer."
+    "NSPhotoLibraryUsageDescription": "Sert à choisir une photo de ta galerie.",
+    "NSPhotoLibraryAddUsageDescription": "Sert à enregistrer tes selfies signés et tes fonds d’écran dans Photos.",
+    "NSLocationWhenInUseUsageDescription": "Sert à noter la ville où tu as eu l’autographe, seulement si tu le demandes.",
+    "NSFaceIDUsageDescription": "Sert à protéger ton compte.",
+    "NSCameraUsageDescription": "L’appareil photo sert à prendre le selfie. Rien n’est filmé."
   }
 }

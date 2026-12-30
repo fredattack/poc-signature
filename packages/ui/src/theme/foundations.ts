@@ -24,6 +24,17 @@ export const palette = {
   nuit: '#1E1B4B',
   encreSignature: '#4C1D95',
   gris: '#737373',
+  // Light and dark companions, for rays, shadows and messages
+  saugeRayon: '#95A567',
+  jauneClair: '#FCD34D',
+  roseClair: '#F472B6',
+  roseFonce: '#BE185D',
+  indigoClair: '#A5B4FC',
+  menthe: '#6EE7B7',
+  brique: '#8A4529',
+  briqueClair: '#F7E6DF',
+  mousse: '#5B5F4E',
+  grisClair: '#E5E5E5',
 } as const;
 
 export const colors = {

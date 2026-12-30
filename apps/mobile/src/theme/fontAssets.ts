@@ -1,3 +1,4 @@
+import MrDafoe from '@expo-google-fonts/mr-dafoe/400Regular/MrDafoe_400Regular.ttf';
 import InterBold from '../../assets/fonts/Inter-Bold.otf';
 import InterRegular from '../../assets/fonts/Inter-Regular.otf';
 import InterSemiBold from '../../assets/fonts/Inter-SemiBold.otf';
@@ -12,4 +13,5 @@ export const fontAssets: Record<FontFamily, number> = {
   'Inter-Bold': InterBold,
   'InterDisplay-ExtraBold': InterDisplayExtraBold,
   'InterDisplay-Black': InterDisplayBlack,
+  MrDafoe,
 };

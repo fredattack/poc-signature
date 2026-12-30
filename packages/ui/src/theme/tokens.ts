@@ -29,6 +29,8 @@ export const fonts = {
   bold: 'Inter-Bold',
   displayExtraBold: 'InterDisplay-ExtraBold',
   displayBlack: 'InterDisplay-Black',
+  /** Handwriting of the examples, never for reading text. */
+  handwriting: 'MrDafoe',
 } as const;
 
 export type FontFamily = (typeof fonts)[keyof typeof fonts];
