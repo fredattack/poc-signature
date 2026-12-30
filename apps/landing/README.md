@@ -111,6 +111,7 @@ import { colors, typography, spacing } from '@signature/ui/theme/web';
 ### 3. CTA
 - Annonce de la sortie (« Bientôt ! »), à remplacer par le bouton de téléchargement une fois l'app publiée
 - Mascotte sur fond sauge clair
+- Inscription à la liste d'attente si `VITE_API_URL` est définie (adresse de l'API, sans `/api/v1`). Sans elle, la page affiche seulement « Bientôt ! » et ne demande aucun e-mail
 
 ### 4. Footer
 - Liens de navigation
