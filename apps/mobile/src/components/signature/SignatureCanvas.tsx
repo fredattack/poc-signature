@@ -19,7 +19,14 @@ import {
   CanvasSize,
   SignatureColor,
 } from '@signature/shared/types';
-import { STROKE_HEX, strokeWidthFor, toSmoothPath } from '@/lib/strokes';
+import {
+  HALO_OPACITY,
+  haloHexFor,
+  haloWidthFor,
+  STROKE_HEX,
+  strokeWidthFor,
+  toSmoothPath,
+} from '@/lib/strokes';
 
 type Points = CanvasPath['points'];
 
@@ -51,7 +58,6 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
 }) => {
   const scale = width / canvasSize.width;
   const height = canvasSize.height * scale;
-  const strokeWidth = strokeWidthFor(canvasSize);
 
   // The stroke in progress lives on the UI thread: React Native drops moves
   // when JavaScript is busy, and a signature must keep every one of them.
@@ -140,25 +146,32 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
       )}
       <Canvas style={StyleSheet.absoluteFill}>
         <Group transform={[{ scale }]}>
-          {paths.map((stroke, index) => (
-            <Path
-              key={index}
-              path={toSmoothPath(stroke.points)}
-              color={STROKE_HEX[stroke.color]}
+          {[true, false].map((isHalo) => (
+            <Group
+              key={String(isHalo)}
               style="stroke"
-              strokeWidth={strokeWidth}
+              strokeWidth={
+                isHalo ? haloWidthFor(canvasSize) : strokeWidthFor(canvasSize)
+              }
               strokeCap="round"
               strokeJoin="round"
-            />
+              opacity={isHalo ? HALO_OPACITY : 1}
+            >
+              {paths.map((stroke, index) => (
+                <Path
+                  key={index}
+                  path={toSmoothPath(stroke.points)}
+                  color={
+                    isHalo ? haloHexFor(stroke.color) : STROKE_HEX[stroke.color]
+                  }
+                />
+              ))}
+              <Path
+                path={livePath}
+                color={isHalo ? haloHexFor(color) : STROKE_HEX[color]}
+              />
+            </Group>
           ))}
-          <Path
-            path={livePath}
-            color={STROKE_HEX[color]}
-            style="stroke"
-            strokeWidth={strokeWidth}
-            strokeCap="round"
-            strokeJoin="round"
-          />
         </Group>
       </Canvas>
       {onStrokeComplete && (

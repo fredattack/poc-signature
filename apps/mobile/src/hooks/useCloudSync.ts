@@ -22,14 +22,25 @@ export const useCloudSync = () => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const { restore, sync } = useAccountStore.getState();
 
+    // Known only once the account was looked for: erasing must wait for it
+    let isAccountKnown = false;
+    const removeExpired = async () => {
+      if (isAccountKnown && !useAccountStore.getState().account) {
+        await useSignaturesStore.getState().removeExpired(new Date());
+      }
+    };
+
     void (async () => {
       await useSignaturesStore.getState().loadSignatures();
       await restore();
+      isAccountKnown = true;
+      await removeExpired();
     })().catch((error) => console.error('Restore account error:', error));
 
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         void sync();
+        void removeExpired();
       }
     });
     const stopListening = useSignaturesStore.subscribe((state, previous) => {

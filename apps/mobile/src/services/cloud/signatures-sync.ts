@@ -14,7 +14,12 @@ import { api, ApiError } from './api';
 
 type Drawing = Pick<
   Signature,
-  'paths' | 'canvasSize' | 'signatureColor' | 'backgroundColor' | 'location'
+  | 'paths'
+  | 'canvasSize'
+  | 'signatureColor'
+  | 'backgroundColor'
+  | 'location'
+  | 'placeType'
 >;
 
 interface CloudSignature {
@@ -53,6 +58,7 @@ const upload = async (id: string, accountId: string): Promise<void> => {
     signatureColor: signature.signatureColor,
     backgroundColor: signature.backgroundColor,
     location: signature.location,
+    placeType: signature.placeType,
   };
   form.append('client_id', signature.id);
   form.append('name', signature.celebrityName);
@@ -127,6 +133,7 @@ const receive = async (
     canvasSize: cloud.drawing?.canvasSize,
     backgroundColor: cloud.drawing?.backgroundColor,
     location: cloud.drawing?.location,
+    placeType: cloud.drawing?.placeType,
     signatureColor: cloud.drawing?.signatureColor ?? SignatureColor.Black,
     id,
     userId: accountId,
@@ -235,4 +242,24 @@ export const syncSignatures = async (accountId: string): Promise<void> => {
   if (failures > 0) {
     throw new Error(`${failures} signatures could not be synced`);
   }
+};
+
+/**
+ * The signatures of this phone that the account really has, in the version
+ * shown here: the only ones that can leave the phone without being lost.
+ */
+export const findSavedIds = async (accountId: string): Promise<string[]> => {
+  const { signatures: remote } = await fetchAll();
+  const versions = new Map(
+    remote.map(({ client_id, updated_at }) => [client_id, updated_at])
+  );
+  return store()
+    .signatures.filter(
+      ({ id, userId, syncStatus, cloudVersion }) =>
+        userId === accountId &&
+        syncStatus === SyncStatus.Synced &&
+        cloudVersion !== undefined &&
+        versions.get(id) === cloudVersion
+    )
+    .map(({ id }) => id);
 };

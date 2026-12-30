@@ -11,6 +11,9 @@ import {
 import * as FileSystem from 'expo-file-system/legacy';
 import { CanvasPath, CanvasSize, Signature } from '@signature/shared/types';
 import {
+  HALO_OPACITY,
+  haloHexFor,
+  haloWidthFor,
   STROKE_HEX,
   strokesBounds,
   strokeWidthFor,
@@ -47,24 +50,50 @@ const createSurface = (size: CanvasSize): SkSurface => {
   return surface;
 };
 
+const drawStroke = (
+  canvas: SkCanvas,
+  { points }: CanvasPath,
+  hex: string,
+  width: number,
+  opacity = 1
+) => {
+  const path = Skia.Path.MakeFromSVGString(toSmoothPath(points));
+  if (!path) {
+    return;
+  }
+  const paint = Skia.Paint();
+  paint.setAntiAlias(true);
+  paint.setStyle(PaintStyle.Stroke);
+  paint.setStrokeCap(StrokeCap.Round);
+  paint.setStrokeJoin(StrokeJoin.Round);
+  paint.setStrokeWidth(width);
+  paint.setColor(Skia.Color(hex));
+  paint.setAlphaf(opacity);
+  canvas.drawPath(path, paint);
+};
+
 const drawStrokes = (
   canvas: SkCanvas,
   paths: CanvasPath[],
-  strokeWidth: number
+  canvasSize: CanvasSize
 ) => {
+  // All the edges first: they must not cover the strokes already drawn
   for (const stroke of paths) {
-    const path = Skia.Path.MakeFromSVGString(toSmoothPath(stroke.points));
-    if (!path) {
-      continue;
-    }
-    const paint = Skia.Paint();
-    paint.setAntiAlias(true);
-    paint.setStyle(PaintStyle.Stroke);
-    paint.setStrokeCap(StrokeCap.Round);
-    paint.setStrokeJoin(StrokeJoin.Round);
-    paint.setStrokeWidth(strokeWidth);
-    paint.setColor(Skia.Color(STROKE_HEX[stroke.color]));
-    canvas.drawPath(path, paint);
+    drawStroke(
+      canvas,
+      stroke,
+      haloHexFor(stroke.color),
+      haloWidthFor(canvasSize),
+      HALO_OPACITY
+    );
+  }
+  for (const stroke of paths) {
+    drawStroke(
+      canvas,
+      stroke,
+      STROKE_HEX[stroke.color],
+      strokeWidthFor(canvasSize)
+    );
   }
 };
 
@@ -112,7 +141,7 @@ const renderSigned = async (drawing: Drawing): Promise<string> => {
     canvas.clear(Skia.Color(drawing.backgroundColor ?? '#FFFFFF'));
   }
   canvas.scale(size.width / canvasSize.width, size.height / canvasSize.height);
-  drawStrokes(canvas, paths, strokeWidthFor(canvasSize));
+  drawStrokes(canvas, paths, canvasSize);
 
   return writeImage(
     surface,
@@ -124,8 +153,8 @@ const renderSigned = async (drawing: Drawing): Promise<string> => {
 /** The strokes alone, cropped, on a transparent background. */
 const renderStrokes = async (drawing: Drawing): Promise<string> => {
   const { canvasSize, paths = [] } = drawing;
-  const strokeWidth = canvasSize ? strokeWidthFor(canvasSize) : 0;
-  const bounds = strokesBounds(paths, strokeWidth * 2);
+  const bounds =
+    canvasSize && strokesBounds(paths, strokeWidthFor(canvasSize) * 2);
   if (!bounds) {
     throw new Error('The signature has no strokes');
   }
@@ -139,7 +168,7 @@ const renderStrokes = async (drawing: Drawing): Promise<string> => {
   canvas.clear(Skia.Color('transparent'));
   canvas.scale(scale, scale);
   canvas.translate(-bounds.x, -bounds.y);
-  drawStrokes(canvas, paths, strokeWidth);
+  drawStrokes(canvas, paths, canvasSize);
 
   return writeImage(surface, `signature-${drawing.id}`, ImageFormat.PNG);
 };

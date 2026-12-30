@@ -9,7 +9,7 @@ import {
   isCloudAvailable,
   setSessionLostListener,
 } from '@/services/cloud/api';
-import { syncSignatures } from '@/services/cloud/signatures-sync';
+import { findSavedIds, syncSignatures } from '@/services/cloud/signatures-sync';
 import { useSignaturesStore } from './signatures-store';
 
 const ACCOUNT_KEY = 'account';
@@ -21,7 +21,8 @@ interface AccountState {
   restore: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
+  /** Resolves to the number of autographs left here, not saved online yet. */
+  logout: () => Promise<number>;
   deleteAccount: (password: string) => Promise<void>;
   sync: () => Promise<void>;
 }
@@ -32,6 +33,7 @@ let isRequestedAgain = false;
 export const useAccountStore = create<AccountState>((set, get) => {
   const enter = async (account: Account) => {
     await asyncStorage.set(ACCOUNT_KEY, account);
+    await useSignaturesStore.getState().keepForGood();
     set({ account, syncState: 'idle' });
     void get().sync();
   };
@@ -79,19 +81,31 @@ export const useAccountStore = create<AccountState>((set, get) => {
       enter(await api.register(email, password)),
 
     logout: async () => {
+      const { account } = get();
+      const signatures = useSignaturesStore.getState();
+      let savedIds: string[] = [];
+      if (account) {
+        await get().sync();
+        try {
+          savedIds = await findSavedIds(account.id);
+        } catch (error) {
+          // Not sure that they are online: all of them stay on the phone
+          console.warn('Logout without checking the cloud:', error);
+        }
+      }
       await leave();
       await running;
+      await signatures.forgetSignatures(savedIds);
       await api.logout();
+      return signatures.getActiveSignatures().length;
     },
 
     deleteAccount: async (password) => {
-      const { account } = get();
       await api.deleteAccount(password);
       await leave();
       await running;
-      if (account) {
-        await useSignaturesStore.getState().detachFrom(account.id);
-      }
+      const { getAll, forgetSignatures } = useSignaturesStore.getState();
+      await forgetSignatures(getAll().map(({ id }) => id));
     },
 
     /** One sync at a time; a request made meanwhile runs right after. */

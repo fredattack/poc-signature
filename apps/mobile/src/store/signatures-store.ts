@@ -15,6 +15,7 @@ import {
 import * as FileSystem from 'expo-file-system/legacy';
 import { fileSystem } from '../services/storage/file-system';
 import { asyncStorage } from '../services/storage/async-storage';
+import { isExpired } from '../lib/guest';
 import { fromStored, toStored } from '../lib/stored-signature';
 import { STORAGE_KEYS } from '@signature/shared/utils';
 
@@ -45,7 +46,10 @@ interface SignaturesState {
   ) => Promise<void>;
   receiveSignature: (signature: Signature) => Promise<void>;
   forgetSignatures: (ids: string[]) => Promise<void>;
-  detachFrom: (accountId: string) => Promise<void>;
+
+  // Used when the account opens or closes
+  keepForGood: () => Promise<void>;
+  removeExpired: (now: Date) => Promise<void>;
 }
 
 const persist = async (signatures: Signature[]): Promise<void> => {
@@ -216,7 +220,7 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
     }
   },
 
-  /** Remove signatures that the cloud no longer has. */
+  /** Remove signatures from this phone only. */
   forgetSignatures: async (ids) => {
     const isForgotten = ({ id }: Signature) => ids.includes(id);
     const forgotten = get().signatures.filter(isForgotten);
@@ -227,24 +231,21 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
     await Promise.all(forgotten.map(deleteFiles));
   },
 
-  /** The account is gone: its signatures stay here, and belong to nobody. */
-  detachFrom: async (accountId) =>
-    commit(
+  /** An account is open: what was made without one has no end date left. */
+  keepForGood: async () => {
+    if (get().signatures.some(({ keepUntil }) => keepUntil)) {
+      await commit(
+        get().signatures.map((sig) => ({ ...sig, keepUntil: undefined }))
+      );
+    }
+  },
+
+  /** Without an account, erase what was only kept for a few days. */
+  removeExpired: async (now) =>
+    get().forgetSignatures(
       get()
-        .signatures.filter(
-          ({ userId, status }) =>
-            userId !== accountId || status === SignatureStatus.Active
-        )
-        .map((sig) =>
-          sig.userId === accountId
-            ? {
-                ...sig,
-                userId: undefined,
-                cloudVersion: undefined,
-                syncStatus: SyncStatus.Pending,
-              }
-            : sig
-        )
+        .signatures.filter((sig) => isExpired(sig, now))
+        .map(({ id }) => id)
     ),
 }));
 

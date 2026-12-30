@@ -13,21 +13,32 @@ export const CANVAS_UNITS = 1000;
 /** Shape of the canvas when there is no photo. */
 export const BLANK_CANVAS: CanvasSize = {
   width: CANVAS_UNITS,
-  height: CANVAS_UNITS * 1.2,
+  height: (CANVAS_UNITS * 4) / 3,
 };
 
-const STROKE_RATIO = 0.013;
+const STROKE_RATIO = 0.0146;
+const HALO_RATIO = 0.032;
+export const HALO_OPACITY = 0.8;
 
 export const STROKE_HEX: Record<SignatureColor, string> = {
-  [SignatureColor.Black]: '#000000',
+  [SignatureColor.Black]: '#2C2C2C',
   [SignatureColor.Blue]: '#2563EB',
   [SignatureColor.Red]: '#DC2626',
   [SignatureColor.White]: '#FFFFFF',
   [SignatureColor.SageGreen]: '#8A9A5B',
+  [SignatureColor.Violet]: '#4C1D95',
+  [SignatureColor.Pink]: '#EC4899',
 };
+
+/** Light edge around the strokes, so that they show on any photo. */
+export const haloHexFor = (color: SignatureColor): string =>
+  color === SignatureColor.White ? '#2C2C2C' : '#FFFFFF';
 
 export const strokeWidthFor = ({ width }: CanvasSize): number =>
   width * STROKE_RATIO;
+
+export const haloWidthFor = ({ width }: CanvasSize): number =>
+  width * HALO_RATIO;
 
 export const canvasForPhoto = (photo: CanvasSize): CanvasSize => ({
   width: CANVAS_UNITS,

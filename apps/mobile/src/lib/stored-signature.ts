@@ -36,5 +36,6 @@ export const fromStored = (
         : path;
     }),
     capturedAt: new Date(stored.capturedAt),
+    ...(stored.keepUntil && { keepUntil: new Date(stored.keepUntil) }),
     ...(stored.deletedAt && { deletedAt: new Date(stored.deletedAt) }),
   });

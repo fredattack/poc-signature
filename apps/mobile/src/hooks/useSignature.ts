@@ -10,6 +10,9 @@ import {
 import { useSignaturesStore } from '@/store/signatures-store';
 import { fileSystem } from '@/services/storage/file-system';
 import { renderSignature } from '@/services/export/signature-image';
+import { useAccountStore } from '@/store/account-store';
+import { isCloudAvailable } from '@/services/cloud/api';
+import { keepUntilFrom } from '@/lib/guest';
 import { useAnalytics } from './useAnalytics';
 
 interface UseSignatureOptions {
@@ -72,6 +75,10 @@ export const useSignature = ({
         signatureImagePath: await fileSystem.saveSignatureFile(image, id),
         signatureColor: color,
         capturedAt: new Date(),
+        ...(isCloudAvailable &&
+          !useAccountStore.getState().account && {
+            keepUntil: keepUntilFrom(new Date()),
+          }),
         syncStatus: SyncStatus.Pending,
         status: SignatureStatus.Active,
       };

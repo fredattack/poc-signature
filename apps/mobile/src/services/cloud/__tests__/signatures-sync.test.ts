@@ -6,7 +6,7 @@ import {
 } from '@signature/shared/types';
 import { useSignaturesStore } from '@/store/signatures-store';
 import { api, ApiError } from '../api';
-import { syncSignatures } from '../signatures-sync';
+import { findSavedIds, syncSignatures } from '../signatures-sync';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual<object>(
@@ -179,5 +179,22 @@ describe('syncSignatures', () => {
 
     await expect(syncSignatures(ME)).rejects.toThrow();
     expect(all()[0]?.syncStatus).toBe(SyncStatus.Pending);
+  });
+
+  it('counts as saved only what the account has in the same version', async () => {
+    start([
+      local(sent),
+      local({ ...sent, id: 'changed_here', syncStatus: SyncStatus.Pending }),
+      local({ ...sent, id: 'older' }),
+      local({ ...sent, id: 'missing' }),
+      local({ id: 'never_sent' }),
+    ]);
+    serve([
+      remote('sig_1'),
+      remote('changed_here'),
+      remote('older', '2026-01-03T00:00:00.000000Z'),
+    ]);
+
+    expect(await findSavedIds(ME)).toEqual(['sig_1']);
   });
 });
