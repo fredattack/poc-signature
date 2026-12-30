@@ -1,9 +1,10 @@
-// Signature capture screen - Single-page layout (no scroll)
+// Signature capture screen - the canvas stays put, only the form scrolls
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Dimensions,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -270,7 +271,7 @@ export default function SignatureCanvasScreen() {
         }
       />
 
-      {/* Main Content - NO SCROLL */}
+      {/* Main Content */}
       <View style={styles.content}>
         {/* Canvas Hint */}
         <Text style={[styles.canvasHint, { color: colors.text.secondary }]}>
@@ -362,7 +363,11 @@ export default function SignatureCanvasScreen() {
         </View>
 
         {/* Form Fields - Compact */}
-        <View style={styles.formSection}>
+        <ScrollView
+          style={styles.form}
+          contentContainerStyle={styles.formSection}
+          keyboardShouldPersistTaps="handled"
+        >
           <Input
             label="Celebrity Name *"
             placeholder="Type or select..."
@@ -405,7 +410,7 @@ export default function SignatureCanvasScreen() {
               ios_backgroundColor={colors.overlay.light}
             />
           </View>
-        </View>
+        </ScrollView>
 
         {/* Validation Error Message */}
         {error && (
@@ -475,7 +480,7 @@ const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
       flex: 1,
     },
     content: {
-      flexShrink: 1,
+      flex: 1,
       paddingBottom: tokens.spacing.sm,
       paddingHorizontal: tokens.spacing.md,
       paddingTop: tokens.spacing.sm,
@@ -500,6 +505,9 @@ const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
       fontSize: tokens.typography.caption.fontSize,
       marginTop: tokens.spacing.sm,
       textAlign: 'center',
+    },
+    form: {
+      flex: 1,
     },
     formSection: {
       gap: tokens.spacing.md,

@@ -37,7 +37,7 @@ export default function MFAVerifyScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.content}>
         <Text style={styles.title}>Vérification MFA</Text>
         <Text style={styles.subtitle}>

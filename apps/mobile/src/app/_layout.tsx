@@ -45,6 +45,8 @@ function RootLayoutContent() {
                 name="signature-canvas"
                 options={{
                   headerShown: false,
+                  // iOS 26+ goes back on a swipe anywhere, which ends a stroke
+                  gestureEnabled: false,
                 }}
               />
               <Stack.Screen

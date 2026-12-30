@@ -73,7 +73,7 @@ export default function OAuthCallbackScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.content}>
         {errorMessage ? (
           <>
