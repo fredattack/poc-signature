@@ -33,6 +33,7 @@ export const typography = {
   headingS: { fontSize: 18, lineHeight: '26px', fontWeight: 600 },
   body: { fontSize: 15, lineHeight: '24px', fontWeight: 400 },
   caption: { fontSize: 13, lineHeight: '20px', fontWeight: 500 },
+  legal: { fontSize: 12, lineHeight: '18px', fontWeight: 400 },
 } as const;
 
 export const motion = {

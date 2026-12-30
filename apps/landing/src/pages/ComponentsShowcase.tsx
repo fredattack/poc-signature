@@ -7,7 +7,12 @@ import {
   IconButton,
   Input,
 } from '@signature/ui/components';
-import { colors, spacing, typography } from '@signature/ui/theme';
+import {
+  colors,
+  fontFamily,
+  spacing,
+  typography,
+} from '@signature/ui/components/theme';
 
 const ComponentsShowcase = () => {
   const [inputValue, setInputValue] = useState('');
@@ -29,7 +34,7 @@ const ComponentsShowcase = () => {
     fontWeight: typography.h1.fontWeight,
     color: colors.text.primary,
     marginBottom: `${spacing.lg}px`,
-    fontFamily: typography.fontFamily.default,
+    fontFamily: fontFamily.default,
   };
 
   const subtitleStyles: React.CSSProperties = {
@@ -38,14 +43,14 @@ const ComponentsShowcase = () => {
     color: colors.text.primary,
     marginBottom: `${spacing.md}px`,
     marginTop: `${spacing.xl}px`,
-    fontFamily: typography.fontFamily.default,
+    fontFamily: fontFamily.default,
   };
 
   const descriptionStyles: React.CSSProperties = {
     fontSize: typography.bodyM.fontSize,
     color: colors.text.secondary,
     marginBottom: `${spacing.lg}px`,
-    fontFamily: typography.fontFamily.default,
+    fontFamily: fontFamily.default,
   };
 
   const gridStyles: React.CSSProperties = {

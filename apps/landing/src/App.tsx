@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import { colors, spacing } from '@signature/ui/theme';
+import { colors, spacing } from '@signature/ui/theme/web';
 import Hero from './components/Hero';
 import Features from './components/Features';
 import CTA from './components/CTA';
@@ -29,8 +29,8 @@ const Navigation = () => {
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: colors.background.primary,
-    borderBottom: `1px solid ${colors.pearl[200]}`,
+    backgroundColor: colors.surface.card,
+    borderBottom: `1px solid ${colors.surface.backgroundShade}`,
     padding: `${spacing.md}px ${spacing.xl}px`,
     display: 'flex',
     justifyContent: 'space-between',
@@ -40,7 +40,7 @@ const Navigation = () => {
   };
 
   const linkStyles: React.CSSProperties = {
-    color: colors.primary[600],
+    color: colors.brand.primary,
     textDecoration: 'none',
     fontWeight: 600,
     marginLeft: spacing.lg,

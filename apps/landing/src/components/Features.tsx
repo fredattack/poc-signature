@@ -1,4 +1,4 @@
-import { colors, typography, spacing } from '@signature/ui/theme';
+import { colors, typography, spacing } from '@signature/ui/theme/web';
 
 const features = [
   {
