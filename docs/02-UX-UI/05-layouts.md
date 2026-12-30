@@ -47,11 +47,16 @@ Un écran, une idée : un objet central, une phrase courte, un fond franc.
 
 ### Landing
 
-1. Barre de navigation blanche, trait `ink` en bas.
-2. Haut de page : rayons sauge, slogan de marque, bouton `action`, selfie signé.
-3. Fonctionnalités : cartes au contour de 4px.
-4. Appel final : mascotte et sticker « Bientôt ! », puis bouton `action` quand l’app sera publiée.
-5. Pied de page `sauge-800`.
+La page reprend les fonds des écrans de l’app, un seul par section.
+
+1. Barre flottante blanche, contour de 4px, bouton `ink`.
+2. Haut de page : rayons jaunes, titre détouré, gros bouton « Selfie ! » (seul élément rose) qui lance l’essai.
+3. Trois gestes : trois téléphones sur `creme`.
+4. Mur de stars : fond nuit, polaroids inclinés de 3 à 5 degrés.
+5. Fond d’écran : téléphone à gauche, choix à droite, sur `creme`.
+6. Questions : cartes blanches sur `sauge-100`.
+7. Liste d’attente : rayons sauge, mascotte, formulaire ou sticker « Bientôt ! ».
+8. Pied de page `sauge-800`.
 
 ### Webapp
 
