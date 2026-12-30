@@ -1,5 +1,5 @@
 import { colors, outline, typography } from '@signature/ui/theme/web';
-import { APP_NAME } from '../brand';
+import AppName from './AppName';
 
 export default function Footer() {
   return (
@@ -12,7 +12,9 @@ export default function Footer() {
         textAlign: 'center',
       }}
     >
-      <p style={typography.headingL}>{APP_NAME}</p>
+      <p style={typography.headingL}>
+        <AppName />
+      </p>
       <p style={{ marginTop: 8 }}>Ton selfie. Sa signature. Votre histoire.</p>
       <p
         style={{
@@ -21,7 +23,7 @@ export default function Footer() {
           marginTop: 16,
         }}
       >
-        © {new Date().getFullYear()} {APP_NAME}. Les stars de cette page sont
+        © {new Date().getFullYear()} <AppName />. Les stars de cette page sont
         inventées.
       </p>
     </footer>

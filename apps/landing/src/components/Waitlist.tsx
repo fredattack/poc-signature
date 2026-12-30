@@ -6,7 +6,7 @@ import {
   typography,
 } from '@signature/ui/theme/web';
 import joy from '@signature/ui/assets/mascotte-joie.svg';
-import { APP_NAME } from '../brand';
+import AppName from './AppName';
 import { backdrops, outlined } from '../styles';
 import { isWaitlistOpen } from '../waitlist';
 import WaitlistForm from './WaitlistForm';
@@ -33,7 +33,7 @@ export default function Waitlist() {
         <span style={{ color: palette.jaune }}>demain ?</span>
       </h2>
       <p style={{ ...typography.button, lineHeight: 1.45 }}>
-        {APP_NAME} arrive sur iOS et Android.
+        <AppName /> arrive sur iOS et Android.
         {isWaitlistOpen && ' Laisse ton e-mail pour savoir quand.'}
       </p>
       {isWaitlistOpen ? (

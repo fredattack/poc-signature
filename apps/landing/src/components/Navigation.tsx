@@ -6,7 +6,7 @@ import {
   shadows,
   typography,
 } from '@signature/ui/theme/web';
-import { APP_NAME } from '../brand';
+import AppName from './AppName';
 import { isWaitlistOpen } from '../waitlist';
 
 const links = [
@@ -37,7 +37,7 @@ export default function Navigation() {
           letterSpacing: '-0.045em',
         }}
       >
-        {APP_NAME}
+        <AppName />
       </a>
       <div className="lp-nav-links">
         {links.map(({ label, href }) => (
