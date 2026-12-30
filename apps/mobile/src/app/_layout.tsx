@@ -8,6 +8,7 @@ import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { ScreenTracker } from '@/components/analytics/ScreenTracker';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { fileSystem } from '@/services/storage/file-system';
+import { useSignaturesStore } from '@/store/signatures-store';
 import { fontAssets, ThemeProvider, useThemeTokens } from '@/theme';
 
 // Create QueryClient instance
@@ -32,15 +33,9 @@ function RootLayoutContent() {
             <ScreenTracker />
             <Stack>
               <Stack.Screen name="index" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="onboarding"
-                options={{
-                  headerShown: false,
-                  gestureEnabled: false,
-                }}
-              />
               <Stack.Screen name="(auth)" options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="selfie" options={{ headerShown: false }} />
               <Stack.Screen
                 name="signature-canvas"
                 options={{
@@ -57,23 +52,7 @@ function RootLayoutContent() {
               />
               <Stack.Screen
                 name="wallpaper-editor"
-                options={{
-                  headerShown: false,
-                  presentation: 'modal',
-                }}
-              />
-              <Stack.Screen
-                name="premium"
-                options={{
-                  headerShown: false,
-                }}
-              />
-              <Stack.Screen
-                name="theme-sandbox"
-                options={{
-                  title: 'Design Tokens',
-                  presentation: 'card',
-                }}
+                options={{ headerShown: false }}
               />
             </Stack>
           </AnalyticsProvider>
@@ -86,9 +65,9 @@ function RootLayoutContent() {
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
 
-  // Initialize file system on app launch
   useEffect(() => {
     void fileSystem.init();
+    void useSignaturesStore.getState().loadSignatures();
   }, []);
 
   // If a font fails to load, show the app with the system font
@@ -97,7 +76,7 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider>
+    <ThemeProvider forcedMode="light">
       <RootLayoutContent />
     </ThemeProvider>
   );
