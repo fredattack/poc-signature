@@ -10,6 +10,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/authStore';
+import { useOAuth } from '@/hooks/useOAuth';
 import {
   AuthButton,
   AuthInput,
@@ -19,11 +20,8 @@ import {
   PasswordStrengthIndicator,
 } from '@/components/auth';
 import { Checkbox } from '@/components/ui/Checkbox';
-import {
-  AUTH_COLORS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 import {
   validateEmail,
   validateName,
@@ -39,6 +37,13 @@ export default function SignupScreen() {
   const router = useRouter();
   const { register, isLoading, error, clearError, requiresMFA } =
     useAuthStore();
+  const {
+    loginWithGoogle,
+    loginWithApple,
+    isLoading: oauthLoading,
+    error: oauthError,
+    clearError: clearOAuthError,
+  } = useOAuth();
   const { track } = useAnalytics();
 
   const [firstName, setFirstName] = useState('');
@@ -48,6 +53,9 @@ export default function SignupScreen() {
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Combined loading state
+  const isAnyLoading = isLoading || oauthLoading;
 
   const handleSignup = async () => {
     // Validate all fields
@@ -110,14 +118,26 @@ export default function SignupScreen() {
     }
   };
 
-  const handleOAuthSignup = (provider: 'google' | 'apple') => {
-    // TODO: Implement actual OAuth flow
-    track(ANALYTICS_EVENTS.LOGIN_COMPLETED, {
-      auth_method: `${provider}_signup`,
-    });
+  const handleOAuthSignup = async (provider: 'google' | 'apple') => {
+    let success = false;
 
-    // Placeholder implementation
-    console.warn(`${provider} signup not yet fully implemented`);
+    if (provider === 'google') {
+      success = await loginWithGoogle();
+    } else if (provider === 'apple') {
+      success = await loginWithApple();
+    }
+
+    if (success) {
+      track(ANALYTICS_EVENTS.LOGIN_COMPLETED, {
+        auth_method: `${provider}_signup`,
+      });
+
+      if (requiresMFA) {
+        router.push('/(auth)/mfa/verify');
+      } else {
+        router.replace('/(tabs)');
+      }
+    }
   };
 
   return (
@@ -241,7 +261,7 @@ export default function SignupScreen() {
           onPress={() => void handleSignup()}
           variant="primary"
           loading={isLoading}
-          disabled={isLoading}
+          disabled={isAnyLoading}
           style={styles.signupButton}
         />
 
@@ -256,15 +276,15 @@ export default function SignupScreen() {
         <OAuthButton
           provider="google"
           onPress={() => void handleOAuthSignup('google')}
-          loading={isLoading}
-          disabled={isLoading}
+          loading={oauthLoading}
+          disabled={isAnyLoading}
         />
 
         <OAuthButton
           provider="apple"
           onPress={() => void handleOAuthSignup('apple')}
-          loading={isLoading}
-          disabled={isLoading}
+          loading={oauthLoading}
+          disabled={isAnyLoading}
         />
 
         {/* Login Link */}
@@ -279,11 +299,14 @@ export default function SignupScreen() {
         </View>
       </ScrollView>
 
-      <LoadingOverlay visible={isLoading} message="Création du compte..." />
+      <LoadingOverlay visible={isAnyLoading} message="Création du compte..." />
       <ErrorMessage
-        message={error ?? ''}
-        visible={!!error}
-        onDismiss={clearError}
+        message={error ?? oauthError ?? ''}
+        visible={!!(error ?? oauthError)}
+        onDismiss={() => {
+          clearError();
+          clearOAuthError();
+        }}
       />
     </SafeAreaView>
   );
@@ -291,77 +314,78 @@ export default function SignupScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: AUTH_COLORS.background.light,
+    backgroundColor: tokens.colors.surface.background,
     flex: 1,
   },
   content: {
-    padding: AUTH_SPACING.lg,
+    padding: tokens.spacing.lg,
   },
   divider: {
     alignItems: 'center',
     flexDirection: 'row',
-    marginVertical: AUTH_SPACING.lg,
+    marginVertical: tokens.spacing.lg,
   },
   dividerLine: {
-    backgroundColor: AUTH_COLORS.border.light,
+    backgroundColor: tokens.colors.surface.backgroundShade,
     flex: 1,
     height: 1,
   },
   dividerText: {
-    ...AUTH_TYPOGRAPHY.caption,
-    color: AUTH_COLORS.text.tertiary,
-    marginHorizontal: AUTH_SPACING.md,
+    ...typography.caption,
+    color: tokens.colors.text.tertiary,
+    marginHorizontal: tokens.spacing.md,
   },
   header: {
-    marginBottom: AUTH_SPACING.lg,
+    marginBottom: tokens.spacing.lg,
   },
   loginContainer: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: AUTH_SPACING.xl,
+    marginTop: tokens.spacing.xl,
   },
   loginText: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.secondary,
+    ...typography.body,
+    color: tokens.colors.text.secondary,
   },
   scrollView: {
     flex: 1,
   },
   signupButton: {
-    marginTop: AUTH_SPACING.sm,
+    marginTop: tokens.spacing.sm,
   },
   subtitle: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.secondary,
-    marginTop: AUTH_SPACING.xs,
+    ...typography.body,
+    color: tokens.colors.text.secondary,
+    marginTop: tokens.spacing.xs,
     textAlign: 'center',
   },
   termsContainer: {
-    marginBottom: AUTH_SPACING.md,
-    marginTop: AUTH_SPACING.xs,
+    marginBottom: tokens.spacing.md,
+    marginTop: tokens.spacing.xs,
   },
   termsError: {
-    color: AUTH_COLORS.system.error,
-    fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    marginLeft: AUTH_SPACING.lg,
-    marginTop: AUTH_SPACING.xs / 2,
+    color: tokens.colors.feedback.critical,
+    fontSize: typography.caption.fontSize,
+    letterSpacing: typography.caption.letterSpacing,
+    marginLeft: tokens.spacing.lg,
+    marginTop: tokens.spacing.micro,
   },
   termsLink: {
-    color: AUTH_COLORS.primary.base,
+    color: tokens.colors.brand.primary,
     fontWeight: '600',
   },
   termsText: {
-    ...AUTH_TYPOGRAPHY.bodySmall,
-    color: AUTH_COLORS.text.secondary,
+    ...typography.bodySmall,
+    color: tokens.colors.text.secondary,
   },
   termsTextContainer: {
     flex: 1,
-    marginLeft: AUTH_SPACING.xs,
+    marginLeft: tokens.spacing.xs,
   },
   title: {
-    ...AUTH_TYPOGRAPHY.h1,
-    color: AUTH_COLORS.text.primary,
+    ...typography.h1,
+    color: tokens.colors.text.primary,
     textAlign: 'center',
   },
 });

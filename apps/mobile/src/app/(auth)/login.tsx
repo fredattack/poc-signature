@@ -10,6 +10,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/authStore';
+import { useOAuth } from '@/hooks/useOAuth';
 import {
   AuthButton,
   AuthInput,
@@ -17,23 +18,30 @@ import {
   LoadingOverlay,
   OAuthButton,
 } from '@/components/auth';
-import {
-  AUTH_COLORS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
 import { validateEmail } from '@signature/shared/utils';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 
 export default function LoginScreen() {
   const router = useRouter();
   const { login, isLoading, error, clearError, requiresMFA } = useAuthStore();
+  const {
+    loginWithGoogle,
+    loginWithApple,
+    isLoading: oauthLoading,
+    error: oauthError,
+    clearError: clearOAuthError,
+  } = useOAuth();
   const { track } = useAnalytics();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Combined loading state
+  const isAnyLoading = isLoading || oauthLoading;
 
   const handleLogin = async () => {
     // Validate
@@ -70,16 +78,26 @@ export default function LoginScreen() {
     }
   };
 
-  const handleOAuthLogin = (provider: 'google' | 'apple') => {
-    // TODO: Implement actual OAuth flow with expo-auth-session
-    // For now, this is a placeholder
-    track(ANALYTICS_EVENTS.LOGIN_COMPLETED, {
-      auth_method: provider,
-    });
+  const handleOAuthLogin = async (provider: 'google' | 'apple') => {
+    let success = false;
 
-    // Placeholder implementation
-    console.warn(`${provider} login not yet fully implemented`);
-    // await loginWithOAuth(provider, 'token');
+    if (provider === 'google') {
+      success = await loginWithGoogle();
+    } else if (provider === 'apple') {
+      success = await loginWithApple();
+    }
+
+    if (success) {
+      track(ANALYTICS_EVENTS.LOGIN_COMPLETED, {
+        auth_method: provider,
+      });
+
+      if (requiresMFA) {
+        router.push('/(auth)/mfa/verify');
+      } else {
+        router.replace('/(tabs)');
+      }
+    }
   };
 
   const handleContinueAnonymous = () => {
@@ -148,7 +166,7 @@ export default function LoginScreen() {
           onPress={() => void handleLogin()}
           variant="primary"
           loading={isLoading}
-          disabled={isLoading || !email || !password}
+          disabled={isAnyLoading || !email || !password}
         />
 
         {/* Divider */}
@@ -162,15 +180,15 @@ export default function LoginScreen() {
         <OAuthButton
           provider="google"
           onPress={() => void handleOAuthLogin('google')}
-          loading={isLoading}
-          disabled={isLoading}
+          loading={oauthLoading}
+          disabled={isAnyLoading}
         />
 
         <OAuthButton
           provider="apple"
           onPress={() => void handleOAuthLogin('apple')}
-          loading={isLoading}
-          disabled={isLoading}
+          loading={oauthLoading}
+          disabled={isAnyLoading}
         />
 
         {/* Continue Anonymous */}
@@ -178,7 +196,7 @@ export default function LoginScreen() {
           title="Continuer sans compte"
           onPress={handleContinueAnonymous}
           variant="ghost"
-          disabled={isLoading}
+          disabled={isAnyLoading}
           style={styles.anonymousButton}
         />
 
@@ -194,11 +212,14 @@ export default function LoginScreen() {
         </View>
       </ScrollView>
 
-      <LoadingOverlay visible={isLoading} message="Connexion..." />
+      <LoadingOverlay visible={isAnyLoading} message="Connexion..." />
       <ErrorMessage
-        message={error ?? ''}
-        visible={!!error}
-        onDismiss={clearError}
+        message={error ?? oauthError ?? ''}
+        visible={!!(error ?? oauthError)}
+        onDismiss={() => {
+          clearError();
+          clearOAuthError();
+        }}
       />
     </SafeAreaView>
   );
@@ -206,36 +227,36 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   anonymousButton: {
-    marginTop: AUTH_SPACING.md,
+    marginTop: tokens.spacing.md,
   },
   container: {
-    backgroundColor: AUTH_COLORS.background.light,
+    backgroundColor: tokens.colors.surface.background,
     flex: 1,
   },
   content: {
-    padding: AUTH_SPACING.lg,
+    padding: tokens.spacing.lg,
   },
   divider: {
     alignItems: 'center',
     flexDirection: 'row',
-    marginVertical: AUTH_SPACING.lg,
+    marginVertical: tokens.spacing.lg,
   },
   dividerLine: {
-    backgroundColor: AUTH_COLORS.border.light,
+    backgroundColor: tokens.colors.surface.backgroundShade,
     flex: 1,
     height: 1,
   },
   dividerText: {
-    ...AUTH_TYPOGRAPHY.caption,
-    color: AUTH_COLORS.text.tertiary,
-    marginHorizontal: AUTH_SPACING.md,
+    ...typography.caption,
+    color: tokens.colors.text.tertiary,
+    marginHorizontal: tokens.spacing.md,
   },
   forgotButton: {
     alignSelf: 'flex-end',
-    marginBottom: AUTH_SPACING.sm,
+    marginBottom: tokens.spacing.sm,
   },
   header: {
-    marginBottom: AUTH_SPACING.xl,
+    marginBottom: tokens.spacing.xl,
   },
   scrollView: {
     flex: 1,
@@ -244,21 +265,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: AUTH_SPACING.xl,
+    marginTop: tokens.spacing.xl,
   },
   signUpText: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.secondary,
+    ...typography.body,
+    color: tokens.colors.text.secondary,
   },
   subtitle: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.secondary,
-    marginTop: AUTH_SPACING.xs,
+    ...typography.body,
+    color: tokens.colors.text.secondary,
+    marginTop: tokens.spacing.xs,
     textAlign: 'center',
   },
   title: {
-    ...AUTH_TYPOGRAPHY.h1,
-    color: AUTH_COLORS.text.primary,
+    ...typography.h1,
+    color: tokens.colors.text.primary,
     textAlign: 'center',
   },
 });

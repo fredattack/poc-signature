@@ -50,8 +50,9 @@ class HttpClient {
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     try {
-      // Check if token needs refresh
-      if (await isTokenExpired()) {
+      // Check if token needs refresh (only if tokens exist)
+      const existingTokens = await getTokens();
+      if (existingTokens && await isTokenExpired()) {
         await this.handleTokenRefresh();
       }
 

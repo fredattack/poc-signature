@@ -7,12 +7,12 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import { analytics } from '@signature/shared/api';
-import { AmplitudeTracker } from '@signature/shared/api';
-import { initSentry } from '@signature/shared/api';
-import { asyncStorage } from '@signature/shared/api';
-import { STORAGE_KEYS } from '@signature/shared/utils';
-import { AnalyticsConfig } from '@signature/shared/types';
+import { analytics } from '@/services/analytics/tracker';
+import { AmplitudeTracker } from '@/services/analytics/amplitude';
+import { initSentry } from '@/services/analytics/sentry';
+import { asyncStorage } from '@/services/storage/async-storage';
+import { STORAGE_KEYS } from '@/utils/constants';
+import { AnalyticsConfig } from '@/types/analytics.types';
 
 interface AnalyticsContextValue {
   analyticsEnabled: boolean;

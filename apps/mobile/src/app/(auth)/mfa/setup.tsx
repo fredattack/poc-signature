@@ -25,11 +25,8 @@ import {
   ErrorMessage,
   LoadingOverlay,
 } from '@/components/auth';
-import {
-  AUTH_COLORS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 import { MFASetupData } from '@signature/shared/types';
 import { validateMFACode } from '@signature/shared/utils';
 
@@ -198,56 +195,60 @@ export default function MFASetupScreen() {
 const styles = StyleSheet.create({
   backupCodeItem: {
     alignItems: 'center',
-    backgroundColor: AUTH_COLORS.background.surface,
-    borderColor: AUTH_COLORS.border.light,
-    borderRadius: 8,
+    backgroundColor: tokens.colors.surface.card,
+    borderColor: tokens.colors.surface.backgroundShade,
+    borderRadius: tokens.radii.mild,
     borderWidth: 1,
     flex: 1,
-    marginBottom: AUTH_SPACING.xs,
+    marginBottom: tokens.spacing.xs,
     minWidth: '48%',
-    padding: AUTH_SPACING.sm,
+    padding: tokens.spacing.sm,
   },
   backupCodeText: {
-    color: AUTH_COLORS.text.primary,
+    color: tokens.colors.text.primary,
     fontFamily: 'monospace',
-    fontSize: 14,
+    fontSize: typography.body.fontSize,
     fontWeight: '600',
+    letterSpacing: typography.body.letterSpacing,
+    lineHeight: typography.body.lineHeight,
   },
   backupCodesContainer: {
-    marginBottom: AUTH_SPACING.lg,
+    marginBottom: tokens.spacing.lg,
   },
   backupCodesList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: AUTH_SPACING.xs,
-    marginTop: AUTH_SPACING.sm,
+    gap: tokens.spacing.xs,
+    marginTop: tokens.spacing.sm,
   },
   container: {
-    backgroundColor: AUTH_COLORS.background.light,
+    backgroundColor: tokens.colors.surface.background,
     flex: 1,
   },
   content: {
-    padding: AUTH_SPACING.lg,
+    padding: tokens.spacing.lg,
   },
   copyHint: {
-    color: AUTH_COLORS.text.tertiary,
-    fontSize: 12,
-    marginTop: 4,
+    color: tokens.colors.text.tertiary,
+    fontSize: typography.legal.fontSize,
+    letterSpacing: typography.legal.letterSpacing,
+    lineHeight: typography.legal.lineHeight,
+    marginTop: tokens.spacing.micro,
   },
   instruction: {
-    ...AUTH_TYPOGRAPHY.bodySmall,
-    color: AUTH_COLORS.text.secondary,
-    marginTop: AUTH_SPACING.xs,
+    ...typography.bodySmall,
+    color: tokens.colors.text.secondary,
+    marginTop: tokens.spacing.xs,
   },
   qrCode: {
     alignItems: 'center',
-    backgroundColor: AUTH_COLORS.background.surface,
-    borderRadius: 16,
-    marginTop: AUTH_SPACING.md,
-    padding: AUTH_SPACING.md,
+    backgroundColor: tokens.colors.surface.card,
+    borderRadius: tokens.radii.generous,
+    marginTop: tokens.spacing.md,
+    padding: tokens.spacing.md,
   },
   qrContainer: {
-    marginBottom: AUTH_SPACING.lg,
+    marginBottom: tokens.spacing.lg,
   },
   qrImage: {
     height: 200,
@@ -257,38 +258,40 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   secretBox: {
-    backgroundColor: AUTH_COLORS.background.surface,
-    borderColor: AUTH_COLORS.border.light,
-    borderRadius: 12,
+    backgroundColor: tokens.colors.surface.card,
+    borderColor: tokens.colors.surface.backgroundShade,
+    borderRadius: tokens.radii.regular,
     borderWidth: 1,
-    marginTop: AUTH_SPACING.sm,
-    padding: AUTH_SPACING.md,
+    marginTop: tokens.spacing.sm,
+    padding: tokens.spacing.md,
   },
   secretContainer: {
-    marginBottom: AUTH_SPACING.lg,
+    marginBottom: tokens.spacing.lg,
   },
   secretText: {
-    color: AUTH_COLORS.text.primary,
+    color: tokens.colors.text.primary,
     fontFamily: 'monospace',
-    fontSize: 16,
+    fontSize: typography.bodyLarge.fontSize,
     fontWeight: '600',
+    letterSpacing: typography.bodyLarge.letterSpacing,
+    lineHeight: typography.bodyLarge.lineHeight,
     textAlign: 'center',
   },
   sectionTitle: {
-    ...AUTH_TYPOGRAPHY.h4,
-    color: AUTH_COLORS.text.primary,
+    ...typography.h4,
+    color: tokens.colors.text.primary,
   },
   subtitle: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.secondary,
-    marginBottom: AUTH_SPACING.lg,
+    ...typography.body,
+    color: tokens.colors.text.secondary,
+    marginBottom: tokens.spacing.lg,
   },
   title: {
-    ...AUTH_TYPOGRAPHY.h2,
-    color: AUTH_COLORS.text.primary,
-    marginBottom: AUTH_SPACING.xs,
+    ...typography.h2,
+    color: tokens.colors.text.primary,
+    marginBottom: tokens.spacing.xs,
   },
   verificationContainer: {
-    marginBottom: AUTH_SPACING.lg,
+    marginBottom: tokens.spacing.lg,
   },
 });

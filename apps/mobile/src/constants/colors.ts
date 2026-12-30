@@ -107,10 +107,30 @@ export const premiumColorPresets = [
     value: tokenColors.feedback.critical,
     isPremium: true,
   },
-  { id: 'midnight', name: 'Minuit', value: '#1a1a2e', isPremium: true },
-  { id: 'rose-gold', name: 'Or Rose', value: '#b76e79', isPremium: true },
-  { id: 'emerald', name: 'Émeraude', value: '#2d6a4f', isPremium: true },
-  { id: 'lavender', name: 'Lavande', value: '#9d84b7', isPremium: true },
+  {
+    id: 'midnight',
+    name: 'Minuit',
+    value: tokenColors.premium.midnight,
+    isPremium: true,
+  },
+  {
+    id: 'rose-gold',
+    name: 'Or Rose',
+    value: tokenColors.premium.roseGold,
+    isPremium: true,
+  },
+  {
+    id: 'emerald',
+    name: 'Émeraude',
+    value: tokenColors.premium.emerald,
+    isPremium: true,
+  },
+  {
+    id: 'lavender',
+    name: 'Lavande',
+    value: tokenColors.premium.lavender,
+    isPremium: true,
+  },
 ] as const;
 
 // Combined list for backwards compatibility

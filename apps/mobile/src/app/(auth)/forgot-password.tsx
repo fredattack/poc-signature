@@ -15,11 +15,8 @@ import {
   ErrorMessage,
   LoadingOverlay,
 } from '@/components/auth';
-import {
-  AUTH_COLORS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 import { validateEmail } from '@signature/shared/utils';
 import * as Haptics from 'expo-haptics';
 
@@ -128,41 +125,41 @@ export default function ForgotPasswordScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: AUTH_COLORS.background.light,
+    backgroundColor: tokens.colors.surface.background,
     flex: 1,
   },
   content: {
     flex: 1,
     justifyContent: 'center',
-    padding: AUTH_SPACING.lg,
+    padding: tokens.spacing.lg,
   },
   header: {
-    marginBottom: AUTH_SPACING.xl,
+    marginBottom: tokens.spacing.xl,
   },
   sendButton: {
-    marginBottom: AUTH_SPACING.md,
-    marginTop: AUTH_SPACING.sm,
+    marginBottom: tokens.spacing.md,
+    marginTop: tokens.spacing.sm,
   },
   subtitle: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.secondary,
-    marginTop: AUTH_SPACING.xs,
+    ...typography.body,
+    color: tokens.colors.text.secondary,
+    marginTop: tokens.spacing.xs,
     textAlign: 'center',
   },
   successBanner: {
-    backgroundColor: AUTH_COLORS.system.success,
-    borderRadius: 12,
-    marginBottom: AUTH_SPACING.lg,
-    padding: AUTH_SPACING.md,
+    backgroundColor: tokens.colors.feedback.success,
+    borderRadius: tokens.radii.regular,
+    marginBottom: tokens.spacing.lg,
+    padding: tokens.spacing.md,
   },
   successText: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.inverse,
+    ...typography.body,
+    color: tokens.colors.text.inverse,
     textAlign: 'center',
   },
   title: {
-    ...AUTH_TYPOGRAPHY.h1,
-    color: AUTH_COLORS.text.primary,
+    ...typography.h1,
+    color: tokens.colors.text.primary,
     textAlign: 'center',
   },
 });

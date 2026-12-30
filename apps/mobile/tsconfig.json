@@ -3,19 +3,30 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@signature/shared": ["../../packages/shared/src"],
-      "@signature/shared/*": ["../../packages/shared/src/*"],
-      "@signature/ui": ["../../packages/ui/src"],
-      "@signature/ui/*": ["../../packages/ui/src/*"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@signature/shared": [
+        "../../packages/shared/src"
+      ],
+      "@signature/shared/*": [
+        "../../packages/shared/src/*"
+      ],
+      "@signature/ui": [
+        "../../packages/ui/src"
+      ],
+      "@signature/ui/*": [
+        "../../packages/ui/src/*"
+      ]
     },
-    "types": ["react-native", "jest"]
+    "types": [
+      "react-native",
+      "jest"
+    ]
   },
   "include": [
     "**/*.ts",
-    "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
+    "**/*.tsx"
   ],
   "exclude": [
     "node_modules",

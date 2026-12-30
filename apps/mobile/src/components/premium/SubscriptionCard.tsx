@@ -4,19 +4,18 @@ import React, { useMemo } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import {
-  Subscription,
-  SubscriptionPlan,
-  SubscriptionStatus,
-} from '@signature/shared/api';
+import type { BackendSubscription } from '@/types/backend.types';
 import { usePremium } from '@/hooks/usePremium';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
-import { PREMIUM_ANNUAL_PRICE, PREMIUM_MONTHLY_PRICE } from '@signature/shared/utils';
+import {
+  PREMIUM_ANNUAL_PRICE,
+  PREMIUM_MONTHLY_PRICE,
+} from '@signature/shared/utils';
 import { useThemeTokens } from '@signature/ui/theme';
 
 export interface SubscriptionCardProps {
-  subscription: Subscription;
+  subscription: BackendSubscription;
 }
 
 export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
@@ -59,14 +58,13 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
 
   const getStatusBadgeColor = () => {
     switch (subscription.status) {
-      case SubscriptionStatus.Active:
+      case 'active':
         return theme.colors.feedback.success;
-      case SubscriptionStatus.Trialing:
+      case 'trialing':
         return theme.colors.feedback.info;
-      case SubscriptionStatus.Canceled:
+      case 'canceled':
         return theme.colors.text.secondary;
-      case SubscriptionStatus.PastDue:
-      case SubscriptionStatus.Unpaid:
+      case 'past_due':
         return theme.colors.feedback.critical;
       default:
         return theme.colors.text.secondary;
@@ -75,29 +73,27 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
 
   const getStatusLabel = () => {
     switch (subscription.status) {
-      case SubscriptionStatus.Active:
+      case 'active':
         return 'Active';
-      case SubscriptionStatus.Trialing:
+      case 'trialing':
         return 'Free Trial';
-      case SubscriptionStatus.Canceled:
+      case 'canceled':
         return 'Canceled';
-      case SubscriptionStatus.PastDue:
+      case 'past_due':
         return 'Past Due';
-      case SubscriptionStatus.Unpaid:
-        return 'Unpaid';
       default:
         return 'Unknown';
     }
   };
 
   const getPlanPrice = () => {
-    return subscription.plan === SubscriptionPlan.Annual
+    return subscription.plan === 'annual'
       ? `$${PREMIUM_ANNUAL_PRICE}/year`
       : `$${PREMIUM_MONTHLY_PRICE}/month`;
   };
 
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
+  const formatDate = (dateValue: string) => {
+    return new Date(dateValue).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -108,8 +104,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
     <Card>
       <View style={styles.header}>
         <Text style={styles.planName}>
-          {subscription.plan === SubscriptionPlan.Annual ? 'Annual' : 'Monthly'}{' '}
-          Plan
+          {subscription.plan === 'annual' ? 'Annual' : 'Monthly'} Plan
         </Text>
         <View
           style={[
@@ -124,29 +119,29 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
       <Text style={styles.price}>{getPlanPrice()}</Text>
 
       <View style={styles.detailsContainer}>
-        {subscription.trialEnd && (
+        {subscription.status === 'trialing' && (
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Trial ends:</Text>
             <Text style={styles.detailValue}>
-              {formatDate(subscription.trialEnd)}
+              {formatDate(subscription.current_period_end)}
             </Text>
           </View>
         )}
 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>
-            {subscription.cancelAtPeriodEnd ? 'Access until:' : 'Renews on:'}
+            {subscription.cancel_at_period_end ? 'Access until:' : 'Renews on:'}
           </Text>
           <Text style={styles.detailValue}>
-            {formatDate(subscription.currentPeriodEnd)}
+            {formatDate(subscription.current_period_end)}
           </Text>
         </View>
       </View>
 
-      {subscription.cancelAtPeriodEnd ? (
+      {subscription.cancel_at_period_end ? (
         <Text style={styles.canceledText}>
           Your subscription will end on{' '}
-          {formatDate(subscription.currentPeriodEnd)}
+          {formatDate(subscription.current_period_end)}
         </Text>
       ) : (
         <Button

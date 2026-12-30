@@ -21,7 +21,7 @@ import { useSignaturesStore } from '@/store/signatures-store';
 import { useWallpaper } from '@/hooks/useWallpaper';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { usePremium } from '@/hooks/usePremium';
-import { shareImage } from '@signature/shared/api';
+import { shareImage } from '@/services/sharing/share-service';
 import { PaywallModal } from '@/components/premium/PaywallModal';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
 import {

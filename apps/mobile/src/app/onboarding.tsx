@@ -23,10 +23,10 @@ import {
 } from '@/components/onboarding/OnboardingIllustrations';
 import { PaginationDots } from '@/components/onboarding/PaginationDots';
 import { Button } from '@/components/ui/Button';
-import { asyncStorage } from '@signature/shared/api';
+import { asyncStorage } from '@/services/storage/async-storage';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
-import { STORAGE_KEYS } from '@signature/shared/utils';
+import { STORAGE_KEYS } from '@/utils/constants';
 import { colors } from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
@@ -92,7 +92,7 @@ export default function OnboardingScreen() {
       track(ANALYTICS_EVENTS.ONBOARDING_COMPLETED, {
         slides_viewed: currentIndex + 1,
       });
-      router.replace('/(tabs)');
+      router.replace('/(auth)/login');
     } catch (error) {
       console.error('Failed to save onboarding completion:', error);
     }
@@ -104,7 +104,7 @@ export default function OnboardingScreen() {
       track(ANALYTICS_EVENTS.ONBOARDING_SKIPPED, {
         slides_viewed: currentIndex + 1,
       });
-      router.replace('/(tabs)');
+      router.replace('/(auth)/login');
     } catch (error) {
       console.error('Failed to save onboarding skip:', error);
     }

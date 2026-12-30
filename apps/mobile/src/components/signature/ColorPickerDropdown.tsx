@@ -17,19 +17,7 @@ import Animated, {
 import { SignatureColor } from '@signature/shared/types';
 import { useThemeTokens } from '@signature/ui/theme';
 import { useHaptics } from '@/hooks/useHaptics';
-
-export interface ColorOption {
-  name: string;
-  value: SignatureColor;
-  hex: string;
-}
-
-const COLOR_OPTIONS: ColorOption[] = [
-  { name: 'Black', value: SignatureColor.Black, hex: '#000000' },
-  { name: 'Blue', value: SignatureColor.Blue, hex: '#2563EB' },
-  { name: 'Red', value: SignatureColor.Red, hex: '#DC2626' },
-  { name: 'Sage Green', value: SignatureColor.SageGreen, hex: '#8A9A5B' },
-];
+import { SIGNATURE_DROPDOWN_OPTIONS } from '@/constants/signature-colors';
 
 export interface ColorPickerDropdownProps {
   value: SignatureColor;
@@ -65,7 +53,8 @@ export const ColorPickerDropdown: React.FC<ColorPickerDropdownProps> = ({
   const haptics = useHaptics();
 
   const selectedOption =
-    COLOR_OPTIONS.find((opt) => opt.value === value) ?? COLOR_OPTIONS[0];
+    SIGNATURE_DROPDOWN_OPTIONS.find((opt) => opt.value === value) ??
+    SIGNATURE_DROPDOWN_OPTIONS[0];
 
   const handleOpen = () => {
     haptics.triggerLight();
@@ -98,7 +87,10 @@ export const ColorPickerDropdown: React.FC<ColorPickerDropdownProps> = ({
           <View
             style={[
               styles.swatch,
-              { backgroundColor: selectedOption?.hex ?? '#000000' },
+              {
+                backgroundColor:
+                  selectedOption?.hex ?? SIGNATURE_DROPDOWN_OPTIONS[0].hex,
+              },
               (selectedOption?.value === SignatureColor.White ||
                 selectedOption?.value === SignatureColor.SageGreen) &&
                 styles.swatchBorder,
@@ -124,7 +116,7 @@ export const ColorPickerDropdown: React.FC<ColorPickerDropdownProps> = ({
             exiting={FadeOut.duration(200)}
             style={styles.dropdown}
           >
-            {COLOR_OPTIONS.map((option, index) => {
+            {SIGNATURE_DROPDOWN_OPTIONS.map((option, index) => {
               const isSelected = option.value === value;
 
               return (

@@ -13,12 +13,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { PasswordStrength } from '@signature/shared/types';
 import { calculatePasswordStrength } from '@signature/shared/utils';
-import {
-  AUTH_COLORS,
-  AUTH_RADIUS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 
 export interface PasswordStrengthIndicatorProps {
   password: string;
@@ -30,22 +26,22 @@ const STRENGTH_CONFIG: Record<
   { color: string; label: string; progress: number }
 > = {
   weak: {
-    color: AUTH_COLORS.system.error,
+    color: tokens.colors.feedback.critical,
     label: 'Faible',
     progress: 0.25,
   },
   medium: {
-    color: AUTH_COLORS.system.warning,
+    color: tokens.colors.feedback.warning,
     label: 'Moyen',
     progress: 0.5,
   },
   strong: {
-    color: AUTH_COLORS.primary.base,
+    color: tokens.colors.brand.primary,
     label: 'Fort',
     progress: 0.75,
   },
   'very-strong': {
-    color: AUTH_COLORS.system.success,
+    color: tokens.colors.feedback.success,
     label: 'Très Fort',
     progress: 1,
   },
@@ -116,32 +112,34 @@ export const PasswordStrengthIndicator: React.FC<
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: AUTH_SPACING.xs,
+    marginTop: tokens.spacing.xs,
   },
   feedbackContainer: {
-    marginTop: AUTH_SPACING.xs,
+    marginTop: tokens.spacing.xs,
   },
   feedbackText: {
-    color: AUTH_COLORS.text.tertiary,
-    fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
-    marginTop: AUTH_SPACING.xs / 2,
+    color: tokens.colors.text.tertiary,
+    fontSize: typography.caption.fontSize,
+    lineHeight: typography.caption.lineHeight,
+    letterSpacing: typography.caption.letterSpacing,
+    marginTop: tokens.spacing.micro,
   },
   progressBar: {
-    borderRadius: AUTH_RADIUS.subtle,
+    borderRadius: tokens.radii.subtle,
     height: '100%',
   },
   progressBarContainer: {
-    backgroundColor: AUTH_COLORS.pearl.light,
-    borderRadius: AUTH_RADIUS.subtle,
+    backgroundColor: tokens.colors.surface.backgroundTint,
+    borderRadius: tokens.radii.subtle,
     height: 4,
     overflow: 'hidden',
     width: '100%',
   },
   strengthLabel: {
-    fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
+    fontSize: typography.caption.fontSize,
     fontWeight: '600',
-    lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
-    marginTop: AUTH_SPACING.xs / 2,
+    lineHeight: typography.caption.lineHeight,
+    letterSpacing: typography.caption.letterSpacing,
+    marginTop: tokens.spacing.micro,
   },
 });

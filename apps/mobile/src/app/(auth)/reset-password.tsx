@@ -16,11 +16,8 @@ import {
   LoadingOverlay,
   PasswordStrengthIndicator,
 } from '@/components/auth';
-import {
-  AUTH_COLORS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 import {
   validatePassword,
   validatePasswordConfirmation,
@@ -123,27 +120,27 @@ export default function ResetPasswordScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: AUTH_COLORS.background.light,
+    backgroundColor: tokens.colors.surface.background,
     flex: 1,
   },
   content: {
     flex: 1,
     justifyContent: 'center',
-    padding: AUTH_SPACING.lg,
+    padding: tokens.spacing.lg,
   },
   resetButton: {
-    marginTop: AUTH_SPACING.md,
+    marginTop: tokens.spacing.md,
   },
   subtitle: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.secondary,
-    marginBottom: AUTH_SPACING.lg,
+    ...typography.body,
+    color: tokens.colors.text.secondary,
+    marginBottom: tokens.spacing.lg,
     textAlign: 'center',
   },
   title: {
-    ...AUTH_TYPOGRAPHY.h1,
-    color: AUTH_COLORS.text.primary,
-    marginBottom: AUTH_SPACING.xs,
+    ...typography.h1,
+    color: tokens.colors.text.primary,
+    marginBottom: tokens.spacing.xs,
     textAlign: 'center',
   },
 });

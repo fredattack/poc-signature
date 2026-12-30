@@ -88,7 +88,7 @@ const createStyles = ({
       alignSelf: 'flex-start',
       borderRadius: tokens.radii.mild,
       paddingHorizontal: tokens.spacing.xs,
-      paddingVertical: tokens.spacing.xs / 2,
+      paddingVertical: tokens.spacing.micro,
     },
     badgeMedium: {
       paddingHorizontal: tokens.spacing.xs,
@@ -96,17 +96,21 @@ const createStyles = ({
     },
     badgeSmall: {
       paddingHorizontal: tokens.spacing.micro,
-      paddingVertical: 2,
+      paddingVertical: tokens.spacing.xxs,
     },
     text: {
       ...captionTypography,
       color: colors.text.inverse,
     },
     textMedium: {
-      fontSize: 13,
+      fontSize: tokens.typography.caption.fontSize,
+      lineHeight: tokens.typography.caption.lineHeight,
+      letterSpacing: tokens.typography.caption.letterSpacing,
     },
     textSmall: {
-      fontSize: 11,
+      fontSize: tokens.typography.legal.fontSize,
+      lineHeight: tokens.typography.legal.lineHeight,
+      letterSpacing: tokens.typography.legal.letterSpacing,
     },
   });
 };

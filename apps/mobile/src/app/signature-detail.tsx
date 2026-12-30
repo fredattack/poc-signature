@@ -24,8 +24,8 @@ import { BackgroundColorPicker } from '@/components/signature/BackgroundColorPic
 import { SignatureCanvas } from '@/components/signature/SignatureCanvas';
 import { useSignaturesStore } from '@/store/signatures-store';
 import { useAnalytics } from '@/hooks/useAnalytics';
-import { shareImage } from '@signature/shared/api';
-import { fileSystem } from '@signature/shared/api';
+import { shareImage } from '@/services/sharing/share-service';
+import { fileSystem } from '@/services/storage/file-system';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
 import { colors } from '@/constants/colors';
 import { typography } from '@/constants/typography';

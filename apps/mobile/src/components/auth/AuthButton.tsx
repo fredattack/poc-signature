@@ -15,14 +15,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 // import { LinearGradient } from 'expo-linear-gradient'; // Install with: npm install expo-linear-gradient
-import {
-  AUTH_COLORS,
-  AUTH_DIMENSIONS,
-  AUTH_RADIUS,
-  AUTH_SHADOWS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 
 export type AuthButtonVariant = 'primary' | 'secondary' | 'ghost';
 
@@ -104,10 +98,10 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
 
   const buttonHeight =
     variant === 'primary'
-      ? AUTH_DIMENSIONS.buttonHeight.large
+      ? tokens.layout.buttonHeight
       : variant === 'secondary'
-        ? AUTH_DIMENSIONS.buttonHeight.medium
-        : AUTH_DIMENSIONS.buttonHeight.small;
+        ? tokens.layout.buttonHeightSmall
+        : tokens.layout.touchTarget;
 
   const renderContent = () => {
     if (loading) {
@@ -115,8 +109,8 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
         <ActivityIndicator
           color={
             variant === 'primary'
-              ? AUTH_COLORS.text.inverse
-              : AUTH_COLORS.primary.base
+              ? tokens.colors.text.inverse
+              : tokens.colors.brand.primary
           }
         />
       );
@@ -166,7 +160,10 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
         >
           {/* TODO: Uncomment when expo-linear-gradient is installed
           <LinearGradient
-            colors={[AUTH_COLORS.primary.base, AUTH_COLORS.accent.base]}
+            colors={[
+              tokens.colors.brand.primary,
+              tokens.colors.brand.accent,
+            ]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={[styles.primaryButton, { height: buttonHeight }]}
@@ -216,42 +213,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    paddingHorizontal: AUTH_SPACING.md,
+    paddingHorizontal: tokens.spacing.md,
   },
   buttonText: {
-    fontSize: AUTH_TYPOGRAPHY.button.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.button.fontWeight,
-    lineHeight: AUTH_TYPOGRAPHY.button.lineHeight,
+    fontSize: typography.button.fontSize,
+    fontWeight: typography.button.fontWeight,
+    lineHeight: typography.button.lineHeight,
+    letterSpacing: typography.button.letterSpacing,
   },
   disabled: {
     opacity: 0.6,
   },
   ghostButton: {
     backgroundColor: 'transparent',
-    borderRadius: AUTH_RADIUS.mild,
+    borderRadius: tokens.radii.mild,
   },
   ghostText: {
-    color: AUTH_COLORS.primary.base,
+    color: tokens.colors.brand.primary,
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: AUTH_COLORS.primary.base, // Solid color until gradient is installed
-    borderRadius: AUTH_RADIUS.generous,
+    backgroundColor: tokens.colors.brand.primary, // Solid color until gradient is installed
+    borderRadius: tokens.radii.generous,
     flexDirection: 'row',
     justifyContent: 'center',
-    paddingHorizontal: AUTH_SPACING.md,
-    ...AUTH_SHADOWS.level3,
+    paddingHorizontal: tokens.spacing.md,
+    ...tokens.elevation.level3,
   },
   primaryText: {
-    color: AUTH_COLORS.text.inverse,
+    color: tokens.colors.text.inverse,
   },
   secondaryButton: {
-    backgroundColor: AUTH_COLORS.background.surface,
-    borderColor: AUTH_COLORS.border.light,
-    borderRadius: AUTH_RADIUS.regular,
+    backgroundColor: tokens.colors.surface.backgroundTint,
+    borderColor: tokens.colors.surface.backgroundShade,
+    borderRadius: tokens.radii.regular,
     borderWidth: 1,
   },
   secondaryText: {
-    color: AUTH_COLORS.primary.base,
+    color: tokens.colors.brand.primary,
   },
 });

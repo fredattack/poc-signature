@@ -1,0 +1,28 @@
+export const AUTH_ERROR_MESSAGES = {
+  fr: {
+    network: 'Erreur de connexion. Vérifiez votre internet.',
+    unauthorized: 'Email ou mot de passe incorrect',
+    email_taken: 'Cet email est déjà utilisé',
+    invalid_token: 'Token invalide ou expiré',
+    mfa_required: 'Code MFA requis',
+    mfa_invalid: 'Code MFA invalide',
+    server_error: 'Erreur serveur. Réessayez plus tard.',
+    validation_failed: 'Vérifiez les champs du formulaire',
+    password_mismatch: 'Les mots de passe ne correspondent pas',
+    weak_password: 'Le mot de passe est trop faible',
+    invalid_email: 'Email invalide',
+  },
+  en: {
+    network: 'Connection error. Check your internet.',
+    unauthorized: 'Invalid email or password',
+    email_taken: 'This email is already in use',
+    invalid_token: 'Invalid or expired token',
+    mfa_required: 'MFA code required',
+    mfa_invalid: 'Invalid MFA code',
+    server_error: 'Server error. Try again later.',
+    validation_failed: 'Check form fields',
+    password_mismatch: 'Passwords do not match',
+    weak_password: 'Password is too weak',
+    invalid_email: 'Invalid email',
+  },
+} as const;

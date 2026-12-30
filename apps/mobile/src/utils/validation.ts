@@ -6,7 +6,7 @@
  */
 
 import { PasswordStrength, PasswordStrengthResult } from '../types/auth.types';
-import { AUTH_ERROR_MESSAGES } from '../constants/auth-design';
+import { AUTH_ERROR_MESSAGES } from '../constants/auth-messages';
 
 // ============================================================================
 // EMAIL VALIDATION

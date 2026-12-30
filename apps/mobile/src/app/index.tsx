@@ -1,34 +1,48 @@
-// Initial route handler - checks onboarding status and redirects
+// Initial route handler - checks onboarding status and auth, then redirects
 
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { asyncStorage } from '@signature/shared/api';
-import { STORAGE_KEYS } from '@signature/shared/utils';
+import { STORAGE_KEYS, getItem } from '@signature/shared/utils';
 import { colors } from '@/constants/colors';
+import { hydrateAuthStore, useAuthStore } from '@/store/authStore';
 
 export default function Index() {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   useEffect(() => {
-    void checkOnboardingStatus();
+    void checkInitialRoute();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const checkOnboardingStatus = async () => {
+  const checkInitialRoute = async () => {
     try {
-      const hasCompletedOnboarding = await asyncStorage.get<boolean>(
-        STORAGE_KEYS.ONBOARDING_COMPLETED
-      );
+      // First, hydrate auth store from persisted storage
+      await hydrateAuthStore();
 
-      if (hasCompletedOnboarding) {
-        router.replace('/(tabs)');
-      } else {
+      // Check onboarding status
+      const hasCompletedOnboarding =
+        (await getItem(STORAGE_KEYS.ONBOARDING_COMPLETED)) === 'true';
+
+      if (!hasCompletedOnboarding) {
+        // User hasn't completed onboarding
         router.replace('/onboarding');
+      } else {
+        // Onboarding completed - check authentication
+        const currentAuthState = useAuthStore.getState().isAuthenticated;
+
+        if (currentAuthState) {
+          // User is authenticated
+          router.replace('/(tabs)');
+        } else {
+          // User is not authenticated
+          router.replace('/(auth)/login');
+        }
       }
     } catch (error) {
-      console.error('Failed to check onboarding status:', error);
+      console.error('Failed to check initial route:', error);
       // Default to onboarding on error
       router.replace('/onboarding');
     } finally {

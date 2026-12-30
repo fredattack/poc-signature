@@ -10,11 +10,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/authStore';
 import { LoadingOverlay } from '@/components/auth';
-import {
-  AUTH_COLORS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 import { OAuthProvider } from '@signature/shared/types';
 
 export default function OAuthCallbackScreen() {
@@ -106,41 +103,41 @@ export default function OAuthCallbackScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: AUTH_COLORS.background.light,
+    backgroundColor: tokens.colors.surface.background,
     flex: 1,
   },
   content: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    padding: AUTH_SPACING.lg,
+    padding: tokens.spacing.lg,
   },
   errorText: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.system.error,
-    marginBottom: AUTH_SPACING.md,
+    ...typography.body,
+    color: tokens.colors.feedback.critical,
+    marginBottom: tokens.spacing.md,
     textAlign: 'center',
   },
   errorTitle: {
-    ...AUTH_TYPOGRAPHY.h2,
-    color: AUTH_COLORS.system.error,
-    marginBottom: AUTH_SPACING.xs,
+    ...typography.h2,
+    color: tokens.colors.feedback.critical,
+    marginBottom: tokens.spacing.xs,
     textAlign: 'center',
   },
   redirectText: {
-    ...AUTH_TYPOGRAPHY.bodySmall,
-    color: AUTH_COLORS.text.tertiary,
+    ...typography.bodySmall,
+    color: tokens.colors.text.tertiary,
     textAlign: 'center',
   },
   subtitle: {
-    ...AUTH_TYPOGRAPHY.body,
-    color: AUTH_COLORS.text.secondary,
+    ...typography.body,
+    color: tokens.colors.text.secondary,
     textAlign: 'center',
   },
   title: {
-    ...AUTH_TYPOGRAPHY.h1,
-    color: AUTH_COLORS.text.primary,
-    marginBottom: AUTH_SPACING.xs,
+    ...typography.h1,
+    color: tokens.colors.text.primary,
+    marginBottom: tokens.spacing.xs,
     textAlign: 'center',
   },
 });

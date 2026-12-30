@@ -4,18 +4,12 @@ import React, { useMemo } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SignatureColor } from '@signature/shared/types';
 import { useThemeTokens } from '@signature/ui/theme';
+import { SIGNATURE_PICKER_OPTIONS } from '@/constants/signature-colors';
 
 export interface ColorPickerProps {
   selectedColor: SignatureColor;
   onColorSelect: (color: SignatureColor) => void;
 }
-
-const colorOptions = [
-  { value: SignatureColor.Black, displayColor: '#000000' },
-  { value: SignatureColor.Blue, displayColor: '#2563EB' },
-  { value: SignatureColor.Red, displayColor: '#DC2626' },
-  { value: SignatureColor.White, displayColor: '#FFFFFF' },
-];
 
 export const ColorPicker: React.FC<ColorPickerProps> = ({
   selectedColor,
@@ -39,7 +33,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
 
   return (
     <View style={styles.container}>
-      {colorOptions.map((option) => (
+      {SIGNATURE_PICKER_OPTIONS.map((option) => (
         <TouchableOpacity
           key={option.value}
           style={[

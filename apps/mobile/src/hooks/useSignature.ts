@@ -11,7 +11,7 @@ import {
   SyncStatus,
 } from '@signature/shared/types';
 import { useSignaturesStore } from '@/store/signatures-store';
-import { fileSystem } from '@signature/shared/api';
+import { fileSystem } from '@/services/storage/file-system';
 import { useLocation } from './useLocation';
 import { useAnalytics } from './useAnalytics';
 import {

@@ -34,18 +34,24 @@ export const Toggle: React.FC<ToggleProps> = ({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const haptics = useHaptics();
 
-  const translateX = useRef(new Animated.Value(value ? 20 : 0)).current;
+  const toggleTravel =
+    theme.tokens.layout.touchTarget -
+    theme.tokens.layout.toggleThumb -
+    theme.tokens.spacing.xxs * 2;
+  const translateX = useRef(
+    new Animated.Value(value ? toggleTravel : 0)
+  ).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   // Animate thumb position on value change
   useEffect(() => {
     Animated.spring(translateX, {
-      toValue: value ? 20 : 0,
+      toValue: value ? toggleTravel : 0,
       useNativeDriver: true,
       tension: 50,
       friction: 7,
     }).start();
-  }, [value, translateX]);
+  }, [value, toggleTravel, translateX]);
 
   const handlePress = () => {
     if (disabled) {
@@ -140,18 +146,18 @@ const createStyles = ({
     },
     thumb: {
       backgroundColor: colors.surface.card,
-      borderRadius: 10,
-      height: 20,
-      width: 20,
+      borderRadius: tokens.layout.toggleThumb / 2,
+      height: tokens.layout.toggleThumb,
+      width: tokens.layout.toggleThumb,
       ...tokens.elevation.level1,
     },
     track: {
       backgroundColor: colors.text.tertiary,
-      borderRadius: 12,
-      height: 24,
+      borderRadius: tokens.layout.toggleTrack / 2,
+      height: tokens.layout.toggleTrack,
       justifyContent: 'center',
-      paddingHorizontal: 2,
-      width: 44,
+      paddingHorizontal: tokens.spacing.xxs,
+      width: tokens.layout.touchTarget,
     },
     trackActive: {
       backgroundColor: colors.brand.primary,

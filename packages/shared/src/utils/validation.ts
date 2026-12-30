@@ -6,7 +6,7 @@
  */
 
 import { PasswordStrength, PasswordStrengthResult } from '../types/auth.types';
-import { AUTH_ERROR_MESSAGES } from '../constants/auth-design';
+
 
 // ============================================================================
 // EMAIL VALIDATION
@@ -19,14 +19,14 @@ import { AUTH_ERROR_MESSAGES } from '../constants/auth-design';
  */
 export const validateEmail = (email: string): string | null => {
   if (!email || email.trim() === '') {
-    return AUTH_ERROR_MESSAGES.fr.invalid_email;
+    return 'Email invalide';
   }
 
   // RFC 5322 compliant email regex (simplified)
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(email)) {
-    return AUTH_ERROR_MESSAGES.fr.invalid_email;
+    return 'Email invalide';
   }
 
   // Additional checks
@@ -178,7 +178,7 @@ export const validatePasswordConfirmation = (
   }
 
   if (password !== confirmation) {
-    return AUTH_ERROR_MESSAGES.fr.password_mismatch;
+    return 'Les mots de passe ne correspondent pas';
   }
 
   return null;

@@ -11,11 +11,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import {
-  AUTH_COLORS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 
 export interface LoadingOverlayProps {
   visible: boolean;
@@ -66,7 +63,10 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
     >
       <Animated.View style={[styles.overlay, animatedStyle]}>
         <View style={styles.container}>
-          <ActivityIndicator size="large" color={AUTH_COLORS.primary.base} />
+          <ActivityIndicator
+            size="large"
+            color={tokens.colors.brand.primary}
+          />
           {message && <Text style={styles.message}>{message}</Text>}
         </View>
       </Animated.View>
@@ -77,16 +77,17 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: AUTH_COLORS.background.light,
-    borderRadius: 16,
-    padding: AUTH_SPACING.lg,
+    backgroundColor: tokens.colors.surface.card,
+    borderRadius: tokens.radii.generous,
+    padding: tokens.spacing.lg,
   },
   message: {
-    color: AUTH_COLORS.text.primary,
-    fontSize: AUTH_TYPOGRAPHY.body.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.body.fontWeight,
-    lineHeight: AUTH_TYPOGRAPHY.body.lineHeight,
-    marginTop: AUTH_SPACING.md,
+    color: tokens.colors.text.primary,
+    fontSize: typography.body.fontSize,
+    fontWeight: typography.body.fontWeight,
+    lineHeight: typography.body.lineHeight,
+    letterSpacing: typography.body.letterSpacing,
+    marginTop: tokens.spacing.md,
     textAlign: 'center',
   },
   overlay: {

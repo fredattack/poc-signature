@@ -19,14 +19,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { OAuthProvider } from '@signature/shared/types';
-import {
-  AUTH_COLORS,
-  AUTH_DIMENSIONS,
-  AUTH_RADIUS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
 import { Icon, IconName } from '@/components/ui/Icon';
+import { OAUTH_BRAND_COLORS } from '@/constants/oauth-brands';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 
 export interface OAuthButtonProps {
   provider: OAuthProvider;
@@ -42,34 +38,36 @@ const PROVIDER_CONFIG: Record<
   google: {
     name: 'Google',
     icon: 'google-logo',
-    color: '#4285F4',
+    color: OAUTH_BRAND_COLORS.google,
   },
   apple: {
     name: 'Apple',
     icon: 'apple-logo',
-    color: '#000000',
+    color: OAUTH_BRAND_COLORS.apple,
   },
   facebook: {
     name: 'Facebook',
     icon: 'facebook-logo',
-    color: '#1877F2',
+    color: OAUTH_BRAND_COLORS.facebook,
   },
   twitter: {
     name: 'Twitter',
     icon: 'twitter-logo',
-    color: '#1DA1F2',
+    color: OAUTH_BRAND_COLORS.twitter,
   },
   instagram: {
     name: 'Instagram',
     icon: 'instagram-logo',
-    color: '#E4405F',
+    color: OAUTH_BRAND_COLORS.instagram,
   },
   tiktok: {
     name: 'TikTok',
     icon: 'tiktok-logo',
-    color: '#000000',
+    color: OAUTH_BRAND_COLORS.tiktok,
   },
 };
+
+const OAUTH_ICON_SIZE = 20;
 
 /**
  * OAuthButton - OAuth provider authentication button
@@ -138,13 +136,13 @@ export const OAuthButton: React.FC<OAuthButtonProps> = ({
         ]}
       >
         {loading ? (
-          <ActivityIndicator color={AUTH_COLORS.primary.base} />
+          <ActivityIndicator color={tokens.colors.brand.primary} />
         ) : (
           <>
             <View style={styles.iconContainer}>
               <Icon
                 name={config.icon}
-                size={AUTH_DIMENSIONS.oauthIconSize}
+                size={OAUTH_ICON_SIZE}
                 color={config.color}
               />
             </View>
@@ -159,14 +157,14 @@ export const OAuthButton: React.FC<OAuthButtonProps> = ({
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
-    backgroundColor: AUTH_COLORS.background.surface,
-    borderColor: AUTH_COLORS.border.light,
-    borderRadius: AUTH_RADIUS.regular,
+    backgroundColor: tokens.colors.surface.backgroundTint,
+    borderColor: tokens.colors.surface.backgroundShade,
+    borderRadius: tokens.radii.regular,
     borderWidth: 1,
     flexDirection: 'row',
-    height: AUTH_DIMENSIONS.oauthButtonHeight,
+    height: tokens.layout.buttonHeightSmall,
     justifyContent: 'center',
-    paddingHorizontal: AUTH_SPACING.md,
+    paddingHorizontal: tokens.spacing.md,
   },
   disabled: {
     opacity: 0.6,
@@ -174,13 +172,14 @@ const styles = StyleSheet.create({
   iconContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: AUTH_SPACING.sm,
-    width: AUTH_DIMENSIONS.oauthIconSize,
+    marginRight: tokens.spacing.sm,
+    width: OAUTH_ICON_SIZE,
   },
   text: {
-    color: AUTH_COLORS.text.primary,
-    fontSize: AUTH_TYPOGRAPHY.button.fontSize,
+    color: tokens.colors.text.primary,
+    fontSize: typography.button.fontSize,
     fontWeight: '600',
-    lineHeight: AUTH_TYPOGRAPHY.button.lineHeight,
+    lineHeight: typography.button.lineHeight,
+    letterSpacing: typography.button.letterSpacing,
   },
 });

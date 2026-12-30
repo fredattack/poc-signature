@@ -1,18 +1,22 @@
-// Manual signature sync service
+/**
+ * Signature Sync Service
+ *
+ * Handles synchronization between local signatures and the cloud backend.
+ * Uses individual API calls (no batch sync) for each signature.
+ */
 
 import {
   Signature,
   SignatureStatus,
   SyncStatus,
 } from '@signature/shared/types';
-import { signaturesApi } from '../api/signatures';
+import { BackendSignature, signaturesApi } from '@signature/shared/api';
 import { asyncStorage } from '../storage/async-storage';
 import { STORAGE_KEYS } from '@signature/shared/utils';
 
-export interface SyncQueueItem {
-  signature: Signature;
-  operation: 'create' | 'update' | 'delete';
-}
+// ============================================================================
+// TYPES
+// ============================================================================
 
 export interface SyncResult {
   success: boolean;
@@ -21,9 +25,57 @@ export interface SyncResult {
   failedSignatures: string[];
 }
 
+// ============================================================================
+// MAPPERS
+// ============================================================================
+
+/**
+ * Convert local Signature to API request format
+ */
+function signatureToApiRequest(signature: Signature): {
+  name: string;
+  description?: string;
+  image: File | Blob;
+} {
+  // Create a file-like object for React Native
+  const imageFile = {
+    uri: signature.signatureImagePath,
+    type: 'image/png',
+    name: `signature_${signature.id}.png`,
+  } as unknown as File;
+
+  return {
+    name: signature.celebrityName,
+    description: `Captured on ${signature.capturedAt.toISOString()}`,
+    image: imageFile,
+  };
+}
+
+/**
+ * Convert BackendSignature to local Signature format
+ */
+export function mapBackendToLocal(
+  backend: BackendSignature
+): Partial<Signature> {
+  return {
+    id: backend.id,
+    userId: backend.user_id,
+    celebrityName: backend.name,
+    signatureImagePath: backend.image_path,
+    cloudImageUrl: backend.image_url,
+    capturedAt: new Date(backend.created_at),
+    syncStatus: SyncStatus.Synced,
+    status: SignatureStatus.Active,
+  };
+}
+
+// ============================================================================
+// SYNC SERVICE
+// ============================================================================
+
 /**
  * Manual sync service for signatures
- * Implements queue-based sync with retry logic
+ * Implements individual sync with retry logic
  */
 class SignatureSyncService {
   /**
@@ -38,9 +90,12 @@ class SignatureSyncService {
   }
 
   /**
-   * Sync all pending signatures to cloud
+   * Sync all pending signatures to cloud (one by one)
    */
-  async syncPending(signatures: Signature[]): Promise<SyncResult> {
+  async syncPending(
+    signatures: Signature[],
+    userId?: string
+  ): Promise<SyncResult> {
     const pendingSignatures = this.getPendingSync(signatures);
 
     if (pendingSignatures.length === 0) {
@@ -52,39 +107,43 @@ class SignatureSyncService {
       };
     }
 
-    try {
-      // Batch sync to backend
-      const response = await signaturesApi.batchSync(pendingSignatures);
+    const synced: string[] = [];
+    const failed: string[] = [];
 
-      if (response.error) {
-        return {
-          success: false,
-          syncedCount: 0,
-          failedCount: pendingSignatures.length,
-          failedSignatures: pendingSignatures.map((s) => s.id),
-        };
+    // Sync each signature individually
+    for (const signature of pendingSignatures) {
+      try {
+        const request = signatureToApiRequest(signature);
+        const effectiveUserId = userId ?? signature.userId ?? '';
+
+        const response = await signaturesApi.create(request, effectiveUserId);
+
+        if (response.success && response.data) {
+          synced.push(signature.id);
+        } else {
+          console.error(
+            `Failed to sync signature ${signature.id}:`,
+            response.error
+          );
+          failed.push(signature.id);
+        }
+      } catch (error) {
+        console.error(`Error syncing signature ${signature.id}:`, error);
+        failed.push(signature.id);
       }
-
-      const { synced, failed } = response.data!;
-
-      // Save last sync timestamp
-      await this.saveLastSyncTime();
-
-      return {
-        success: failed.length === 0,
-        syncedCount: synced.length,
-        failedCount: failed.length,
-        failedSignatures: failed,
-      };
-    } catch (error) {
-      console.error('Sync error:', error);
-      return {
-        success: false,
-        syncedCount: 0,
-        failedCount: pendingSignatures.length,
-        failedSignatures: pendingSignatures.map((s) => s.id),
-      };
     }
+
+    // Save last sync timestamp if any succeeded
+    if (synced.length > 0) {
+      await this.saveLastSyncTime();
+    }
+
+    return {
+      success: failed.length === 0,
+      syncedCount: synced.length,
+      failedCount: failed.length,
+      failedSignatures: failed,
+    };
   }
 
   /**
@@ -139,27 +198,48 @@ class SignatureSyncService {
     try {
       const response = await signaturesApi.getAll();
 
-      if (response.error ?? !response.data) {
+      if (!response.success || !response.data) {
         console.error('Failed to pull from cloud:', response.error);
         return localSignatures;
       }
 
-      const cloudSignatures = response.data;
+      // Get signatures from paginated response
+      const cloudSignatures = response.data.data;
 
       // Simple merge strategy: cloud wins for conflicts
       const mergedMap = new Map<string, Signature>();
 
-      // Add local signatures
+      // Add local signatures first
       localSignatures.forEach((sig) => {
         mergedMap.set(sig.id, sig);
       });
 
-      // Override with cloud signatures
-      cloudSignatures.forEach((sig) => {
-        mergedMap.set(sig.id, {
-          ...sig,
-          syncStatus: SyncStatus.Synced,
-        });
+      // Override with cloud signatures (they're the source of truth)
+      cloudSignatures.forEach((backendSig) => {
+        const localSig = mergedMap.get(backendSig.id);
+        const mapped = mapBackendToLocal(backendSig);
+
+        if (localSig) {
+          // Merge: keep local fields that don't exist in backend
+          mergedMap.set(backendSig.id, {
+            ...localSig,
+            ...mapped,
+            syncStatus: SyncStatus.Synced,
+          } as Signature);
+        } else {
+          // New signature from cloud - need to provide required fields
+          mergedMap.set(backendSig.id, {
+            id: backendSig.id,
+            userId: backendSig.user_id,
+            celebrityName: backendSig.name,
+            signatureImagePath: backendSig.image_path,
+            signatureColor: 'black' as const, // Default, backend doesn't store this
+            capturedAt: new Date(backendSig.created_at),
+            cloudImageUrl: backendSig.image_url,
+            syncStatus: SyncStatus.Synced,
+            status: SignatureStatus.Active,
+          } as unknown as Signature);
+        }
       });
 
       return Array.from(mergedMap.values());

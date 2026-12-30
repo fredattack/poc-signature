@@ -15,13 +15,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
-import {
-  AUTH_COLORS,
-  AUTH_RADIUS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
 import { Icon } from '@/components/ui/Icon';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 
 export interface ErrorMessageProps {
   message: string;
@@ -111,7 +107,11 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
           accessibilityLabel={message}
         >
           <Animated.View style={[styles.errorBanner, animatedStyle]}>
-            <Icon name="warning" size={20} color={AUTH_COLORS.text.inverse} />
+            <Icon
+              name="warning"
+              size={20}
+              color={tokens.colors.text.inverse}
+            />
             <Text style={styles.message} numberOfLines={2}>
               {message}
             </Text>
@@ -121,7 +121,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Dismiss error"
             >
-              <Icon name="x" size={20} color={AUTH_COLORS.text.inverse} />
+              <Icon name="x" size={20} color={tokens.colors.text.inverse} />
             </Pressable>
           </Animated.View>
         </Pressable>
@@ -133,35 +133,33 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
 const styles = StyleSheet.create({
   closeButton: {
     alignItems: 'center',
-    height: 32,
+    height: tokens.layout.iconButtonSmall,
     justifyContent: 'center',
-    width: 32,
+    width: tokens.layout.iconButtonSmall,
   },
   container: {
-    left: AUTH_SPACING.sm,
+    left: tokens.spacing.sm,
     position: 'absolute',
-    right: AUTH_SPACING.sm,
-    top: AUTH_SPACING.lg,
+    right: tokens.spacing.sm,
+    top: tokens.spacing.lg,
     zIndex: 9999,
   },
   errorBanner: {
     alignItems: 'center',
-    backgroundColor: AUTH_COLORS.system.error,
-    borderRadius: AUTH_RADIUS.regular,
+    backgroundColor: tokens.colors.feedback.critical,
+    borderRadius: tokens.radii.regular,
     flexDirection: 'row',
-    padding: AUTH_SPACING.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
+    padding: tokens.spacing.md,
+    ...tokens.elevation.level2,
   },
   message: {
-    color: AUTH_COLORS.text.inverse,
+    color: tokens.colors.text.inverse,
     flex: 1,
-    fontSize: AUTH_TYPOGRAPHY.bodySmall.fontSize,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '500',
-    lineHeight: AUTH_TYPOGRAPHY.bodySmall.lineHeight,
-    marginLeft: AUTH_SPACING.sm,
-    marginRight: AUTH_SPACING.xs,
+    lineHeight: typography.bodySmall.lineHeight,
+    letterSpacing: typography.bodySmall.letterSpacing,
+    marginLeft: tokens.spacing.sm,
+    marginRight: tokens.spacing.xs,
   },
 });

@@ -10,7 +10,10 @@ import {
   PaginatedResponse,
   PaginationParams,
 } from '@signature/shared/types';
-import { BackendFeedback, CreateFeedbackRequest } from '@signature/shared/types';
+import {
+  BackendFeedback,
+  CreateFeedbackRequest,
+} from '@signature/shared/types';
 
 // ============================================================================
 // FEEDBACK API SERVICE

@@ -4,8 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { asyncStorage } from '@signature/shared/api';
-import { STORAGE_KEYS } from '@signature/shared/utils';
+import { asyncStorage } from '@/services/storage/async-storage';
+import { STORAGE_KEYS } from '@/utils/constants';
 import { useThemeTokens } from '@signature/ui/theme';
 
 export interface ConsentModalProps {

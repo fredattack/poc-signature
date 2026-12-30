@@ -2,11 +2,11 @@
 
 import { useCallback, useState } from 'react';
 import { useSignaturesStore } from '@/store/signatures-store';
-import { useAuthStore } from '@/store/auth-store';
+import { useAuthStore } from '@/store/authStore';
 import {
   signatureSyncService,
   SyncResult,
-} from '@signature/shared/api';
+} from '@/services/sync/signature-sync';
 import { SyncStatus } from '@signature/shared/types';
 import { useAnalytics } from './useAnalytics';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';

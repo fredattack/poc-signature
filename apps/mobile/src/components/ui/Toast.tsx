@@ -158,7 +158,7 @@ const createStyles = ({
       paddingVertical: tokens.spacing.sm,
       position: 'absolute',
       right: tokens.spacing.sm,
-      top: 50,
+      top: tokens.layout.toastOffset,
       zIndex: 1000,
       ...tokens.elevation.level2,
     },

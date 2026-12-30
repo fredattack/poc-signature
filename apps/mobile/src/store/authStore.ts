@@ -13,7 +13,11 @@ import {
   RegisterData,
 } from '@signature/shared/types';
 import { authApi } from '@signature/shared/api';
-import { getMFASessionToken, getTokens, removeTokens } from '@signature/shared/utils';
+import {
+  getMFASessionToken,
+  getTokens,
+  removeTokens,
+} from '@signature/shared/utils';
 
 // ============================================================================
 // AUTH STORE

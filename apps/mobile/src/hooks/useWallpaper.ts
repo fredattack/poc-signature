@@ -10,7 +10,7 @@ import {
   WallpaperResolution,
 } from '@signature/shared/types';
 import { Signature } from '@signature/shared/types';
-import { fileSystem as _fileSystem } from '@signature/shared/api';
+import { fileSystem as _fileSystem } from '@/services/storage/file-system';
 import { useAnalytics } from './useAnalytics';
 import { requestPhotoLibraryPermission } from '@signature/shared/utils';
 import { WALLPAPER_GENERATION_TIMEOUT as _WALLPAPER_GENERATION_TIMEOUT } from '@signature/shared/utils';

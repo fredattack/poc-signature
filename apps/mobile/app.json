@@ -3,6 +3,7 @@
     "name": "SignatureApp",
     "slug": "signature-app",
     "version": "0.1.0",
+    "entryPoint": "./index.js",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",

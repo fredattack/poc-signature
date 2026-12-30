@@ -12,14 +12,8 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import {
-  AUTH_COLORS,
-  AUTH_DIMENSIONS,
-  AUTH_RADIUS,
-  AUTH_SHADOWS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 
 export interface MFACodeInputProps {
   value: string;
@@ -161,44 +155,47 @@ export const MFACodeInput: React.FC<MFACodeInputProps> = ({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    marginVertical: AUTH_SPACING.md,
+    marginVertical: tokens.spacing.md,
   },
   digitBox: {
     alignItems: 'center',
-    backgroundColor: AUTH_COLORS.background.surface,
-    borderColor: AUTH_COLORS.border.light,
-    borderRadius: AUTH_RADIUS.regular,
+    backgroundColor: tokens.colors.surface.card,
+    borderColor: tokens.colors.surface.backgroundShade,
+    borderRadius: tokens.radii.regular,
     borderWidth: 2,
-    height: AUTH_DIMENSIONS.mfaCodeDigitSize,
+    height: tokens.layout.buttonHeight,
     justifyContent: 'center',
-    width: AUTH_DIMENSIONS.mfaCodeDigitSize,
-    ...AUTH_SHADOWS.level1,
+    width: tokens.layout.buttonHeight,
+    ...tokens.elevation.level1,
   },
   digitBoxActive: {
-    borderColor: AUTH_COLORS.primary.base,
-    ...AUTH_SHADOWS.level2,
+    borderColor: tokens.colors.brand.primary,
+    ...tokens.elevation.level2,
   },
   digitBoxError: {
-    borderColor: AUTH_COLORS.system.error,
+    borderColor: tokens.colors.feedback.critical,
   },
   digitText: {
-    color: AUTH_COLORS.text.primary,
-    fontSize: 28,
+    color: tokens.colors.text.primary,
+    fontSize: tokens.typography.displayM.fontSize,
     fontWeight: '700',
+    lineHeight: tokens.typography.displayM.lineHeight,
+    letterSpacing: tokens.typography.displayM.letterSpacing,
   },
   digitTextEmpty: {
-    color: AUTH_COLORS.text.tertiary,
+    color: tokens.colors.text.tertiary,
   },
   digitsContainer: {
     flexDirection: 'row',
-    gap: AUTH_DIMENSIONS.mfaCodeDigitSpacing,
+    gap: tokens.spacing.xs,
   },
   errorText: {
-    color: AUTH_COLORS.system.error,
-    fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.caption.fontWeight,
-    lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
-    marginTop: AUTH_SPACING.sm,
+    color: tokens.colors.feedback.critical,
+    fontSize: typography.caption.fontSize,
+    fontWeight: typography.caption.fontWeight,
+    lineHeight: typography.caption.lineHeight,
+    letterSpacing: typography.caption.letterSpacing,
+    marginTop: tokens.spacing.sm,
     textAlign: 'center',
   },
   hiddenInput: {

@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { ScreenTracker } from '@/components/analytics/ScreenTracker';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
-import { fileSystem } from '@signature/shared/api';
+import { fileSystem } from '@/services/storage/file-system';
 import { ThemeProvider, useThemeTokens } from '@signature/ui/theme';
 
 // Create QueryClient instance
@@ -22,58 +23,60 @@ function RootLayoutContent() {
   const { mode } = useThemeTokens();
 
   return (
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <AnalyticsProvider>
-          <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
-          <ScreenTracker />
-          <Stack>
-            <Stack.Screen name="index" options={{ headerShown: false }} />
-            <Stack.Screen
-              name="onboarding"
-              options={{
-                headerShown: false,
-                gestureEnabled: false,
-              }}
-            />
-            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen
-              name="signature-canvas"
-              options={{
-                headerShown: false,
-              }}
-            />
-            <Stack.Screen
-              name="signature-detail"
-              options={{
-                headerShown: false,
-              }}
-            />
-            <Stack.Screen
-              name="wallpaper-editor"
-              options={{
-                headerShown: false,
-                presentation: 'modal',
-              }}
-            />
-            <Stack.Screen
-              name="premium"
-              options={{
-                headerShown: false,
-              }}
-            />
-            <Stack.Screen
-              name="theme-sandbox"
-              options={{
-                title: 'Design Tokens',
-                presentation: 'card',
-              }}
-            />
-          </Stack>
-        </AnalyticsProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <AnalyticsProvider>
+            <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+            <ScreenTracker />
+            <Stack>
+              <Stack.Screen name="index" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="onboarding"
+                options={{
+                  headerShown: false,
+                  gestureEnabled: false,
+                }}
+              />
+              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="signature-canvas"
+                options={{
+                  headerShown: false,
+                }}
+              />
+              <Stack.Screen
+                name="signature-detail"
+                options={{
+                  headerShown: false,
+                }}
+              />
+              <Stack.Screen
+                name="wallpaper-editor"
+                options={{
+                  headerShown: false,
+                  presentation: 'modal',
+                }}
+              />
+              <Stack.Screen
+                name="premium"
+                options={{
+                  headerShown: false,
+                }}
+              />
+              <Stack.Screen
+                name="theme-sandbox"
+                options={{
+                  title: 'Design Tokens',
+                  presentation: 'card',
+                }}
+              />
+            </Stack>
+          </AnalyticsProvider>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </GestureHandlerRootView>
   );
 }
 

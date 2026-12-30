@@ -16,20 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useThemeTokens } from '@signature/ui/theme';
 import { useHaptics } from '@/hooks/useHaptics';
-
-export interface BackgroundColorOption {
-  name: string;
-  value: string;
-}
-
-const BACKGROUND_COLOR_OPTIONS: BackgroundColorOption[] = [
-  { name: 'Pearl (Default)', value: '#E6E6E6' },
-  { name: 'White', value: '#FFFFFF' },
-  { name: 'Sage', value: '#8A9A5B' },
-  { name: 'Beige', value: '#D4C5B9' },
-  { name: 'Light Blue', value: '#A8C5DA' },
-  { name: 'Black', value: '#000000' },
-];
+import { SIGNATURE_BACKGROUND_OPTIONS } from '@/constants/signature-colors';
 
 export interface BackgroundColorPickerProps {
   value?: string;
@@ -50,7 +37,7 @@ export const BackgroundColorPicker: React.FC<BackgroundColorPickerProps> = ({
   const defaultBackgroundColor = theme.colors.surface.background;
   const currentValue = value ?? defaultBackgroundColor;
 
-  const selectedOption = BACKGROUND_COLOR_OPTIONS.find(
+  const selectedOption = SIGNATURE_BACKGROUND_OPTIONS.find(
     (opt) => opt.value === currentValue
   );
 
@@ -109,7 +96,7 @@ export const BackgroundColorPicker: React.FC<BackgroundColorPickerProps> = ({
             exiting={FadeOut.duration(200)}
             style={styles.dropdown}
           >
-            {BACKGROUND_COLOR_OPTIONS.map((option, index) => {
+            {SIGNATURE_BACKGROUND_OPTIONS.map((option, index) => {
               const isSelected = option.value === currentValue;
 
               return (

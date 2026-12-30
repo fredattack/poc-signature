@@ -22,15 +22,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import {
-  AUTH_COLORS,
-  AUTH_DIMENSIONS,
-  AUTH_RADIUS,
-  AUTH_SHADOWS,
-  AUTH_SPACING,
-  AUTH_TYPOGRAPHY,
-} from '@/constants/auth-design';
 import { Icon } from '@/components/ui/Icon';
+import { typography } from '@/constants/typography';
+import { tokens } from '@/theme/tokens';
 
 export interface AuthInputProps extends Omit<TextInputProps, 'onChange'> {
   label: string;
@@ -86,8 +80,10 @@ export const AuthInput: React.FC<AuthInputProps> = ({
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   // Animation values
-  const borderColor = useSharedValue<string>(AUTH_COLORS.border.light);
-  const borderWidth = useSharedValue<number>(AUTH_DIMENSIONS.inputBorderWidth);
+  const borderColor = useSharedValue<string>(
+    tokens.colors.surface.backgroundShade
+  );
+  const borderWidth = useSharedValue<number>(1);
   const scale = useSharedValue<number>(1);
   const shakeTranslateX = useSharedValue<number>(0);
 
@@ -101,24 +97,24 @@ export const AuthInput: React.FC<AuthInputProps> = ({
   // Focus animations
   useEffect(() => {
     if (isFocused && !error) {
-      borderColor.value = withTiming(AUTH_COLORS.primary.base, {
+      borderColor.value = withTiming(tokens.colors.brand.primary, {
         duration: 200,
       });
-      borderWidth.value = withSpring(AUTH_DIMENSIONS.inputFocusBorderWidth);
+      borderWidth.value = withSpring(2);
       scale.value = withSpring(1.0, {
         damping: 18,
         stiffness: 200,
       });
     } else if (error) {
-      borderColor.value = withTiming(AUTH_COLORS.system.error, {
+      borderColor.value = withTiming(tokens.colors.feedback.critical, {
         duration: 200,
       });
-      borderWidth.value = withSpring(AUTH_DIMENSIONS.inputFocusBorderWidth);
+      borderWidth.value = withSpring(2);
     } else {
-      borderColor.value = withTiming(AUTH_COLORS.border.light, {
+      borderColor.value = withTiming(tokens.colors.surface.backgroundShade, {
         duration: 200,
       });
-      borderWidth.value = withSpring(AUTH_DIMENSIONS.inputBorderWidth);
+      borderWidth.value = withSpring(1);
       scale.value = withSpring(1);
     }
   }, [isFocused, error, borderColor, borderWidth, scale]);
@@ -184,7 +180,7 @@ export const AuthInput: React.FC<AuthInputProps> = ({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={AUTH_COLORS.text.tertiary}
+          placeholderTextColor={tokens.colors.text.tertiary}
           secureTextEntry={secureTextEntry && !isPasswordVisible}
           keyboardType={keyboardType}
           autoComplete={autoComplete}
@@ -219,7 +215,7 @@ export const AuthInput: React.FC<AuthInputProps> = ({
             <Icon
               name={isPasswordVisible ? 'eye-slash' : 'eye'}
               size={20}
-              color={AUTH_COLORS.text.tertiary}
+              color={tokens.colors.text.tertiary}
             />
           </Pressable>
         ) : (
@@ -244,67 +240,71 @@ export const AuthInput: React.FC<AuthInputProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: AUTH_SPACING.sm,
+    marginBottom: tokens.spacing.sm,
   },
   errorText: {
-    color: AUTH_COLORS.system.error,
-    fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.caption.fontWeight,
-    lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
-    marginTop: AUTH_SPACING.xs / 2,
+    color: tokens.colors.feedback.critical,
+    fontSize: typography.caption.fontSize,
+    fontWeight: typography.caption.fontWeight,
+    lineHeight: typography.caption.lineHeight,
+    letterSpacing: typography.caption.letterSpacing,
+    marginTop: tokens.spacing.micro,
   },
   helperText: {
-    color: AUTH_COLORS.text.tertiary,
-    fontSize: AUTH_TYPOGRAPHY.caption.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.caption.fontWeight,
-    lineHeight: AUTH_TYPOGRAPHY.caption.lineHeight,
-    marginTop: AUTH_SPACING.xs / 2,
+    color: tokens.colors.text.tertiary,
+    fontSize: typography.caption.fontSize,
+    fontWeight: typography.caption.fontWeight,
+    lineHeight: typography.caption.lineHeight,
+    letterSpacing: typography.caption.letterSpacing,
+    marginTop: tokens.spacing.micro,
   },
   input: {
-    color: AUTH_COLORS.text.primary,
+    color: tokens.colors.text.primary,
     flex: 1,
-    fontSize: AUTH_TYPOGRAPHY.body.fontSize,
-    fontWeight: AUTH_TYPOGRAPHY.body.fontWeight,
-    lineHeight: AUTH_TYPOGRAPHY.body.lineHeight,
-    paddingHorizontal: AUTH_SPACING.inputPadding,
+    fontSize: typography.body.fontSize,
+    fontWeight: typography.body.fontWeight,
+    lineHeight: typography.body.lineHeight,
+    letterSpacing: typography.body.letterSpacing,
+    paddingHorizontal: tokens.spacing.sm,
   },
   inputContainer: {
     alignItems: 'center',
-    backgroundColor: AUTH_COLORS.background.surface,
-    borderRadius: AUTH_RADIUS.regular,
+    backgroundColor: tokens.colors.surface.card,
+    borderRadius: tokens.radii.regular,
     flexDirection: 'row',
-    height: AUTH_DIMENSIONS.inputHeight,
-    ...AUTH_SHADOWS.level1,
+    height: tokens.layout.inputHeight,
+    ...tokens.elevation.level1,
   },
   inputContainerDisabled: {
     opacity: 0.6,
   },
   inputWithLeftIcon: {
-    paddingLeft: AUTH_SPACING.xs,
+    paddingLeft: tokens.spacing.xs,
   },
   inputWithRightIcon: {
-    paddingRight: AUTH_SPACING.xs,
+    paddingRight: tokens.spacing.xs,
   },
   label: {
-    color: AUTH_COLORS.text.primary,
-    fontSize: AUTH_TYPOGRAPHY.bodySmall.fontSize,
+    color: tokens.colors.text.primary,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '500',
-    lineHeight: AUTH_TYPOGRAPHY.bodySmall.lineHeight,
-    marginBottom: AUTH_SPACING.xs,
+    lineHeight: typography.bodySmall.lineHeight,
+    letterSpacing: typography.bodySmall.letterSpacing,
+    marginBottom: tokens.spacing.xs,
   },
   labelError: {
-    color: AUTH_COLORS.system.error,
+    color: tokens.colors.feedback.critical,
   },
   leftIcon: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: AUTH_SPACING.inputPadding,
+    marginLeft: tokens.spacing.sm,
   },
   rightIcon: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: AUTH_SPACING.inputPadding,
-    minHeight: AUTH_DIMENSIONS.minTouchTarget,
-    minWidth: AUTH_DIMENSIONS.minTouchTarget,
+    marginRight: tokens.spacing.sm,
+    minHeight: tokens.layout.touchTarget,
+    minWidth: tokens.layout.touchTarget,
   },
 });

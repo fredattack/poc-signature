@@ -12,7 +12,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { usePremium } from '@/hooks/usePremium';
 import { useAnalytics } from '@/hooks/useAnalytics';
-import { SubscriptionPlan } from '@signature/shared/api';
+import { SubscriptionPlan } from '@/types/subscription.types';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
 import {
   PREMIUM_ANNUAL_PRICE,

@@ -1,7 +1,7 @@
 // Analytics hook for tracking events throughout the app
 
 import { useCallback } from 'react';
-import { analytics } from '@signature/shared/api';
+import { analytics } from '@/services/analytics/tracker';
 import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
 
 export const useAnalytics = () => {
