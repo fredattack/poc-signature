@@ -25,20 +25,26 @@ export const t = (
   );
 };
 
-/** `tCount('home.count', 2)` reads `home.countOne` or `home.countOther`. */
-export const tCount = (key: 'home.count', count: number): string => {
-  // French counts zero as singular, English as plural
-  const isOne = count === 1 || (count === 0 && language === 'fr');
-  return t(isOne ? `${key}One` : `${key}Other`, { count });
-};
+type CountKey =
+  'account.saveText' | 'account.guestText' | 'account.left' | 'gallery.days';
+
+/** `tCount('gallery.days', 2)` reads `gallery.daysOne` or `gallery.daysOther`. */
+export const tCount = (key: CountKey, count: number): string =>
+  t(count === 1 ? `${key}One` : `${key}Other`, { count });
 
 export const formatDate = (date: Date | string): string =>
   new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(
     new Date(date)
   );
 
-export const formatDateTime = (date: Date | string): string =>
+/** Day and month, for a small label. */
+export const formatDay = (date: Date): string =>
+  new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' }).format(
+    date
+  );
+
+export const formatTime = (date: Date): string =>
   new Intl.DateTimeFormat(language, {
-    dateStyle: 'long',
-    timeStyle: 'short',
-  }).format(new Date(date));
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);

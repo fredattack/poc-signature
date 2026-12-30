@@ -1,487 +1,314 @@
-// One autograph: what to take out of it, and what to note about it
+// One autograph: change its ink, take it out of the app, or take it down
 
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { CanvasSize, Signature, SignatureColor } from '@signature/shared/types';
-import { formatLocation } from '@signature/shared/utils';
-import { useThemeTokens } from '@signature/ui/theme';
-import { Header } from '@/components/shared/Header';
-import { SignatureCanvas } from '@/components/signature/SignatureCanvas';
-import {
-  BACKGROUNDS,
-  DEFAULT_BACKGROUND,
-  INKS,
-  Swatches,
-} from '@/components/signature/Swatches';
-import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
-import { Input } from '@/components/ui/Input';
-import { Toast } from '@/components/ui/Toast';
+import type { Signature, SignatureColor } from '@signature/shared/types';
+import { fonts, palette } from '@signature/ui/theme';
+import { RoundButton, TextLink } from '@/components/design/Buttons';
+import { Dialog } from '@/components/design/Dialog';
+import { useNotice } from '@/components/design/Notice';
+import { Polaroid, Segments, TopBar } from '@/components/design/Pieces';
+import { Screen, useStage } from '@/components/design/Screen';
+import { text } from '@/components/design/text';
+import { Autograph } from '@/components/signature/Autograph';
+import { Inks } from '@/components/signature/Inks';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { variantOptions } from '@/constants/variants';
 import { useAnalytics } from '@/hooks/useAnalytics';
-import { useLocation } from '@/hooks/useLocation';
-import { formatDateTime, t } from '@/i18n';
-import { fitInside } from '@/lib/strokes';
+import { useImageExport } from '@/hooks/useImageExport';
+import { formatDate, t } from '@/i18n';
 import {
   type ExportVariant,
   renderSignature,
 } from '@/services/export/signature-image';
-import { saveToPhotos, shareImage } from '@/services/sharing/share-service';
 import { fileSystem } from '@/services/storage/file-system';
 import { useSignaturesStore } from '@/store/signatures-store';
-
-type Notice = { message: string; variant: 'success' | 'error' };
-type Task = 'share' | 'download' | 'place' | 'edit';
-
-const variantsOf = ({
-  photoPath,
-  paths,
-}: Signature): { value: ExportVariant; label: string }[] => {
-  // Without its strokes, only the image made at the time is left
-  if (!paths?.length) {
-    return [];
-  }
-  return photoPath
-    ? [
-        { value: 'signed', label: t('detail.signed') },
-        { value: 'photo', label: t('detail.photo') },
-        { value: 'signature', label: t('detail.signature') },
-      ]
-    : [
-        { value: 'signed', label: t('detail.withBackground') },
-        { value: 'signature', label: t('detail.signature') },
-      ];
-};
 
 export default function SignatureDetailScreen() {
   const { signatureId } = useLocalSearchParams<{ signatureId: string }>();
   const signature = useSignaturesStore((state) =>
     state.signatures.find(({ id }) => id === signatureId)
   );
-  const router = useRouter();
-
-  return signature ? (
-    <Detail signature={signature} />
-  ) : (
-    <NotFound onBack={() => router.back()} />
+  return (
+    <Screen background={palette.eau}>
+      {signature ? <Detail signature={signature} /> : <NotFound />}
+    </Screen>
   );
 }
 
-const NotFound = ({ onBack }: { onBack: () => void }) => {
-  const theme = useThemeTokens();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+const NotFound = () => {
+  const router = useRouter();
   return (
-    <View style={styles.container}>
-      <Header
-        title={t('detail.title')}
-        leftAction={<BackIcon />}
-        leftLabel={t('common.back')}
-        onLeftPress={onBack}
-      />
-      <Text style={styles.hint}>{t('detail.notFound')}</Text>
-    </View>
+    <>
+      <TopBar>
+        <RoundButton
+          icon="chevron-left"
+          label={t('common.back')}
+          onPress={() => router.back()}
+        />
+      </TopBar>
+      <Text style={[text.body, styles.notFound]}>{t('detail.notFound')}</Text>
+    </>
   );
 };
 
-const BackIcon = () => (
-  <Icon
-    name="chevron-left"
-    size="md"
-    color={useThemeTokens().colors.text.primary}
-  />
-);
-
 const Detail = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
-  const theme = useThemeTokens();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { bottom } = useStage();
   const { trackSignatureEvent } = useAnalytics();
-  const { requestLocation } = useLocation();
+  const { show, notice } = useNotice();
+  const { task, share, save, photosDialog } = useImageExport(show);
   const updateSignature = useSignaturesStore((state) => state.updateSignature);
   const removeSignature = useSignaturesStore((state) => state.removeSignature);
-
   const [variant, setVariant] = useState<ExportVariant>('signed');
-  const [task, setTask] = useState<Task | null>(null);
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const [stageWidth, setStageWidth] = useState(0);
+  const [isRedrawing, setIsRedrawing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     trackSignatureEvent('viewed', { signature_id: signature.id });
   }, [signature.id, trackSignatureEvent]);
 
-  const run = async (
-    name: Task,
-    failure: string,
-    action: () => Promise<Notice | void>
-  ) => {
-    setTask(name);
-    try {
-      const result = await action();
-      if (result) {
-        setNotice(result);
-      }
-    } catch (error) {
-      console.error(`Signature ${name} error:`, error);
-      setNotice({ message: failure, variant: 'error' });
-    } finally {
-      setTask(null);
-    }
-  };
+  const hasStrokes = Boolean(signature.paths?.length);
+  const isBusy = task !== null || isRedrawing;
 
-  const exportImage = () =>
+  const makeImage = () =>
     variant === 'signed'
       ? Promise.resolve(signature.signatureImagePath)
       : renderSignature(signature, variant);
 
-  const handleShare = () =>
-    run('share', t('detail.shareFailed'), async () => {
-      await shareImage(await exportImage());
-    });
-
-  const handleDownload = () =>
-    run('download', t('detail.downloadFailed'), async () =>
-      (await saveToPhotos(await exportImage()))
-        ? { message: t('detail.downloaded'), variant: 'success' }
-        : { message: t('detail.photosDenied'), variant: 'error' }
-    );
-
-  const handleAddPlace = () =>
-    run('place', t('detail.placeFailed'), async () => {
-      const location = await requestLocation();
-      if (!location) {
-        return { message: t('detail.placeFailed'), variant: 'error' };
-      }
-      await updateSignature(signature.id, { location });
-      return undefined;
-    });
-
-  /** Change the drawing, then remake the image shown in the gallery. */
-  const redraw = (changes: Partial<Signature>) =>
-    run('edit', t('detail.editFailed'), async () => {
-      const image = await renderSignature(
-        { ...signature, ...changes },
-        'signed'
-      );
+  /** Change the ink, then remake the image shown on the wall. */
+  const changeInk = async (color: SignatureColor) => {
+    setIsRedrawing(true);
+    try {
+      const paths = signature.paths?.map((path) => ({ ...path, color }));
+      const image = await renderSignature({ ...signature, paths }, 'signed');
       await updateSignature(signature.id, {
-        ...changes,
+        paths,
+        signatureColor: color,
         signatureImagePath: await fileSystem.saveSignatureFile(
           image,
           signature.id
         ),
       });
       await fileSystem.deleteFile(signature.signatureImagePath);
-    });
-
-  const handleInk = (color: SignatureColor) =>
-    redraw({
-      signatureColor: color,
-      paths: signature.paths?.map((path) => ({ ...path, color })),
-    });
-
-  const handleDelete = () => {
-    Alert.alert(t('detail.deleteTitle'), t('detail.deleteText'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.delete'),
-        style: 'destructive',
-        onPress: () => {
-          router.back();
-          trackSignatureEvent('deleted', { signature_id: signature.id });
-          void removeSignature(signature.id);
-        },
-      },
-    ]);
+    } catch (error) {
+      console.error('Signature edit error:', error);
+      show(t('detail.editFailed'));
+    } finally {
+      setIsRedrawing(false);
+    }
   };
 
-  const variants = variantsOf(signature);
-  const isBusy = task !== null;
+  const takeDown = () => {
+    setIsDeleting(false);
+    router.back();
+    trackSignatureEvent('deleted', { signature_id: signature.id });
+    void removeSignature(signature.id);
+  };
+
+  const place = [
+    signature.placeType && t(`places.${signature.placeType}`),
+    signature.location?.city,
+    formatDate(signature.capturedAt),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
-      <Header
-        title={t('detail.title')}
-        leftAction={<BackIcon />}
-        leftLabel={t('common.back')}
-        onLeftPress={() => router.back()}
-        rightAction={
-          <Icon name="trash" size="md" color={theme.colors.feedback.critical} />
-        }
-        rightLabel={t('common.delete')}
-        onRightPress={handleDelete}
-      />
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-      >
-        <View
-          style={styles.stage}
-          onLayout={({ nativeEvent }) =>
-            setStageWidth(nativeEvent.layout.width)
-          }
-        >
-          <Preview signature={signature} variant={variant} width={stageWidth} />
-        </View>
-
-        {variants.length > 0 && (
-          <View style={styles.tabs} accessibilityRole="radiogroup">
-            {variants.map(({ value, label }) => (
-              <Pressable
-                key={value}
-                onPress={() => setVariant(value)}
-                style={[styles.tab, value === variant && styles.tabSelected]}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: value === variant }}
-              >
-                <Text style={styles.tabText}>{label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        )}
-        {variant === 'signature' && (
-          <Text style={styles.hint}>{t('detail.transparent')}</Text>
-        )}
-
-        <Button
-          title={t('detail.share')}
-          onPress={() => void handleShare()}
-          variant="action"
-          disabled={isBusy}
-          loading={task === 'share'}
-          icon={
-            <Icon name="share" size="sm" color={theme.colors.text.onDark} />
-          }
-          fullWidth
+    <View style={styles.page}>
+      <TopBar>
+        <RoundButton
+          icon="chevron-left"
+          label={t('common.back')}
+          onPress={() => router.back()}
         />
-        <Button
-          title={t('detail.download')}
-          onPress={() => void handleDownload()}
-          variant="secondary"
-          disabled={isBusy}
-          loading={task === 'download'}
-          fullWidth
-        />
-
-        <Input
-          label={t('detail.name')}
-          placeholder={t('detail.namePlaceholder')}
-          value={signature.celebrityName}
-          onChangeText={(celebrityName) =>
-            void updateSignature(signature.id, { celebrityName })
-          }
-          autoCapitalize="words"
-          autoCorrect={false}
-          maxLength={100}
-          returnKeyType="done"
-        />
-
-        <View style={styles.row}>
-          <Text style={styles.label}>{t('detail.date')}</Text>
-          <Text style={styles.value}>
-            {formatDateTime(signature.capturedAt)}
-          </Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.label}>{t('detail.place')}</Text>
-          {signature.location ? (
-            <>
-              <Text style={styles.value}>
-                {formatLocation(
-                  signature.location.city,
-                  signature.location.country
-                )}
-              </Text>
-              <Pressable
-                onPress={() =>
-                  void updateSignature(signature.id, { location: undefined })
-                }
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel={t('detail.removePlace')}
-              >
-                <Icon name="x" size="sm" color={theme.colors.text.secondary} />
-              </Pressable>
-            </>
-          ) : (
-            <Button
-              title={t('detail.addPlace')}
-              onPress={() => void handleAddPlace()}
-              variant="ghost"
-              size="small"
-              disabled={isBusy}
-              loading={task === 'place'}
-            />
-          )}
-        </View>
-
-        {variants.length > 0 && (
-          <View>
-            <Text style={styles.label}>{t('detail.inkTitle')}</Text>
-            <Swatches
-              options={INKS}
-              value={signature.signatureColor}
-              label="colors.ink"
-              disabled={isBusy}
-              onChange={(color) => void handleInk(color)}
-            />
-          </View>
-        )}
-        {variants.length > 0 && !signature.photoPath && (
-          <View>
-            <Text style={styles.label}>{t('detail.backgroundTitle')}</Text>
-            <Swatches
-              options={BACKGROUNDS}
-              value={signature.backgroundColor ?? DEFAULT_BACKGROUND}
-              label="colors.background"
-              disabled={isBusy}
-              onChange={(backgroundColor) => void redraw({ backgroundColor })}
-            />
-          </View>
-        )}
-
-        <Button
-          title={t('detail.wallpaper')}
+        <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>
+          {signature.celebrityName || t('common.unnamed')}
+        </Text>
+        <RoundButton
+          icon="pencil"
+          label={t('detail.edit')}
           onPress={() =>
             router.push({
-              pathname: '/wallpaper-editor',
-              params: { signatureId: signature.id },
+              pathname: '/who',
+              params: { mode: 'edit', signatureId: signature.id },
             })
           }
-          variant="secondary"
-          disabled={isBusy}
-          fullWidth
         />
-      </ScrollView>
+      </TopBar>
 
-      <Toast
-        visible={notice !== null}
-        message={notice?.message ?? ''}
-        variant={notice?.variant}
-        onHide={() => setNotice(null)}
+      <View style={styles.stage}>
+        <Polaroid imageWidth={236} tilt={-3}>
+          <Autograph drawing={signature} variant={variant} width={236} />
+        </Polaroid>
+        {hasStrokes && variant !== 'photo' && (
+          <Inks
+            value={signature.signatureColor}
+            onChange={(ink) => void changeInk(ink)}
+            disabled={isBusy}
+            isColumn
+          />
+        )}
+      </View>
+
+      <View style={[styles.sheet, { paddingBottom: bottom - 10 }]}>
+        {signature.photoPath && hasStrokes && (
+          <Segments
+            options={variantOptions()}
+            value={variant}
+            onChange={setVariant}
+            background={palette.sauge100}
+          />
+        )}
+        <View style={styles.tiles}>
+          <Tile
+            icon="export"
+            title={t('detail.share')}
+            disabled={isBusy}
+            onPress={() =>
+              variant === 'signed'
+                ? router.push({
+                    pathname: '/share',
+                    params: { origin: 'detail', signatureId: signature.id },
+                  })
+                : void share(makeImage)
+            }
+          />
+          <Tile
+            icon="phone"
+            title={t('detail.wallpaper')}
+            disabled={isBusy}
+            onPress={() =>
+              router.push({
+                pathname: '/wallpaper-editor',
+                params: { signatureId: signature.id },
+              })
+            }
+          />
+          <Tile
+            icon="download"
+            title={t('detail.save')}
+            disabled={isBusy}
+            onPress={() => void save(makeImage)}
+          />
+        </View>
+        <View style={styles.foot}>
+          <Text style={[text.body, styles.place]} numberOfLines={2}>
+            {place}
+          </Text>
+          <TextLink
+            title={t('common.delete')}
+            color={palette.brique}
+            onPress={() => setIsDeleting(true)}
+          />
+        </View>
+      </View>
+
+      {notice}
+      {photosDialog}
+      <Dialog
+        isOpen={isDeleting}
+        title={t('detail.deleteTitle')}
+        message={t('detail.deleteText')}
+        keep={t('detail.keep')}
+        onKeep={() => setIsDeleting(false)}
+        leave={t('common.delete')}
+        onLeave={takeDown}
+        onClose={() => setIsDeleting(false)}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
-const MAX_PREVIEW_HEIGHT = 460;
-
-const Preview = ({
-  signature,
-  variant,
-  width,
+const Tile = ({
+  icon,
+  title,
+  disabled,
+  onPress,
 }: {
-  signature: Signature;
-  variant: ExportVariant;
-  width: number;
-}) => {
-  const { canvasSize, paths, photoPath } = signature;
-  if (!canvasSize || !paths?.length) {
-    return (
-      <Image
-        source={{ uri: signature.signatureImagePath }}
-        style={{ height: width, width }}
-        resizeMode="contain"
-      />
-    );
-  }
+  icon: IconName;
+  title: string;
+  disabled: boolean;
+  onPress: () => void;
+}) => (
+  <Pressable
+    onPress={onPress}
+    disabled={disabled}
+    style={({ pressed }) => [
+      styles.tile,
+      (pressed || disabled) && styles.tilePressed,
+    ]}
+    accessibilityRole="button"
+    accessibilityState={{ disabled }}
+  >
+    <Icon name={icon} size={26} weight="bold" color={palette.ink} />
+    <Text style={styles.tileText} numberOfLines={1} adjustsFontSizeToFit>
+      {title}
+    </Text>
+  </Pressable>
+);
 
-  const box: CanvasSize = { width, height: MAX_PREVIEW_HEIGHT };
-  return (
-    <SignatureCanvas
-      canvasSize={canvasSize}
-      width={fitInside(canvasSize, box).width}
-      paths={variant === 'photo' ? [] : paths}
-      photoUri={variant === 'signature' ? undefined : photoPath}
-      backgroundColor={
-        variant === 'signed'
-          ? (signature.backgroundColor ?? DEFAULT_BACKGROUND)
-          : undefined
-      }
-    />
-  );
-};
-
-const createStyles = ({ colors, tokens }: ReturnType<typeof useThemeTokens>) =>
-  StyleSheet.create({
-    container: {
-      backgroundColor: colors.surface.background,
-      flex: 1,
-    },
-    content: {
-      gap: tokens.spacing.sm,
-      padding: tokens.spacing.sm,
-      paddingBottom: tokens.spacing.xl,
-    },
-    hint: {
-      color: colors.text.secondary,
-      fontFamily: tokens.typography.body.fontFamily,
-      fontSize: tokens.typography.body.fontSize,
-      lineHeight: tokens.typography.body.lineHeight,
-      textAlign: 'center',
-    },
-    label: {
-      color: colors.text.secondary,
-      fontFamily: tokens.typography.caption.fontFamily,
-      fontSize: tokens.typography.caption.fontSize,
-      lineHeight: tokens.typography.caption.lineHeight,
-    },
-    row: {
-      alignItems: 'center',
-      borderBottomColor: colors.border.subtle,
-      borderBottomWidth: 1,
-      flexDirection: 'row',
-      gap: tokens.spacing.xs,
-      justifyContent: 'space-between',
-      minHeight: tokens.layout.touchTarget,
-    },
-    // Mid-tone, so that a white or a black signature shows without its photo
-    stage: {
-      alignItems: 'center',
-      backgroundColor: colors.brand.secondary,
-      borderColor: colors.border.contour,
-      borderRadius: tokens.radii.regular,
-      borderWidth: tokens.contour.thick,
-      overflow: 'hidden',
-    },
-    tab: {
-      alignItems: 'center',
-      borderRadius: tokens.radii.full,
-      flex: 1,
-      justifyContent: 'center',
-      minHeight: tokens.layout.touchTarget,
-      paddingHorizontal: tokens.spacing.micro,
-    },
-    tabSelected: {
-      backgroundColor: tokens.palette.jaune,
-    },
-    tabText: {
-      color: colors.text.primary,
-      fontFamily: tokens.typography.caption.fontFamily,
-      fontSize: tokens.typography.caption.fontSize,
-      lineHeight: tokens.typography.caption.lineHeight,
-      textAlign: 'center',
-    },
-    tabs: {
-      backgroundColor: colors.surface.card,
-      borderColor: colors.border.contour,
-      borderRadius: tokens.radii.full,
-      borderWidth: tokens.contour.thin,
-      flexDirection: 'row',
-    },
-    value: {
-      color: colors.text.primary,
-      flex: 1,
-      fontFamily: tokens.typography.body.fontFamily,
-      fontSize: tokens.typography.body.fontSize,
-      textAlign: 'right',
-    },
-  });
+const styles = StyleSheet.create({
+  foot: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'space-between',
+  },
+  name: {
+    color: palette.ink,
+    flex: 1,
+    fontFamily: fonts.displayBlack,
+    fontSize: 26,
+    letterSpacing: -0.8,
+    textAlign: 'center',
+  },
+  notFound: {
+    marginTop: 40,
+    textAlign: 'center',
+  },
+  page: {
+    flex: 1,
+  },
+  place: {
+    flex: 1,
+  },
+  sheet: {
+    backgroundColor: palette.creme,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    gap: 16,
+    paddingHorizontal: 24,
+    paddingTop: 22,
+  },
+  stage: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    gap: 18,
+    justifyContent: 'center',
+  },
+  tile: {
+    alignItems: 'center',
+    backgroundColor: palette.sauge100,
+    borderRadius: 20,
+    flex: 1,
+    gap: 6,
+    height: 80,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  tilePressed: {
+    opacity: 0.6,
+  },
+  tileText: {
+    color: palette.ink,
+    fontFamily: fonts.bold,
+    fontSize: 14,
+  },
+  tiles: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+});

@@ -1,0 +1,225 @@
+// The account: why it is worth it, then create it, open it, or find it back
+
+import React, { useCallback, useState } from 'react';
+import { KeyboardAvoidingView, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { fonts, palette } from '@signature/ui/theme';
+import { AccountForm } from '@/components/account/AccountForm';
+import { PillButton, RoundButton, TextLink } from '@/components/design/Buttons';
+import { Mascot } from '@/components/design/Mascot';
+import { useNotice } from '@/components/design/Notice';
+import { OutlinedText } from '@/components/design/OutlinedText';
+import { OutlinedCard, TopBar } from '@/components/design/Pieces';
+import { Screen, useStage } from '@/components/design/Screen';
+import { SOCIAL_LOGINS } from '@/constants/app';
+import { t, tCount } from '@/i18n';
+import { daysLeft } from '@/lib/guest';
+import { type Next, useBackButton, useGoOn } from '@/lib/navigation';
+import { useOnboardingStore } from '@/store/onboarding-store';
+import { useActiveSignatures } from '@/store/signatures-store';
+
+/** Why the account is offered: after the first try, or for a real selfie. */
+type Reason = 'offer' | 'save' | 'limit';
+export type AccountStep = 'choice' | 'mail' | 'forgotten' | 'code';
+
+export default function AccountScreen() {
+  return (
+    <Screen background="pink" center={0.35}>
+      <Account />
+    </Screen>
+  );
+}
+
+const Account = () => {
+  const router = useRouter();
+  const goOn = useGoOn();
+  const {
+    mode,
+    next = 'home',
+    reason = 'offer',
+  } = useLocalSearchParams<{ mode?: string; next?: Next; reason?: Reason }>();
+  const [isNew, setIsNew] = useState(mode !== 'login');
+  const [step, setStep] = useState<AccountStep>('choice');
+
+  const later = useCallback(() => {
+    useOnboardingStore.getState().markAccountOffered();
+    goOn(next === 'star' || next === 'blank' ? 'home' : next);
+  }, [goOn, next]);
+
+  const back = useCallback(() => {
+    if (step === 'choice') {
+      if (mode === 'login' && router.canGoBack()) {
+        router.back();
+      } else {
+        later();
+      }
+    } else {
+      setStep(step === 'mail' ? 'choice' : 'mail');
+    }
+  }, [later, mode, router, step]);
+  useBackButton(back);
+
+  const finish = () => {
+    useOnboardingStore.getState().markAccountOffered();
+    goOn(next);
+  };
+
+  return (
+    <KeyboardAvoidingView behavior="padding" style={styles.page}>
+      <TopBar>
+        {step === 'choice' && mode !== 'login' ? (
+          <View />
+        ) : (
+          <RoundButton
+            icon="chevron-left"
+            label={t('common.back')}
+            onPress={back}
+          />
+        )}
+        {step === 'choice' && mode !== 'login' && (
+          <TextLink title={t('common.later')} onPress={later} />
+        )}
+      </TopBar>
+      {step === 'choice' ? (
+        <Choice
+          isNew={isNew}
+          reason={reason}
+          isBlank={next === 'blank'}
+          onSwitch={() => setIsNew(!isNew)}
+          onMail={() => setStep('mail')}
+        />
+      ) : (
+        <AccountForm
+          step={step}
+          isNew={isNew}
+          onStep={setStep}
+          onDone={finish}
+        />
+      )}
+    </KeyboardAvoidingView>
+  );
+};
+
+/** Title and text for each reason. */
+const usePitch = (isNew: boolean, reason: Reason, isBlank: boolean) => {
+  const [first] = useActiveSignatures();
+  if (!isNew) {
+    return { lines: [t('account.back')], text: t('account.backText') };
+  }
+  if (reason === 'limit') {
+    return {
+      lines: [
+        t('account.limit1'),
+        { text: t('account.limit2'), color: palette.jaune },
+      ],
+      text: t(isBlank ? 'account.limitBlankText' : 'account.limitText'),
+    };
+  }
+  if (reason === 'save' && first?.keepUntil) {
+    return {
+      lines: [
+        t('account.save1'),
+        { text: t('account.save2'), color: palette.jaune },
+      ],
+      text: tCount('account.saveText', daysLeft(first.keepUntil, new Date())),
+    };
+  }
+  return {
+    lines: [
+      t('account.offer1'),
+      { text: t('account.offer2'), color: palette.jaune },
+    ],
+    text: t('account.offerText'),
+  };
+};
+
+const LOGOS = {
+  google: 'google-logo',
+  apple: 'apple-logo',
+  tiktok: 'tiktok-logo',
+} as const;
+
+const Choice = ({
+  isNew,
+  reason,
+  isBlank,
+  onSwitch,
+  onMail,
+}: {
+  isNew: boolean;
+  reason: Reason;
+  isBlank: boolean;
+  onSwitch: () => void;
+  onMail: () => void;
+}) => {
+  const { width, bottom } = useStage();
+  const { show, notice } = useNotice();
+  const pitch = usePitch(isNew, reason, isBlank);
+  return (
+    <View style={[styles.choice, { paddingBottom: bottom - 8 }]}>
+      <OutlinedText width={width} size={42} lines={pitch.lines} />
+      <Text style={styles.pitch}>{pitch.text}</Text>
+      <View style={styles.mascot}>
+        <Mascot size={isNew ? 176 : 230} />
+      </View>
+      <OutlinedCard style={styles.card}>
+        {SOCIAL_LOGINS.map((name) => (
+          <PillButton
+            key={name}
+            title={t(`account.${name}`)}
+            icon={LOGOS[name]}
+            variant="white"
+            onPress={() => show(t('account.socialSoon'))}
+          />
+        ))}
+        <TextLink title={t('account.useEmail')} onPress={onMail} />
+        <View style={styles.line} />
+        <TextLink
+          title={t(isNew ? 'account.hasAccount' : 'account.register')}
+          onPress={onSwitch}
+        />
+        {isNew && <Text style={styles.rules}>{t('account.rules')}</Text>}
+      </OutlinedCard>
+      {notice}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    gap: 8,
+    paddingVertical: 16,
+  },
+  choice: {
+    flex: 1,
+    paddingHorizontal: 24,
+  },
+  line: {
+    backgroundColor: palette.sauge100,
+    height: 2,
+  },
+  mascot: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'flex-end',
+    marginBottom: -10,
+  },
+  page: {
+    flex: 1,
+  },
+  pitch: {
+    color: palette.ink,
+    fontFamily: fonts.bold,
+    fontSize: 17,
+    lineHeight: 24,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  rules: {
+    color: palette.mousse,
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
+});

@@ -1,82 +1,297 @@
-import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import React, { useState } from 'react';
+import {
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useRouter } from 'expo-router';
 import * as Application from 'expo-application';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useThemeTokens } from '@signature/ui/theme';
-import { AccountCard } from '@/components/account/AccountCard';
-import { Card } from '@/components/ui/Card';
-import { t } from '@/i18n';
+import { fonts, palette } from '@signature/ui/theme';
+import { PillButton, TextLink } from '@/components/design/Buttons';
+import { Dialog } from '@/components/design/Dialog';
+import { useBarSpace } from '@/components/design/FloatingBar';
+import { Mascot } from '@/components/design/Mascot';
+import { useNotice } from '@/components/design/Notice';
+import { OutlinedText } from '@/components/design/OutlinedText';
+import { OutlinedCard } from '@/components/design/Pieces';
+import { Screen, useStage } from '@/components/design/Screen';
+import { text } from '@/components/design/text';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { GUEST_KEEP_DAYS, SUPPORT_EMAIL, TERMS_URL } from '@/constants/app';
+import { t, tCount } from '@/i18n';
+import { daysLeft } from '@/lib/guest';
 import { isCloudAvailable } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
+import { useActiveSignatures } from '@/store/signatures-store';
 
 export default function SettingsScreen() {
-  const theme = useThemeTokens();
-  const insets = useSafeAreaInsets();
-  const hasAccount = useAccountStore(({ account }) => account !== null);
-  const styles = useMemo(
-    () => createStyles(theme, insets.top),
-    [theme, insets.top]
-  );
-
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-    >
-      <Text style={styles.title} accessibilityRole="header">
-        {t('tabs.settings')}
-      </Text>
-      <Card>
-        <Text style={styles.label}>{t('settings.storage')}</Text>
-        <Text style={styles.text}>
-          {t(hasAccount ? 'settings.savedText' : 'settings.storageText')}
-        </Text>
-      </Card>
-      {isCloudAvailable && <AccountCard />}
-      <Card>
-        <Text style={styles.label}>{t('settings.version')}</Text>
-        <Text style={styles.text}>
-          {Application.nativeApplicationVersion} (
-          {Application.nativeBuildVersion})
-        </Text>
-      </Card>
-    </ScrollView>
+    <Screen background={palette.sauge200}>
+      <Settings />
+    </Screen>
   );
 }
 
-const createStyles = (
-  { colors, tokens }: ReturnType<typeof useThemeTokens>,
-  topInset: number
-) =>
-  StyleSheet.create({
-    container: {
-      backgroundColor: colors.surface.background,
-      flex: 1,
-    },
-    content: {
-      gap: tokens.spacing.sm,
-      padding: tokens.spacing.sm,
-      paddingTop: topInset + tokens.spacing.sm,
-    },
-    label: {
-      color: colors.text.primary,
-      fontFamily: tokens.typography.headingS.fontFamily,
-      fontSize: tokens.typography.headingS.fontSize,
-      lineHeight: tokens.typography.headingS.lineHeight,
-    },
-    text: {
-      color: colors.text.secondary,
-      fontFamily: tokens.typography.body.fontFamily,
-      fontSize: tokens.typography.body.fontSize,
-      lineHeight: tokens.typography.body.lineHeight,
-    },
-    title: {
-      color: colors.text.primary,
-      fontFamily: tokens.typography.headingL.fontFamily,
-      fontSize: tokens.typography.headingL.fontSize,
-      letterSpacing: tokens.typography.headingL.letterSpacing,
-      lineHeight: tokens.typography.headingL.lineHeight,
-    },
-  });
+const Settings = () => {
+  const router = useRouter();
+  const { width, top } = useStage();
+  const { height: barSpace } = useBarSpace();
+  const account = useAccountStore((state) => state.account);
+  const { show, notice } = useNotice();
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const open = (url: string | null) => {
+    if (url) {
+      Linking.openURL(url).catch(() => show(t('common.soon')));
+    } else {
+      show(t('common.soon'));
+    }
+  };
+
+  const logOut = async () => {
+    setIsLeaving(false);
+    setIsLoggingOut(true);
+    try {
+      const left = await useAccountStore.getState().logout();
+      if (left > 0) {
+        show(tCount('account.left', left));
+      }
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
+  return (
+    <View style={styles.page}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: barSpace + 20, paddingTop: top },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <OutlinedText width={width} size={44} lines={[t('settings.title')]} />
+        {isCloudAvailable &&
+          (account ? <AccountCard email={account.email} /> : <GuestCard />)}
+        <View style={styles.rows}>
+          <Row
+            icon="sparkle"
+            title={t('settings.training')}
+            onPress={() => router.push('/training')}
+          />
+          <Row
+            icon="envelope"
+            title={t('settings.write')}
+            onPress={() => open(SUPPORT_EMAIL && `mailto:${SUPPORT_EMAIL}`)}
+          />
+          <Row
+            icon="lock"
+            title={t('settings.terms')}
+            onPress={() => open(TERMS_URL)}
+          />
+          {account && (
+            <>
+              <Row
+                icon="sign-out"
+                title={t('account.logout')}
+                onPress={() => setIsLeaving(true)}
+                disabled={isLoggingOut}
+              />
+              <Row
+                icon="trash"
+                title={t('account.delete')}
+                color={palette.brique}
+                onPress={() => router.push('/delete-account')}
+              />
+            </>
+          )}
+        </View>
+        <Text style={styles.foot}>{t('settings.private')}</Text>
+        <Text style={styles.foot}>
+          {t('settings.version', {
+            version: `${Application.nativeApplicationVersion} (${Application.nativeBuildVersion})`,
+          })}
+        </Text>
+      </ScrollView>
+      {notice}
+      <Dialog
+        isOpen={isLeaving}
+        title={t('account.logoutTitle')}
+        message={t('account.logoutText')}
+        keep={t('account.stay')}
+        onKeep={() => setIsLeaving(false)}
+        leave={t('account.confirmLogout')}
+        onLeave={() => void logOut()}
+        isLeavingHarmless
+        onClose={() => setIsLeaving(false)}
+      />
+    </View>
+  );
+};
+
+/** Without an account: what is at stake, and how to open one. */
+const GuestCard = () => {
+  const router = useRouter();
+  const provisional = useActiveSignatures().find(({ keepUntil }) => keepUntil);
+  const open = (mode?: 'login') =>
+    router.push({
+      pathname: '/account',
+      params: {
+        next: 'settings',
+        ...(mode && { mode }),
+        ...(provisional && { reason: 'save' }),
+      },
+    });
+  return (
+    <OutlinedCard style={styles.card}>
+      <View style={styles.guest}>
+        <Mascot size={116} />
+        <Text style={[styles.cardTitle, styles.fill]}>
+          {t(provisional ? 'account.guestTitle' : 'account.cardTitle')}
+        </Text>
+      </View>
+      <Text style={text.body}>
+        {provisional?.keepUntil
+          ? tCount(
+              'account.guestText',
+              daysLeft(provisional.keepUntil, new Date())
+            )
+          : t('account.cardText', { count: GUEST_KEEP_DAYS })}
+      </Text>
+      <PillButton title={t('account.register')} onPress={() => open()} />
+      <TextLink
+        title={t('account.alreadyMember')}
+        onPress={() => open('login')}
+      />
+    </OutlinedCard>
+  );
+};
+
+const SYNC_TEXTS = {
+  idle: 'account.synced',
+  syncing: 'account.syncing',
+  failed: 'account.syncFailed',
+} as const;
+
+const AccountCard = ({ email }: { email: string }) => {
+  const syncState = useAccountStore((state) => state.syncState);
+  const hasFailed = syncState === 'failed';
+  return (
+    <OutlinedCard style={styles.card}>
+      <Text style={styles.cardTitle}>{t('account.title')}</Text>
+      <Text style={text.body} numberOfLines={1}>
+        {email}
+      </Text>
+      <View style={styles.sync} accessibilityLiveRegion="polite">
+        <Icon
+          name={hasFailed ? 'offline' : 'cloud-check'}
+          size={24}
+          weight="bold"
+          color={palette.ink}
+        />
+        <Text style={[text.body, styles.fill]}>{t(SYNC_TEXTS[syncState])}</Text>
+      </View>
+      {hasFailed && (
+        <PillButton
+          title={t('account.retry')}
+          variant="small"
+          onPress={() => void useAccountStore.getState().sync()}
+        />
+      )}
+    </OutlinedCard>
+  );
+};
+
+const Row = ({
+  icon,
+  title,
+  color = palette.ink,
+  disabled = false,
+  onPress,
+}: {
+  icon: IconName;
+  title: string;
+  color?: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) => (
+  <Pressable
+    onPress={onPress}
+    disabled={disabled}
+    style={({ pressed }) => [
+      styles.row,
+      (pressed || disabled) && styles.rowPressed,
+    ]}
+    accessibilityRole="button"
+    accessibilityState={{ disabled }}
+  >
+    <Icon name={icon} size={24} weight="bold" color={color} />
+    <Text style={[styles.rowText, { color }]}>{title}</Text>
+    <Icon name="chevron-right" size={20} weight="bold" color={color} />
+  </Pressable>
+);
+
+const styles = StyleSheet.create({
+  card: {
+    gap: 10,
+  },
+  cardTitle: {
+    color: palette.ink,
+    fontFamily: fonts.displayBlack,
+    fontSize: 24,
+    letterSpacing: -0.7,
+    lineHeight: 27,
+  },
+  content: {
+    gap: 14,
+    paddingHorizontal: 24,
+  },
+  fill: {
+    flex: 1,
+  },
+  foot: {
+    color: palette.ink,
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+  guest: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10,
+    marginVertical: -8,
+  },
+  page: {
+    flex: 1,
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    minHeight: 54,
+    paddingHorizontal: 18,
+  },
+  rowPressed: {
+    opacity: 0.5,
+  },
+  rowText: {
+    flex: 1,
+    fontFamily: fonts.bold,
+    fontSize: 16,
+  },
+  rows: {
+    backgroundColor: palette.creme,
+    borderRadius: 24,
+    paddingVertical: 4,
+  },
+  sync: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10,
+  },
+});

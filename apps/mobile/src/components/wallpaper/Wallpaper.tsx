@@ -1,131 +1,101 @@
 // A wallpaper at a given size: the same component is previewed and exported
 
-import React, { useId, useMemo } from 'react';
+import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Signature, TemplateConfig } from '@signature/shared/types';
-import { formatLocation } from '@signature/shared/utils';
+import type { Signature } from '@signature/shared/types';
 import { fonts } from '@signature/ui/theme';
+import { Backdrop } from '@/components/design/Backdrop';
+import { Polaroid } from '@/components/design/Pieces';
+import type { WallpaperStyle } from '@/constants/wallpapers';
 import { formatDate } from '@/i18n';
 
-export interface WallpaperProps {
+/** The drawing is made for this width, then enlarged to the real screen. */
+const DESIGN_WIDTH = 196;
+
+interface WallpaperProps {
   signature: Signature;
-  template: TemplateConfig;
+  look: WallpaperStyle;
   width: number;
   height: number;
-  /** The strokes alone, when there is no photo to show. */
-  strokesUri?: string;
-  backgroundUri?: string;
   showName: boolean;
   showDate: boolean;
-  showPlace: boolean;
 }
 
-export const Wallpaper: React.FC<WallpaperProps> = ({
+export const Wallpaper = ({
   signature,
-  template,
+  look: { background, color },
   width,
   height,
-  strokesUri,
-  backgroundUri,
   showName,
   showDate,
-  showPlace,
-}) => {
-  const { backgroundColor, gradient, textColor } = template.style;
-  const styles = useMemo(
-    () => createStyles(width, textColor),
-    [width, textColor]
-  );
-  const gradientId = useId();
-
+}: WallpaperProps) => {
+  const unit = width / DESIGN_WIDTH;
   return (
-    <View style={{ backgroundColor, height, width }}>
-      {gradient && (
-        <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient
-              id={gradientId}
-              x1={gradient.start.x}
-              y1={gradient.start.y}
-              x2={gradient.end.x}
-              y2={gradient.end.y}
-            >
-              {gradient.colors.map((color, index) => (
-                <Stop
-                  key={color}
-                  offset={index / (gradient.colors.length - 1)}
-                  stopColor={color}
-                />
-              ))}
-            </LinearGradient>
-          </Defs>
-          <Rect width={width} height={height} fill={`url(#${gradientId})`} />
-        </Svg>
-      )}
-      {backgroundUri && (
-        <Image
-          source={{ uri: backgroundUri }}
-          style={StyleSheet.absoluteFill}
-          resizeMode="cover"
-        />
-      )}
+    <View style={[styles.wallpaper, { height, width }]}>
+      <Backdrop name={background} center={0.52} width={width} height={height} />
       {/* The clock takes the top of the lock screen */}
-      <View style={styles.content}>
-        <Image
-          source={{ uri: strokesUri ?? signature.signatureImagePath }}
-          style={styles.image}
-          tintColor={strokesUri && textColor}
-          resizeMode="contain"
-        />
-        {showName && signature.celebrityName !== '' && (
-          <Text style={styles.name} numberOfLines={2}>
-            {signature.celebrityName}
-          </Text>
-        )}
-        {showDate && (
-          <Text style={styles.detail}>{formatDate(signature.capturedAt)}</Text>
-        )}
-        {showPlace && signature.location && (
-          <Text style={styles.detail}>
-            {formatLocation(
-              signature.location.city,
-              signature.location.country
-            )}
-          </Text>
-        )}
+      <View style={[styles.content, { gap: 14 * unit, top: height * 0.3 }]}>
+        <Polaroid imageWidth={124 * unit} frame={8 * unit} tilt={-4}>
+          <Image
+            source={{ uri: signature.signatureImagePath }}
+            style={StyleSheet.absoluteFill}
+            resizeMode={signature.photoPath ? 'cover' : 'contain'}
+          />
+        </Polaroid>
+        <View style={styles.texts}>
+          {showName && signature.celebrityName !== '' && (
+            <Text
+              style={[
+                styles.name,
+                {
+                  color,
+                  fontSize: 20 * unit,
+                  letterSpacing: -0.6 * unit,
+                  lineHeight: 24 * unit,
+                },
+              ]}
+              numberOfLines={2}
+              allowFontScaling={false}
+            >
+              {signature.celebrityName}
+            </Text>
+          )}
+          {showDate && (
+            <Text
+              style={[
+                styles.date,
+                { color, fontSize: 13 * unit, lineHeight: 18 * unit },
+              ]}
+              allowFontScaling={false}
+            >
+              {formatDate(signature.capturedAt)}
+            </Text>
+          )}
+        </View>
       </View>
     </View>
   );
 };
 
-const createStyles = (width: number, color: string) =>
-  StyleSheet.create({
-    content: {
-      alignItems: 'center',
-      bottom: '12%',
-      justifyContent: 'center',
-      left: '7%',
-      position: 'absolute',
-      right: '7%',
-      top: '28%',
-    },
-    detail: {
-      color,
-      fontFamily: fonts.semibold,
-      fontSize: width * 0.04,
-      marginTop: width * 0.01,
-    },
-    image: {
-      flexShrink: 1,
-      height: width * 1.15,
-      width: '100%',
-    },
-    name: {
-      color,
-      fontFamily: fonts.displayBlack,
-      fontSize: width * 0.08,
-      marginTop: width * 0.04,
-      textAlign: 'center',
-    },
-  });
+const styles = StyleSheet.create({
+  content: {
+    alignItems: 'center',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+  },
+  date: {
+    fontFamily: fonts.semibold,
+  },
+  name: {
+    fontFamily: fonts.displayBlack,
+    textAlign: 'center',
+  },
+  texts: {
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
+  wallpaper: {
+    overflow: 'hidden',
+  },
+});

@@ -1,149 +1,206 @@
-// Camera with an automatic 3-2-1 countdown, then on to the signature
+// The selfie: 1, 2, 3, click, then on to the signature.
+// In the training, the mascot poses and nothing starts before the button.
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Image,
+  Linking,
+  StyleSheet,
+  Text,
+  View,
+  type ViewInstance,
+} from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type CameraType, CameraView, useCameraPermissions } from 'expo-camera';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '@/components/ui/Button';
-import { IconButton } from '@/components/ui/IconButton';
+import { captureRef } from 'react-native-view-shot';
+import { fonts, palette } from '@signature/ui/theme';
+import { PillButton, RoundButton } from '@/components/design/Buttons';
+import { Mascot } from '@/components/design/Mascot';
+import { OutlinedText } from '@/components/design/OutlinedText';
+import {
+  Polaroid,
+  Sticker,
+  TopBar,
+  TrialBadge,
+} from '@/components/design/Pieces';
+import { Screen, useStage } from '@/components/design/Screen';
+import { text } from '@/components/design/text';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t } from '@/i18n';
-import { useThemeTokens } from '@signature/ui/theme';
 
-const COUNTDOWN = 3;
+const NUMBERS = [1, 2, 3];
+const STEP = 900;
+const FLASH = 900;
+/** Size of the mascot next to the person, for the width of the photo. */
+const MASCOT_RATIO = 0.56;
+
+interface Photo {
+  uri: string;
+  width: number;
+  height: number;
+}
+
+type Phase = 'framing' | 'counting' | 'shot' | 'failed';
+
+/** Numbers already said, outside of the counting itself. */
+const SAID: Partial<Record<Phase, number>> = { framing: 0, shot: 3, failed: 0 };
 
 export default function SelfieScreen() {
-  const router = useRouter();
-  const haptics = useHaptics();
-  const theme = useThemeTokens();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-
   const [permission, requestPermission] = useCameraPermissions();
-  const camera = useRef<CameraView>(null);
-  const [facing, setFacing] = useState<CameraType>('front');
-  const [isReady, setIsReady] = useState(false);
-  const [count, setCount] = useState(COUNTDOWN);
-  const [hasFailed, setHasFailed] = useState(false);
 
-  // Ask at once: the person has just tapped "Take a selfie"
+  // Ask at once: the person has just tapped "Selfie"
   useEffect(() => {
     if (permission?.status === 'undetermined') {
       void requestPermission();
     }
   }, [permission?.status, requestPermission]);
 
+  if (!permission || permission.status === 'undetermined') {
+    return <Screen background={palette.ink}>{null}</Screen>;
+  }
+  return permission.granted ? (
+    <Screen background={palette.ink}>
+      <StatusBar style="light" />
+      <Camera />
+    </Screen>
+  ) : (
+    <Screen background={palette.beige}>
+      <Denied />
+    </Screen>
+  );
+}
+
+const useNavigation = () => {
+  const router = useRouter();
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const isTrial = mode === 'trial';
+  const sign = useCallback(
+    (photo?: Photo) =>
+      router.replace({
+        pathname: '/signature-canvas',
+        params: {
+          ...(isTrial && { mode: 'trial' }),
+          ...(photo && {
+            photoUri: photo.uri,
+            photoWidth: photo.width,
+            photoHeight: photo.height,
+          }),
+        },
+      }),
+    [isTrial, router]
+  );
+  const close = () =>
+    router.canGoBack() ? router.back() : router.replace('/');
+  return { isTrial, sign, close };
+};
+
+const Camera = () => {
+  const haptics = useHaptics();
+  const { width } = useStage();
+  const { isTrial, sign, close } = useNavigation();
+  const camera = useRef<CameraView>(null);
+  const frozen = useRef<ViewInstance | null>(null);
+  const [facing, setFacing] = useState<CameraType>('front');
+  const [isReady, setIsReady] = useState(false);
+  const [phase, setPhase] = useState<Phase>(isTrial ? 'framing' : 'counting');
+  const [count, setCount] = useState(1);
+  const [photo, setPhoto] = useState<Photo | null>(null);
+
+  const start = () => {
+    setPhoto(null);
+    setCount(1);
+    setPhase('counting');
+  };
+
   useEffect(() => {
-    if (!isReady || hasFailed) {
+    if (!isReady || phase !== 'counting') {
+      return undefined;
+    }
+    haptics.triggerLight();
+    const timer = setTimeout(
+      () => (count < NUMBERS.length ? setCount(count + 1) : setPhase('shot')),
+      STEP
+    );
+    return () => clearTimeout(timer);
+  }, [count, haptics, isReady, phase]);
+
+  useEffect(() => {
+    if (phase !== 'shot') {
       return undefined;
     }
     let isCurrent = true;
-
-    const takePhoto = async () => {
-      try {
-        const photo = await camera.current?.takePictureAsync({ quality: 0.92 });
-        if (!photo) {
-          throw new Error('The camera returned no photo');
-        }
+    camera.current
+      ?.takePictureAsync({ quality: 0.92 })
+      .then((taken) => {
         if (isCurrent) {
           haptics.triggerSuccess();
-          router.replace({
-            pathname: '/signature-canvas',
-            params: {
-              photoUri: photo.uri,
-              photoWidth: photo.width,
-              photoHeight: photo.height,
-            },
-          });
+          setPhoto(taken);
         }
-      } catch (error) {
+      })
+      .catch((error: unknown) => {
         console.error('Take picture error:', error);
         if (isCurrent) {
-          setHasFailed(true);
+          setPhase('failed');
         }
-      }
+      });
+    return () => {
+      isCurrent = false;
     };
+  }, [haptics, phase]);
 
-    if (count === 0) {
-      void takePhoto();
-      return () => {
-        isCurrent = false;
-      };
+  /** The photo is on screen: leave it a moment, with the mascot if needed. */
+  const [isShown, setIsShown] = useState(false);
+  useEffect(() => {
+    if (!photo || !isShown) {
+      return undefined;
     }
-    haptics.triggerLight();
-    const timer = setTimeout(() => setCount(count - 1), 1000);
+    const timer = setTimeout(() => {
+      if (!isTrial) {
+        sign(photo);
+        return;
+      }
+      captureRef(frozen, { format: 'jpg', quality: 0.92 }).then(
+        (uri) => sign({ uri, width: 3, height: 4 }),
+        (error: unknown) => {
+          console.error('Trial photo error:', error);
+          sign(photo);
+        }
+      );
+    }, FLASH);
     return () => clearTimeout(timer);
-  }, [count, hasFailed, haptics, isReady, router]);
+  }, [isShown, isTrial, photo, sign]);
 
-  const restart = () => {
-    setHasFailed(false);
-    setCount(COUNTDOWN);
-  };
-
-  const flip = () => {
-    setFacing((current) => (current === 'front' ? 'back' : 'front'));
-    restart();
-  };
-
-  if (!permission || permission.status === 'undetermined') {
-    return <View style={styles.container} />;
-  }
-
-  if (!permission.granted) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.message}>
-          <Text style={styles.title}>{t('selfie.permissionTitle')}</Text>
-          <Text style={styles.text}>{t('selfie.permissionText')}</Text>
-          <Button
-            title={
-              permission.canAskAgain
-                ? t('selfie.allow')
-                : t('common.openSettings')
-            }
-            onPress={() =>
-              void (permission.canAskAgain
-                ? requestPermission()
-                : Linking.openSettings())
-            }
-            variant="action"
-            fullWidth
-          />
-          <Button
-            title={t('home.withoutPhoto')}
-            onPress={() => router.replace('/signature-canvas')}
-            variant="secondary"
-            fullWidth
-          />
-          <Button
-            title={t('common.back')}
-            onPress={() => router.back()}
-            variant="secondary"
-            fullWidth
-          />
-        </View>
-      </SafeAreaView>
-    );
-  }
+  const mascot = isTrial && (
+    <View style={styles.mascot} pointerEvents="none">
+      <Mascot size={width * MASCOT_RATIO} />
+    </View>
+  );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar style="light" />
-      <View style={styles.bar}>
-        <IconButton
-          icon="x"
-          label={t('selfie.close')}
-          onPress={() => router.back()}
-        />
-        <IconButton
+    <View style={styles.page}>
+      <TopBar>
+        <View style={styles.row}>
+          <RoundButton
+            icon="x"
+            label={t('common.close')}
+            color={palette.blanc}
+            onPress={close}
+          />
+          {isTrial && <TrialBadge title={t('training.badge')} />}
+        </View>
+        <RoundButton
           icon="camera-rotate"
           label={t('selfie.flip')}
-          onPress={flip}
-          disabled={count === 0 && !hasFailed}
+          color={palette.blanc}
+          disabled={phase === 'shot'}
+          onPress={() => {
+            setFacing(facing === 'front' ? 'back' : 'front');
+            setCount(1);
+          }}
         />
-      </View>
+      </TopBar>
 
       <View style={styles.preview}>
         <CameraView
@@ -151,80 +208,276 @@ export default function SelfieScreen() {
           style={StyleSheet.absoluteFill}
           facing={facing}
           mode="picture"
+          // In the training, the person must stay beside the mascot
+          mirror={isTrial && facing === 'front'}
           onCameraReady={() => setIsReady(true)}
-          onMountError={() => setHasFailed(true)}
+          onMountError={() => setPhase('failed')}
         />
-        {isReady && !hasFailed && count > 0 && (
-          <Animated.Text
-            key={count}
-            entering={ZoomIn.duration(200)}
-            style={styles.count}
-            accessibilityLiveRegion="assertive"
+        {!photo && mascot}
+        {photo && (
+          <View
+            ref={frozen}
+            collapsable={false}
+            style={StyleSheet.absoluteFill}
           >
-            {count}
-          </Animated.Text>
-        )}
-        {hasFailed && (
-          <View style={styles.message}>
-            <Text style={styles.text}>{t('selfie.failed')}</Text>
-            <Button
-              title={t('selfie.retry')}
-              onPress={restart}
-              variant="action"
+            <Image
+              source={{ uri: photo.uri }}
+              style={StyleSheet.absoluteFill}
+              onLoad={() => setIsShown(true)}
+              onError={() => setPhase('failed')}
             />
+            {mascot}
+          </View>
+        )}
+        {phase === 'counting' && isReady && (
+          <View style={styles.veil} pointerEvents="none">
+            <Animated.View
+              key={count}
+              entering={ZoomIn.duration(200)}
+              accessibilityLiveRegion="assertive"
+            >
+              <OutlinedText
+                lines={[String(count)]}
+                width={300}
+                size={260}
+                outline={18}
+                tilt={0}
+                isHeader={false}
+              />
+            </Animated.View>
+          </View>
+        )}
+        {phase === 'shot' && (
+          <View style={styles.flash} pointerEvents="none">
+            <Animated.View entering={ZoomIn.duration(160)}>
+              <Sticker
+                size={48}
+                tilt={-6}
+                background={palette.rose}
+                color={palette.blanc}
+              >
+                {t('selfie.click')}
+              </Sticker>
+            </Animated.View>
           </View>
         )}
       </View>
-    </SafeAreaView>
-  );
-}
 
-const createStyles = ({ colors, tokens }: ReturnType<typeof useThemeTokens>) =>
-  StyleSheet.create({
-    bar: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      padding: tokens.spacing.sm,
-    },
-    container: {
-      backgroundColor: tokens.palette.ink,
-      flex: 1,
-    },
-    count: {
-      color: tokens.palette.blanc,
-      fontFamily: tokens.fonts.displayBlack,
-      fontSize: 200,
-      lineHeight: 240,
-      textShadowColor: colors.overlay.dark,
-      textShadowOffset: { height: 4, width: 0 },
-      textShadowRadius: 16,
-    },
-    message: {
-      flex: 1,
-      gap: tokens.spacing.sm,
-      justifyContent: 'center',
-      padding: tokens.spacing.md,
-    },
-    // Same shape as the photo, so that nothing seen here is cut afterwards
-    preview: {
-      alignItems: 'center',
-      aspectRatio: 3 / 4,
-      justifyContent: 'center',
-      overflow: 'hidden',
-      width: '100%',
-    },
-    text: {
-      color: tokens.palette.blanc,
-      fontFamily: tokens.typography.body.fontFamily,
-      fontSize: tokens.typography.body.fontSize,
-      lineHeight: tokens.typography.body.lineHeight,
-      textAlign: 'center',
-    },
-    title: {
-      color: tokens.palette.blanc,
-      fontFamily: tokens.typography.headingL.fontFamily,
-      fontSize: tokens.typography.headingL.fontSize,
-      lineHeight: tokens.typography.headingL.lineHeight,
-      textAlign: 'center',
-    },
-  });
+      <Steps count={SAID[phase] ?? count} />
+      <Controls
+        phase={phase}
+        isTrial={isTrial}
+        onStart={start}
+        onWait={() => setPhase('framing')}
+      />
+    </View>
+  );
+};
+
+/** 1, 2, 3: the numbers already said are pink. */
+const Steps = ({ count }: { count: number }) => (
+  <View
+    style={styles.steps}
+    accessibilityElementsHidden
+    importantForAccessibility="no-hide-descendants"
+  >
+    {NUMBERS.map((number) => (
+      <View
+        key={number}
+        style={[styles.step, number <= count && styles.stepReached]}
+      >
+        <Text style={styles.stepText}>{number}</Text>
+      </View>
+    ))}
+  </View>
+);
+
+const Controls = ({
+  phase,
+  isTrial,
+  onStart,
+  onWait,
+}: {
+  phase: Phase;
+  isTrial: boolean;
+  onStart: () => void;
+  onWait: () => void;
+}) => {
+  const { bottom } = useStage();
+  return (
+    <View style={[styles.controls, { paddingBottom: bottom }]}>
+      {(phase === 'framing' || phase === 'failed') && (
+        <>
+          <Text style={[text.body, styles.hint]}>
+            {t(phase === 'failed' ? 'selfie.failed' : 'selfie.hint')}
+          </Text>
+          <PillButton
+            title={t(phase === 'failed' ? 'selfie.retry' : 'selfie.launch')}
+            onPress={onStart}
+          />
+        </>
+      )}
+      {phase === 'counting' && (
+        <>
+          <Text style={styles.smile}>{t('selfie.smile')}</Text>
+          {!isTrial && (
+            <PillButton
+              title={t('selfie.wait')}
+              onPress={onWait}
+              variant="white"
+              style={styles.wait}
+            />
+          )}
+        </>
+      )}
+    </View>
+  );
+};
+
+/** No camera: the star can still sign. */
+const Denied = () => {
+  const { top, bottom } = useStage();
+  const { sign, close } = useNavigation();
+  return (
+    <View style={[styles.page, { paddingBottom: bottom }]}>
+      <TopBar>
+        <RoundButton icon="x" label={t('common.close')} onPress={close} />
+      </TopBar>
+      <View style={[styles.denied, { marginTop: -top / 4 }]}>
+        <View>
+          <Polaroid imageWidth={210}>
+            <OutlinedText
+              lines={[{ text: 'Léo Vasco', color: palette.encreSignature }]}
+              width={210}
+              size={48}
+              outline={0}
+              fontFamily={fonts.handwriting}
+              lineHeight={1.3}
+              tilt={-8}
+              isHeader={false}
+            />
+          </Polaroid>
+          <View style={styles.deniedMascot}>
+            <Mascot size={156} />
+          </View>
+        </View>
+        <Text style={[text.title, styles.centered]} accessibilityRole="header">
+          {t('selfie.deniedTitle')}
+        </Text>
+        <Text style={[text.body, styles.centered, { color: palette.ink }]}>
+          {t('selfie.deniedText')}
+        </Text>
+      </View>
+      <View style={styles.deniedButtons}>
+        <PillButton title={t('home.withoutPhoto')} onPress={() => sign()} />
+        <PillButton
+          title={t('common.openSettings')}
+          onPress={() => void Linking.openSettings()}
+          variant="white"
+        />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  centered: {
+    textAlign: 'center',
+  },
+  controls: {
+    alignItems: 'stretch',
+    gap: 12,
+    height: 170,
+    justifyContent: 'flex-end',
+    paddingHorizontal: 24,
+  },
+  denied: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 14,
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  deniedButtons: {
+    gap: 12,
+    paddingHorizontal: 24,
+  },
+  deniedMascot: {
+    bottom: -30,
+    position: 'absolute',
+    right: -70,
+  },
+  flash: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+    justifyContent: 'center',
+  },
+  hint: {
+    color: palette.blanc,
+    textAlign: 'center',
+  },
+  mascot: {
+    bottom: '4%',
+    position: 'absolute',
+    right: '-6%',
+  },
+  page: {
+    flex: 1,
+  },
+  // Same shape as the photo, so that nothing seen here is cut afterwards
+  preview: {
+    alignItems: 'center',
+    aspectRatio: 3 / 4,
+    justifyContent: 'center',
+    marginTop: 10,
+    overflow: 'hidden',
+    width: '100%',
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  smile: {
+    color: palette.blanc,
+    fontFamily: fonts.displayBlack,
+    fontSize: 36,
+    letterSpacing: -1.5,
+    textAlign: 'center',
+  },
+  step: {
+    alignItems: 'center',
+    borderColor: palette.blanc,
+    borderRadius: 999,
+    borderWidth: 3,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  stepReached: {
+    backgroundColor: palette.rose,
+  },
+  stepText: {
+    color: palette.blanc,
+    fontFamily: fonts.displayBlack,
+    fontSize: 20,
+  },
+  steps: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flex: 1,
+    gap: 14,
+    justifyContent: 'center',
+  },
+  veil: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    backgroundColor: 'rgba(44, 44, 44, 0.25)',
+    justifyContent: 'center',
+  },
+  wait: {
+    alignSelf: 'center',
+    backgroundColor: 'transparent',
+  },
+});
