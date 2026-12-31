@@ -1,4 +1,6 @@
-// The selfie: 1, 2, 3, click, then on to the signature.
+// The selfie: 3, 2, 1, then the photo, then on to the signature.
+// The camera fills the screen. When the photo is taken, only a frame closes in
+// from the edges: nothing may hide the picture at that moment.
 // In the training, the mascot poses and nothing starts before the button.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,10 +11,23 @@ import {
   useWindowDimensions,
   type ViewInstance,
 } from 'react-native';
-import { Image, Text, View } from '@/components/design/native';
+import {
+  enlarge,
+  Image,
+  Text,
+  useUnit,
+  View,
+} from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type CameraType, CameraView, useCameraPermissions } from 'expo-camera';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+  ZoomIn,
+} from 'react-native-reanimated';
 import { captureRef } from 'react-native-view-shot';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton, RoundButton } from '@/components/design/Buttons';
@@ -24,16 +39,21 @@ import {
   TopBar,
   TrialBadge,
 } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Column, Screen, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t } from '@/i18n';
 
-const NUMBERS = [1, 2, 3];
+const COUNT_FROM = 3;
 const STEP = 900;
-const FLASH = 900;
-/** Size of the mascot next to the person, for the width of the photo. */
+/** How long the photo stays on screen once taken. */
+const HOLD = 1200;
+/** Size of the mascot next to the person, for the width of the screen. */
 const MASCOT_RATIO = 0.56;
+/** The mascot steps over the edge of the screen a little. */
+const MASCOT_OUT = 0.06;
+/** The wide lower side of the frame. */
+const FRAME_FOOT = 72;
 
 interface Photo {
   uri: string;
@@ -42,9 +62,6 @@ interface Photo {
 }
 
 type Phase = 'framing' | 'counting' | 'shot' | 'failed';
-
-/** Numbers already said, outside of the counting itself. */
-const SAID: Partial<Record<Phase, number>> = { framing: 0, shot: 3, failed: 0 };
 
 export default function SelfieScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -60,7 +77,7 @@ export default function SelfieScreen() {
     return <Screen background={palette.ink}>{null}</Screen>;
   }
   return permission.granted ? (
-    <Screen background={palette.ink}>
+    <Screen background={palette.ink} isWide>
       <Camera />
     </Screen>
   ) : (
@@ -96,7 +113,7 @@ const useNavigation = () => {
 
 const Camera = () => {
   const haptics = useHaptics();
-  const { width } = useStage();
+  const { width, height, bottom } = useStage();
   const window = useWindowDimensions();
   // A tablet held sideways takes a photo that is wider than high
   const isSideways = window.width > window.height;
@@ -106,7 +123,7 @@ const Camera = () => {
   const [facing, setFacing] = useState<CameraType>('front');
   const [isReady, setIsReady] = useState(false);
   const [phase, setPhase] = useState<Phase>(isTrial ? 'framing' : 'counting');
-  const [count, setCount] = useState(1);
+  const [count, setCount] = useState(COUNT_FROM);
   const [photo, setPhoto] = useState<Photo | null>(null);
 
   // iOS may ask to save the new password on top of the camera: wait behind it
@@ -116,14 +133,14 @@ const Camera = () => {
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
       setIsInFront(state === 'active');
-      setCount(1);
+      setCount(COUNT_FROM);
     });
     return () => listener.remove();
   }, []);
 
   const start = () => {
     setPhoto(null);
-    setCount(1);
+    setCount(COUNT_FROM);
     setPhase('counting');
   };
 
@@ -133,7 +150,7 @@ const Camera = () => {
     }
     haptics.triggerLight();
     const timer = setTimeout(
-      () => (count < NUMBERS.length ? setCount(count + 1) : setPhase('shot')),
+      () => (count > 1 ? setCount(count - 1) : setPhase('shot')),
       STEP
     );
     return () => clearTimeout(timer);
@@ -186,167 +203,218 @@ const Camera = () => {
           sign(photo);
         }
       );
-    }, FLASH);
+    }, HOLD);
     return () => clearTimeout(timer);
   }, [isShown, isSideways, isTrial, photo, sign]);
 
-  const mascot = isTrial && (
-    <View style={styles.mascot} pointerEvents="none">
-      <Mascot size={width * MASCOT_RATIO * (isSideways ? 0.75 : 1)} />
-    </View>
-  );
+  // The photo has the shape of the sensor. It covers the screen, as the live
+  // view does, so what is seen does not move when the photo replaces it.
+  const ratio = isSideways ? 4 / 3 : 3 / 4;
+  const boxWidth = Math.max(width, height * ratio);
+  const boxHeight = boxWidth / ratio;
+  const hidden = {
+    x: (boxWidth - width) / 2,
+    y: (boxHeight - height) / 2,
+  };
+  const box = {
+    height: boxHeight,
+    left: -hidden.x,
+    top: -hidden.y,
+    width: boxWidth,
+  };
+  const mascotSize = Math.min(width, height) * MASCOT_RATIO;
 
   return (
     <View style={styles.page}>
-      <TopBar>
-        <View style={styles.row}>
-          <RoundButton
-            icon="x"
-            label={t('common.close')}
-            color={palette.blanc}
-            onPress={close}
-          />
-          {isTrial && <TrialBadge title={t('training.badge')} />}
-        </View>
-        <RoundButton
-          icon="camera-rotate"
-          label={t('selfie.flip')}
-          color={palette.blanc}
-          disabled={phase === 'shot'}
-          onPress={() => {
-            setFacing(facing === 'front' ? 'back' : 'front');
-            setCount(1);
-          }}
-        />
-      </TopBar>
-
-      <View style={[styles.preview, isSideways && styles.sideways]}>
-        <CameraView
-          ref={camera}
-          style={StyleSheet.absoluteFill}
-          facing={facing}
-          mode="picture"
-          // In the training, the person must stay beside the mascot
-          mirror={isTrial && facing === 'front'}
-          onCameraReady={() => setIsReady(true)}
-          onMountError={() => setPhase('failed')}
-        />
-        {!photo && mascot}
+      <CameraView
+        ref={camera}
+        style={StyleSheet.absoluteFill}
+        facing={facing}
+        mode="picture"
+        // In the training, the person must stay beside the mascot
+        mirror={isTrial && facing === 'front'}
+        // The blink of the view would hide the picture as it is taken
+        animateShutter={false}
+        onCameraReady={() => setIsReady(true)}
+        onMountError={() => setPhase('failed')}
+      />
+      <View
+        ref={frozen}
+        collapsable={false}
+        style={[styles.box, box]}
+        pointerEvents="none"
+      >
         {photo && (
+          <Image
+            source={{ uri: photo.uri }}
+            style={[
+              StyleSheet.absoluteFill,
+              // The live view of the front camera is a mirror, the photo is not
+              !isTrial && facing === 'front' && styles.mirrored,
+            ]}
+            onLoad={() => setIsShown(true)}
+            onError={() => setPhase('failed')}
+          />
+        )}
+        {isTrial && (
           <View
-            ref={frozen}
-            collapsable={false}
-            style={StyleSheet.absoluteFill}
+            style={[
+              styles.mascot,
+              {
+                bottom: hidden.y + bottom + FRAME_FOOT,
+                right: hidden.x - mascotSize * MASCOT_OUT,
+              },
+            ]}
           >
-            <Image
-              source={{ uri: photo.uri }}
-              style={StyleSheet.absoluteFill}
-              onLoad={() => setIsShown(true)}
-              onError={() => setPhase('failed')}
-            />
-            {mascot}
-          </View>
-        )}
-        {phase === 'counting' && isReady && (
-          <View style={styles.veil} pointerEvents="none">
-            <Animated.View
-              key={count}
-              entering={ZoomIn.duration(200)}
-              accessibilityLiveRegion="assertive"
-            >
-              <OutlinedText
-                lines={[String(count)]}
-                width={300}
-                size={260}
-                outline={18}
-                tilt={0}
-                isHeader={false}
-              />
-            </Animated.View>
-          </View>
-        )}
-        {phase === 'shot' && (
-          <View style={styles.flash} pointerEvents="none">
-            <Animated.View entering={ZoomIn.duration(160)}>
-              <Sticker
-                size={48}
-                tilt={-6}
-                background={palette.rose}
-                color={palette.blanc}
-              >
-                {t('selfie.click')}
-              </Sticker>
-            </Animated.View>
+            <Mascot size={mascotSize} />
           </View>
         )}
       </View>
 
-      <Steps count={SAID[phase] ?? count} />
-      <Controls
-        phase={phase}
-        isTrial={isTrial}
-        onStart={start}
-        onWait={() => setPhase('framing')}
-      />
+      {phase === 'shot' ? (
+        <Frame />
+      ) : (
+        <Column>
+          <TopBar>
+            <View style={styles.row}>
+              <RoundButton
+                icon="x"
+                label={t('common.close')}
+                color={palette.blanc}
+                background={SHADE}
+                onPress={close}
+              />
+              {isTrial && <TrialBadge title={t('training.badge')} />}
+            </View>
+            <RoundButton
+              icon="camera-rotate"
+              label={t('selfie.flip')}
+              color={palette.blanc}
+              background={SHADE}
+              onPress={() => {
+                setFacing(facing === 'front' ? 'back' : 'front');
+                setCount(COUNT_FROM);
+              }}
+            />
+          </TopBar>
+          <Controls
+            phase={phase}
+            count={isReady ? count : null}
+            isTrial={isTrial}
+            onStart={start}
+            onWait={() => setPhase('framing')}
+          />
+        </Column>
+      )}
     </View>
   );
 };
 
-/** 1, 2, 3: the numbers already said are pink. */
-const Steps = ({ count }: { count: number }) => (
-  <View
-    style={styles.steps}
-    accessibilityElementsHidden
-    importantForAccessibility="no-hide-descendants"
-  >
-    {NUMBERS.map((number) => (
-      <View
-        key={number}
-        style={[styles.step, number <= count && styles.stepReached]}
-      >
-        <Text style={styles.stepText}>{number}</Text>
+/** The frame of an instant photo, that closes in from outside the screen. */
+const Frame = () => {
+  const { bottom } = useStage();
+  const unit = useUnit();
+  const isStill = useReducedMotion();
+  const scale = useSharedValue(isStill ? 1 : 1.35);
+  useEffect(() => {
+    scale.value = withTiming(1, {
+      duration: 260,
+      easing: Easing.out(Easing.back(1.4)),
+    });
+  }, [scale]);
+  const closeIn = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+  return (
+    <Animated.View
+      style={[
+        enlarge(
+          [styles.frame, { borderBottomWidth: bottom + FRAME_FOOT }],
+          unit
+        ),
+        closeIn,
+      ]}
+      pointerEvents="none"
+    >
+      <View style={[styles.click, { bottom: 12 - bottom - FRAME_FOOT }]}>
+        <Sticker
+          size={30}
+          tilt={-4}
+          background={palette.rose}
+          color={palette.blanc}
+        >
+          {t('selfie.click')}
+        </Sticker>
       </View>
-    ))}
-  </View>
-);
+    </Animated.View>
+  );
+};
 
 const Controls = ({
   phase,
+  count,
   isTrial,
   onStart,
   onWait,
 }: {
   phase: Phase;
+  /** Null as long as the camera is not ready. */
+  count: number | null;
   isTrial: boolean;
   onStart: () => void;
   onWait: () => void;
 }) => {
   const { bottom } = useStage();
+  if (phase !== 'counting') {
+    return (
+      <View style={[styles.controls, { paddingBottom: bottom }]}>
+        <Text style={[text.body, styles.hint]}>
+          {t(phase === 'failed' ? 'selfie.failed' : 'selfie.hint')}
+        </Text>
+        <PillButton
+          title={t(phase === 'failed' ? 'selfie.retry' : 'selfie.launch')}
+          onPress={onStart}
+        />
+      </View>
+    );
+  }
   return (
-    <View style={[styles.controls, { paddingBottom: bottom }]}>
-      {(phase === 'framing' || phase === 'failed') && (
-        <>
-          <Text style={[text.body, styles.hint]}>
-            {t(phase === 'failed' ? 'selfie.failed' : 'selfie.hint')}
-          </Text>
-          <PillButton
-            title={t(phase === 'failed' ? 'selfie.retry' : 'selfie.launch')}
-            onPress={onStart}
+    // Under the faces, and on the side when the mascot poses
+    <View
+      style={[
+        styles.controls,
+        isTrial ? styles.countLeft : styles.countCentered,
+        { paddingBottom: bottom },
+      ]}
+    >
+      {count !== null && (
+        <Animated.View
+          key={count}
+          entering={ZoomIn.duration(200)}
+          accessible
+          accessibilityLabel={String(count)}
+          accessibilityLiveRegion="assertive"
+        >
+          <OutlinedText
+            lines={[String(count)]}
+            width={150}
+            size={170}
+            outline={14}
+            lineHeight={1}
+            tilt={0}
+            isHeader={false}
           />
-        </>
+        </Animated.View>
       )}
-      {phase === 'counting' && (
-        <>
-          <Text style={styles.smile}>{t('selfie.smile')}</Text>
-          {!isTrial && (
-            <PillButton
-              title={t('selfie.wait')}
-              onPress={onWait}
-              variant="white"
-              style={styles.wait}
-            />
-          )}
-        </>
+      <OutlinedText
+        lines={[t('selfie.smile')]}
+        width={isTrial ? 150 : 240}
+        size={36}
+        tilt={0}
+        isHeader={false}
+      />
+      {!isTrial && (
+        <PillButton title={t('selfie.wait')} onPress={onWait} variant="small" />
       )}
     </View>
   );
@@ -403,16 +471,31 @@ const Denied = () => {
   );
 };
 
+/** Behind the white icons and texts, on any picture. */
+const SHADE = 'rgba(44, 44, 44, 0.45)';
+
 const styles = StyleSheet.create({
+  box: {
+    position: 'absolute',
+  },
   centered: {
     textAlign: 'center',
   },
+  click: {
+    alignSelf: 'center',
+    position: 'absolute',
+  },
   controls: {
-    alignItems: 'stretch',
+    flex: 1,
     gap: 12,
-    height: 170,
     justifyContent: 'flex-end',
     paddingHorizontal: 24,
+  },
+  countCentered: {
+    alignItems: 'center',
+  },
+  countLeft: {
+    alignItems: 'flex-start',
   },
   denied: {
     alignItems: 'center',
@@ -437,80 +520,33 @@ const styles = StyleSheet.create({
   deniedTitle: {
     maxWidth: 270,
   },
-  flash: {
+  frame: {
     ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
-    justifyContent: 'center',
+    borderColor: palette.blanc,
+    borderWidth: 16,
   },
   hint: {
+    alignSelf: 'center',
+    backgroundColor: SHADE,
+    borderRadius: 16,
     color: palette.blanc,
+    overflow: 'hidden',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     textAlign: 'center',
   },
   mascot: {
-    bottom: '4%',
     position: 'absolute',
-    right: '-6%',
+  },
+  mirrored: {
+    transform: [{ scaleX: -1 }],
   },
   page: {
     flex: 1,
-  },
-  // Same shape as the photo, so that nothing seen here is cut afterwards
-  preview: {
-    alignItems: 'center',
-    aspectRatio: 3 / 4,
-    justifyContent: 'center',
-    marginTop: 10,
-    overflow: 'hidden',
-    width: '100%',
   },
   row: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-  },
-  sideways: {
-    aspectRatio: 4 / 3,
-  },
-  smile: {
-    color: palette.blanc,
-    fontFamily: fonts.displayBlack,
-    fontSize: 36,
-    letterSpacing: -1.5,
-    textAlign: 'center',
-  },
-  step: {
-    alignItems: 'center',
-    borderColor: palette.blanc,
-    borderRadius: 999,
-    borderWidth: 3,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
-  stepReached: {
-    backgroundColor: palette.rose,
-  },
-  stepText: {
-    color: palette.blanc,
-    fontFamily: fonts.displayBlack,
-    fontSize: 20,
-  },
-  steps: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flex: 1,
-    gap: 14,
-    justifyContent: 'center',
-  },
-  veil: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    backgroundColor: 'rgba(44, 44, 44, 0.25)',
-    justifyContent: 'center',
-  },
-  wait: {
-    alignSelf: 'center',
-    backgroundColor: 'transparent',
   },
 });
