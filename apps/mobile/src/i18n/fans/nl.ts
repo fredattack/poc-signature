@@ -141,6 +141,7 @@ export const fans: FansTexts = {
   official: 'Het reglement',
   officialAccept: 'Ik accepteer het reglement en speel mee',
   adults: 'Dit spel met prijs is alleen voor volwassenen.',
+  plusOnly: 'Iedereen mag kijken. Om mee te spelen heb je signIdol+ nodig.',
   stores: 'Apple en Google organiseren of sponsoren dit spel niet.',
   noChallenge: 'Nu geen challenge',
   noChallengeText: 'De volgende komt met een event.',

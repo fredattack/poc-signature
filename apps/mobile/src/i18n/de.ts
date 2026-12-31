@@ -210,6 +210,11 @@ export const de: Dictionary = {
     adsText: 'Mit signIdol+ gibt es nur dich und deine Stars.',
     wall: 'So viele Autogramme, wie du willst',
     retouch: 'Bearbeiten: Autogramm verschieben, Größe und Farbe ändern',
+    challenges1: 'Spiel das',
+    challenges2: 'Star-Bingo',
+    challengesText:
+      'Mit signIdol+ füllst du deine Karte während des Events und versuchst die Dreierreihe.',
+    challenges: 'Die Challenges und das Star-Bingo',
     noAds: 'Gar keine Werbung',
     take: 'signIdol+ holen',
   },

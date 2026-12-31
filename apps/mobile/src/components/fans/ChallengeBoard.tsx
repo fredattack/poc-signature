@@ -13,6 +13,7 @@ import { useFanAction, useFanData } from '@/hooks/useFans';
 import { getLanguage, t } from '@/i18n';
 import { type CellKey, type Challenge, fansApi } from '@/services/cloud/fans';
 import { Loading } from './Message';
+import { PlusOnly } from './PlusOnly';
 import { PostPicture } from './PostPicture';
 import { CardRow } from './Rows';
 
@@ -177,15 +178,17 @@ const Board = ({
       </View>
       {state !== null || !challenge.is_open ? (
         <Text style={[text.label, styles.message]}>{messageOf(challenge)}</Text>
-      ) : challenge.is_allowed ? (
+      ) : !challenge.is_allowed ? (
+        <Text style={[text.label, styles.message]}>{t('fans.adults')}</Text>
+      ) : challenge.needs_plus ? (
+        <PlusOnly />
+      ) : (
         <PillButton
           title={t('fans.play')}
           onPress={play}
           loading={isRunning}
           style={styles.play}
         />
-      ) : (
-        <Text style={[text.label, styles.message]}>{t('fans.adults')}</Text>
       )}
     </View>
   );

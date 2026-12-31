@@ -10,6 +10,7 @@ import { text } from '@/components/design/text';
 import { inMyLanguage } from '@/components/fans/ChallengeBoard';
 import { FanPage } from '@/components/fans/FanPage';
 import { Loading } from '@/components/fans/Message';
+import { PlusOnly } from '@/components/fans/PlusOnly';
 import { Heading } from '@/components/fans/Rows';
 import { useFanAction, useFanData } from '@/hooks/useFans';
 import { t } from '@/i18n';
@@ -45,14 +46,17 @@ export default function ContestScreen() {
             <Text style={text.label}>{t('fans.adults')}</Text>
           ) : (
             data.state === null &&
-            data.is_open && (
+            data.is_open &&
+            (data.needs_plus ? (
+              <PlusOnly />
+            ) : (
               <PillButton
                 title={t('fans.officialAccept')}
                 isBig
                 loading={isRunning}
                 onPress={() => void accept()}
               />
-            )
+            ))
           )}
         </>
       ) : (

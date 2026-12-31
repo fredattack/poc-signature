@@ -138,6 +138,7 @@ export const fans = {
   official: 'Le règlement',
   officialAccept: 'J’accepte le règlement et je joue',
   adults: 'Ce jeu avec cadeau est réservé aux adultes.',
+  plusOnly: 'Tout le monde peut regarder. Pour jouer, il faut signIdol+.',
   stores: 'Apple et Google n’organisent pas ce jeu et n’y participent pas.',
   noChallenge: 'Pas de défi en ce moment',
   noChallengeText: 'Le prochain arrive avec un événement.',

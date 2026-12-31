@@ -208,6 +208,11 @@ export const fr = {
     wall: 'Autant d’autographes que tu veux',
     retouch:
       'La retouche : déplace la signature, change sa taille et sa couleur',
+    challenges1: 'Joue au bingo',
+    challenges2: 'des stars',
+    challengesText:
+      'Avec signIdol+, remplis ta grille pendant l’événement et tente la ligne de trois.',
+    challenges: 'Les défis et le bingo des stars',
     noAds: 'Zéro publicité',
     take: 'Passer à signIdol+',
   },

@@ -136,6 +136,7 @@ export const fans: FansTexts = {
   official: 'Official rules',
   officialAccept: 'I accept the rules and play',
   adults: 'This game with a prize is for adults only.',
+  plusOnly: 'Everyone can watch. To play, you need signIdol+.',
   stores: 'Apple and Google do not run or sponsor this game.',
   noChallenge: 'No challenge right now',
   noChallengeText: 'The next one comes with an event.',

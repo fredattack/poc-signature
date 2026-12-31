@@ -209,6 +209,11 @@ export const nl: Dictionary = {
     wall: 'Zoveel handtekeningen als je wilt',
     retouch:
       'Bewerken: verplaats de handtekening, wijzig de grootte en de kleur',
+    challenges1: 'Speel de',
+    challenges2: 'sterrenbingo',
+    challengesText:
+      'Met signIdol+ vul je je kaart tijdens het evenement en ga je voor drie op een rij.',
+    challenges: 'De challenges en de sterrenbingo',
     noAds: 'Helemaal geen reclame',
     take: 'Neem signIdol+',
   },

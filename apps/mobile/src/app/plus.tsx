@@ -19,17 +19,26 @@ import {
 } from '@/constants/app';
 import { t, type TranslationKey } from '@/i18n';
 import { type Start, useBackButton, useGoOn } from '@/lib/navigation';
+import { useFansStore } from '@/store/fans-store';
 import { useFreeStore } from '@/store/free-store';
 import { usePlusStore } from '@/store/plus-store';
 
-/** The wall just got full, a fourth autograph is wanted, or no more ads. */
-type Reason = 'full' | 'limit' | 'ads';
+/** The wall just got full, a fourth autograph, no more ads, or a challenge. */
+type Reason = 'full' | 'limit' | 'ads' | 'challenges';
 
-const GAINS: { icon: IconName; key: TranslationKey }[] = [
+interface Gain {
+  icon: IconName;
+  key: TranslationKey;
+}
+
+const GAINS: Gain[] = [
   { icon: 'images', key: 'offer.wall' },
   { icon: 'sparkle', key: 'offer.retouch' },
   { icon: 'check-circle', key: 'offer.noAds' },
 ];
+
+/** Only named once the Fans tab is open. */
+const CHALLENGES: Gain = { icon: 'ticket', key: 'offer.challenges' };
 
 export default function PlusScreen() {
   // A link must not open what is not for sale yet
@@ -48,6 +57,7 @@ const Offer = () => {
   const goOn = useGoOn();
   const { width, bottom, isLying, pictureWidth, room } = useStage();
   const { show, notice } = useNotice();
+  const hasFans = useFansStore((state) => state.isOpen);
   const { reason = 'ads', next } = useLocalSearchParams<{
     reason?: Reason;
     next?: Start;
@@ -105,7 +115,7 @@ const Offer = () => {
   );
   const offer = (
     <>
-      {GAINS.map(({ icon, key }) => (
+      {(hasFans ? [...GAINS, CHALLENGES] : GAINS).map(({ icon, key }) => (
         <View key={key} style={styles.gain}>
           <Icon name={icon} size={26} weight="bold" color={palette.rose} />
           <Text style={styles.gainText}>{t(key)}</Text>

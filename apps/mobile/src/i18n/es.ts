@@ -208,6 +208,11 @@ export const es: Dictionary = {
     adsText: 'Con signIdol+ solo estáis tú y tus ídolos.',
     wall: 'Todos los autógrafos que quieras',
     retouch: 'Los retoques: mueve la firma, cambia su tamaño y su color',
+    challenges1: 'Juega al bingo',
+    challenges2: 'de estrellas',
+    challengesText:
+      'Con signIdol+, llena tu cartón durante el evento e intenta la línea de tres.',
+    challenges: 'Los retos y el bingo de estrellas',
     noAds: 'Cero publicidad',
     take: 'Pasar a signIdol+',
   },

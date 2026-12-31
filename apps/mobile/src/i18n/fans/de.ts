@@ -142,6 +142,7 @@ export const fans: FansTexts = {
   official: 'Die Teilnahmebedingungen',
   officialAccept: 'Bedingungen akzeptieren und mitspielen',
   adults: 'Dieses Spiel mit Preis ist nur für Erwachsene.',
+  plusOnly: 'Zuschauen können alle. Zum Mitspielen brauchst du signIdol+.',
   stores: 'Apple und Google veranstalten und sponsern dieses Spiel nicht.',
   noChallenge: 'Gerade keine Challenge',
   noChallengeText: 'Die nächste kommt mit einem Event.',
