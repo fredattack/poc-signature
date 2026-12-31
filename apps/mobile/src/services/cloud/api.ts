@@ -13,6 +13,8 @@ export const isCloudAvailable = Boolean(BASE_URL);
 export interface Account {
   id: string;
   email: string;
+  /** Opened with Google: the server may know no password. */
+  isGoogle?: boolean;
 }
 
 interface Session {
@@ -168,6 +170,13 @@ export const api = {
   register: (email: string, password: string) =>
     openSession('/auth/register', { email, password }),
 
+  async loginWithGoogle(identityToken: string): Promise<Account> {
+    const account = await openSession('/auth/oauth/google', {
+      identity_token: identityToken,
+    });
+    return { ...account, isGoogle: true };
+  },
+
   async me(): Promise<Account> {
     const { data } = await request<{ data: Account }>('/me');
     return { id: data.id, email: data.email };
@@ -185,7 +194,7 @@ export const api = {
     }
   },
 
-  async deleteAccount(password: string): Promise<void> {
+  async deleteAccount(password?: string): Promise<void> {
     await request('/me', { method: 'DELETE', body: { password } });
     await keepSession(null);
   },

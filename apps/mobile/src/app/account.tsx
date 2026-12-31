@@ -15,7 +15,11 @@ import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { SOCIAL_LOGINS } from '@/constants/app';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
+import { accountErrorKey } from '@/lib/account-errors';
 import { type Next, useBackButton, useGoOn } from '@/lib/navigation';
+import { ApiError } from '@/services/cloud/api';
+import { askGoogle } from '@/services/cloud/google';
+import { useAccountStore } from '@/store/account-store';
 import { useOnboardingStore } from '@/store/onboarding-store';
 import { useActiveSignatures } from '@/store/signatures-store';
 
@@ -88,6 +92,7 @@ const Account = () => {
           isBlank={next === 'blank'}
           onSwitch={() => setIsNew(!isNew)}
           onMail={() => setStep('mail')}
+          onDone={finish}
         />
       ) : (
         <AccountForm
@@ -146,16 +151,38 @@ const Choice = ({
   isBlank,
   onSwitch,
   onMail,
+  onDone,
 }: {
   isNew: boolean;
   reason: Reason;
   isBlank: boolean;
   onSwitch: () => void;
   onMail: () => void;
+  onDone: () => void;
 }) => {
   const { width, bottom, isLying, textWidth } = useStage();
   const { show, notice } = useNotice();
   const pitch = usePitch(isNew, reason, isBlank);
+  const [isOpening, setIsOpening] = useState(false);
+
+  const openWithGoogle = async () => {
+    setIsOpening(true);
+    try {
+      const identityToken = await askGoogle();
+      if (identityToken) {
+        await useAccountStore.getState().loginWithGoogle(identityToken);
+        onDone();
+      }
+    } catch (error) {
+      if (!(error instanceof ApiError)) {
+        console.warn('Google sign-in:', error);
+      }
+      show(t(accountErrorKey(error, 'account.googleRefused')));
+    } finally {
+      setIsOpening(false);
+    }
+  };
+
   const texts = (
     <>
       <OutlinedText
@@ -174,7 +201,13 @@ const Choice = ({
           title={t(`account.${name}`)}
           icon={LOGOS[name]}
           variant="white"
-          onPress={() => show(t('account.socialSoon'))}
+          onPress={() =>
+            name === 'google'
+              ? void openWithGoogle()
+              : show(t('account.socialSoon'))
+          }
+          loading={isOpening && name === 'google'}
+          disabled={isOpening}
         />
       ))}
       <TextLink title={t('account.useEmail')} onPress={onMail} />

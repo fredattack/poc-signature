@@ -204,6 +204,7 @@ export const fr = {
     apple: 'Continuer avec Apple',
     tiktok: 'Continuer avec TikTok',
     socialSoon: 'Pas encore branché. Utilise ton e-mail.',
+    googleRefused: 'Google n’a pas pu ouvrir ton compte. Utilise ton e-mail.',
     useEmail: 'Utiliser mon e-mail',
     hasAccount: 'Déjà un compte ? Connecte-toi',
     rules:

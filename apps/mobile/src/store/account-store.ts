@@ -21,9 +21,10 @@ interface AccountState {
   restore: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (identityToken: string) => Promise<void>;
   /** Resolves to the number of autographs left here, not saved online yet. */
   logout: () => Promise<number>;
-  deleteAccount: (password: string) => Promise<void>;
+  deleteAccount: (password?: string) => Promise<void>;
   sync: () => Promise<void>;
 }
 
@@ -79,6 +80,9 @@ export const useAccountStore = create<AccountState>((set, get) => {
 
     register: async (email, password) =>
       enter(await api.register(email, password)),
+
+    loginWithGoogle: async (identityToken) =>
+      enter(await api.loginWithGoogle(identityToken)),
 
     logout: async () => {
       const { account } = get();

@@ -6,10 +6,14 @@ export const APP_NAME = appName.name;
 /** Without an account, the only selfie allowed is erased after this delay. */
 export const GUEST_KEEP_DAYS = 7;
 
-/**
- * Not open yet: each one needs an access of its own (developer accounts, a
- * public address, a page online). Until then, the app says so.
- */
 export const SOCIAL_LOGINS = ['google', 'apple', 'tiktok'] as const;
+
+/** Public ids of the app at Google; the one for Android is never sent. */
+export const GOOGLE_WEB_CLIENT_ID =
+  '820559557677-qqukhq2an5argpp63s2oq0j5m75eset5.apps.googleusercontent.com';
+export const GOOGLE_IOS_CLIENT_ID =
+  '820559557677-gov7eg1bd63q7ik513198lin01non0ne.apps.googleusercontent.com';
+
+/** Not open yet: each one needs a page online or an address. */
 export const SUPPORT_EMAIL: string | null = null;
 export const TERMS_URL: string | null = null;

@@ -204,6 +204,7 @@ export const en: Dictionary = {
     apple: 'Continue with Apple',
     tiktok: 'Continue with TikTok',
     socialSoon: 'Not connected yet. Use your email.',
+    googleRefused: 'Google could not open your account. Use your email.',
     useEmail: 'Use my email',
     hasAccount: 'Already have an account? Log in',
     rules:

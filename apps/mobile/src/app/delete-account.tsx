@@ -17,6 +17,7 @@ import { text } from '@/components/design/text';
 import { t, type TranslationKey } from '@/i18n';
 import { accountErrorKey } from '@/lib/account-errors';
 import { useGoTo } from '@/lib/navigation';
+import { ApiError } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
 
 export default function DeleteAccountScreen() {
@@ -32,21 +33,33 @@ const DeleteAccount = () => {
   const goTo = useGoTo();
   const { width, bottom } = useStage();
   const [password, setPassword] = useState('');
+  const [needsPassword, setNeedsPassword] = useState(
+    () => !useAccountStore.getState().account?.isGoogle
+  );
   const [error, setError] = useState<TranslationKey | null>(null);
   const [isSending, setIsSending] = useState(false);
 
   const erase = async () => {
-    if (!password) {
+    if (needsPassword && !password) {
       setError('account.passwordMissing');
       return;
     }
     setIsSending(true);
     setError(null);
     try {
-      await useAccountStore.getState().deleteAccount(password);
+      await useAccountStore.getState().deleteAccount(password || undefined);
       goTo('home');
     } catch (reason) {
-      setError(accountErrorKey(reason, 'account.wrongPassword'));
+      setError(
+        accountErrorKey(
+          reason,
+          needsPassword ? 'account.wrongPassword' : 'account.passwordMissing'
+        )
+      );
+      // A password was added since the account was opened with Google
+      if (reason instanceof ApiError && reason.status === 422) {
+        setNeedsPassword(true);
+      }
       setIsSending(false);
     }
   };
@@ -77,11 +90,13 @@ const DeleteAccount = () => {
         <Text style={[text.body, styles.centered]}>
           {t('account.deleteText')}
         </Text>
-        <PasswordField
-          label={t('account.deletePassword')}
-          value={password}
-          onChangeText={setPassword}
-        />
+        {needsPassword && (
+          <PasswordField
+            label={t('account.deletePassword')}
+            value={password}
+            onChangeText={setPassword}
+          />
+        )}
         {error && (
           <Text style={styles.error} accessibilityRole="alert">
             {t(error)}

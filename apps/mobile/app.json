@@ -65,7 +65,13 @@
           "barcodeScannerEnabled": false
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.820559557677-gov7eg1bd63q7ik513198lin01non0ne"
+        }
+      ]
     ],
     "scheme": "signidol",
     "extra": {
