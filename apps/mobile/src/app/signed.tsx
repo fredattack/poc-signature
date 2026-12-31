@@ -22,6 +22,7 @@ import { text } from '@/components/design/text';
 import { Autograph } from '@/components/signature/Autograph';
 import { Icon } from '@/components/ui/Icon';
 import { MEMORY_LENGTH } from '@/constants/app';
+import { useFanData } from '@/hooks/useFans';
 import { useLocation } from '@/hooks/useLocation';
 import { useTrialEnd } from '@/hooks/useTrialEnd';
 import { t, tCount } from '@/i18n';
@@ -29,7 +30,10 @@ import { isWallFull } from '@/lib/free-version';
 import { daysLeft } from '@/lib/guest';
 import { useBackButton, useGoTo } from '@/lib/navigation';
 import { pictureSize } from '@/lib/strokes';
-import { publish } from '@/services/publishing';
+import type { Group, GroupLists } from '@/services/cloud/fans';
+import { ApiError } from '@/services/cloud/api';
+import { type Publish, usePublish } from '@/services/publishing';
+import { flash } from '@/store/flash-store';
 import { useFreeStore } from '@/store/free-store';
 import { useSignaturesStore } from '@/store/signatures-store';
 import { type Drawing, useTrialStore } from '@/store/trial-store';
@@ -85,6 +89,11 @@ const Signed = ({ signature }: { signature: Signature }) => {
   const [memory, setMemory] = useState(signature.memory ?? '');
   const [isPublishing, setIsPublishing] = useState(false);
   const { id, keepUntil, location } = signature;
+  const publish = usePublish();
+  const event = useEventOf(location?.city, publish !== null && !keepUntil);
+  const [isInEvent, setIsInEvent] = useState<boolean | null>(null);
+  // Where the selfie was taken says enough; otherwise the fan does
+  const joins = isInEvent ?? event?.isHere ?? false;
 
   const change = useCallback(
     async (updates: Partial<Signature>): Promise<boolean> => {
@@ -121,9 +130,12 @@ const Signed = ({ signature }: { signature: Signature }) => {
   }, [keepTexts]);
 
   const leave = useCallback(
-    async (next: 'home' | 'gallery') => {
+    async (next: 'home' | 'gallery' | 'fans', message?: string) => {
       if (!(await keepTexts())) {
         return;
+      }
+      if (message) {
+        flash(message);
       }
       if (isWallFull() && !useFreeStore.getState().isPlusOffered) {
         router.replace({ pathname: '/plus', params: { reason: 'full' } });
@@ -158,16 +170,35 @@ const Signed = ({ signature }: { signature: Signature }) => {
     }
   };
 
-  const send = async (toFans: NonNullable<typeof publish>) => {
+  const send = async (toFans: Publish) => {
     if (!(await keepTexts())) {
+      return;
+    }
+    if (!name.trim()) {
+      show(t('who.title'));
       return;
     }
     setIsPublishing(true);
     try {
-      await toFans(useSignaturesStore.getState().getById(id) ?? signature);
-      await leave('gallery');
-    } catch {
-      show(t('signed.publishFailed'));
+      const groupId = joins ? event?.group.id : undefined;
+      const isPublished = await toFans(
+        useSignaturesStore.getState().getById(id) ?? signature,
+        groupId ? [groupId] : []
+      );
+      if (isPublished) {
+        await leave('fans', t('fans.sent'));
+      } else {
+        router.push({
+          pathname: '/fans/join',
+          params: { signatureId: id, ...(groupId && { groupId }) },
+        });
+      }
+    } catch (error) {
+      show(
+        error instanceof ApiError && error.fields.length > 0
+          ? t('fans.wrong')
+          : t('signed.publishFailed')
+      );
     } finally {
       setIsPublishing(false);
     }
@@ -183,7 +214,8 @@ const Signed = ({ signature }: { signature: Signature }) => {
       }
       sheet={
         SHEET[keepUntil ? 'guest' : publish ? 'publish' : 'account'] +
-        (isStacked ? FIELD : 0)
+        (isStacked ? FIELD : 0) +
+        (event ? FIELD : 0)
       }
       onBack={goHome}
       over={notice}
@@ -255,18 +287,25 @@ const Signed = ({ signature }: { signature: Signature }) => {
             maxLength={MEMORY_LENGTH}
             returnKeyType="done"
           />
+          {event && (
+            <EventChoice
+              group={event.group}
+              isChosen={joins}
+              onChange={setIsInEvent}
+            />
+          )}
           <PillButton
             title={t('signed.publish')}
             icon="users"
             loading={isPublishing}
             isBig
-            onPress={() => publish && void send(publish)}
+            onPress={() => void send(publish)}
           />
           <View style={styles.answers}>
             <TextLink
               title={t('signed.keep')}
               color={palette.sauge800}
-              onPress={() => void leave('gallery')}
+              onPress={() => void leave('gallery', t('fans.kept'))}
             />
             <Text style={styles.consent}>{t('signed.consent')}</Text>
           </View>
@@ -282,6 +321,42 @@ const Signed = ({ signature }: { signature: Signature }) => {
     </Layout>
   );
 };
+
+/** The event going on now, first the one of the city of the selfie. */
+const useEventOf = (city: string | undefined, isAsked: boolean) => {
+  const { data } = useFanData<GroupLists>('/groups', isAsked);
+  const events = data?.events.filter(({ takes_posts }) => takes_posts) ?? [];
+  const isHere = (group: Group) =>
+    city !== undefined && group.city?.toLowerCase() === city.toLowerCase();
+  const group = events.find(isHere) ?? (city ? undefined : events[0]);
+  return group && { group, isHere: isHere(group) };
+};
+
+const EventChoice = ({
+  group,
+  isChosen,
+  onChange,
+}: {
+  group: Group;
+  isChosen: boolean;
+  onChange: (isChosen: boolean) => void;
+}) => (
+  <Pressable
+    onPress={() => onChange(!isChosen)}
+    style={[styles.event, isChosen && styles.eventChosen]}
+    accessibilityRole="checkbox"
+    accessibilityState={{ checked: isChosen }}
+    accessibilityLabel={t('fans.addTo', { name: group.name })}
+  >
+    <Icon name="ticket" size={22} weight="bold" color={palette.ink} />
+    <Text style={[styles.placeText, styles.name]} numberOfLines={1}>
+      {isChosen ? group.name : t('fans.addTo', { name: group.name })}
+    </Text>
+    {isChosen && (
+      <Icon name="check" size={22} weight="bold" color={palette.ink} />
+    )}
+  </Pressable>
+);
 
 /** The signed picture, and what can be done under it. */
 const Layout = ({
@@ -425,6 +500,19 @@ const styles = StyleSheet.create({
   },
   corner: {
     position: 'absolute',
+  },
+  event: {
+    alignItems: 'center',
+    borderColor: palette.ink,
+    borderRadius: 18,
+    borderWidth: 3,
+    flexDirection: 'row',
+    gap: 10,
+    height: 54,
+    paddingHorizontal: 14,
+  },
+  eventChosen: {
+    backgroundColor: palette.jaune,
   },
   later: {
     alignSelf: 'center',

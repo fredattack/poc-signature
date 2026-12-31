@@ -26,6 +26,8 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="gallery" />
       <Tabs.Screen name="index" />
+      {/* Always here, so that the bar never loses its place; the bar hides it */}
+      <Tabs.Screen name="fans" />
       <Tabs.Screen name="settings" />
     </Tabs>
   );

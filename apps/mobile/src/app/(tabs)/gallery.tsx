@@ -12,6 +12,7 @@ import { AD_WIDTH, AdSlot } from '@/components/ads/AdSlot';
 import { PillButton } from '@/components/design/Buttons';
 import { useBarSpace, useSideBar } from '@/components/design/FloatingBar';
 import { Mascot } from '@/components/design/Mascot';
+import { useNotice } from '@/components/design/Notice';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { Polaroid, polaroidRoom, Sticker } from '@/components/design/Pieces';
 import {
@@ -20,11 +21,13 @@ import {
   SideBySide,
   useStage,
 } from '@/components/design/Screen';
+import { Wishes } from '@/components/fans/Wishes';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { useHasAd } from '@/lib/free-version';
 import { useStart } from '@/lib/navigation';
 import { pictureSize } from '@/lib/strokes';
+import { useFlash } from '@/store/flash-store';
 import { useActiveSignatures } from '@/store/signatures-store';
 
 /** Place of the four pictures of a group; the next group does the same. */
@@ -41,10 +44,13 @@ const TWO_ROWS = 440;
 
 export default function GalleryScreen() {
   const side = useSideBar();
+  const { show, notice } = useNotice();
+  useFlash(show);
   return (
     <Screen background="night" isWide side={side}>
       <Spotlights />
       <Wall />
+      {notice}
     </Screen>
   );
 }
@@ -207,6 +213,7 @@ const LongWall = ({ signatures }: { signatures: Signature[] }) => {
       }
       ListFooterComponent={
         <View style={[styles.longFooter, { height: room, marginTop: top }]}>
+          <Wishes />
           <AdSlot />
         </View>
       }
@@ -264,7 +271,12 @@ const FullWall = ({ signatures }: { signatures: Signature[] }) => {
         paddingBottom: (barSpace + 30) * unit,
       }}
       ListHeaderComponent={<Header onShare={() => router.push('/share')} />}
-      ListFooterComponent={<AdSlot />}
+      ListFooterComponent={
+        <>
+          <Wishes />
+          <AdSlot />
+        </>
+      }
       renderItem={({ item, index }) => (
         <View style={[styles.row, columns > 2 && styles.wideRow]}>
           {item.map((signature, column) => {

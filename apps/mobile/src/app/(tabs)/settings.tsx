@@ -28,6 +28,7 @@ import { type Account, isCloudAvailable } from '@/services/cloud/api';
 import { useIsFree } from '@/lib/free-version';
 import { changeConsent, useConsentStore } from '@/services/ads/consent';
 import { useAccountStore } from '@/store/account-store';
+import { useFansStore } from '@/store/fans-store';
 import { useLanguageStore } from '@/store/language-store';
 import { usePlusStore } from '@/store/plus-store';
 import { useActiveSignatures } from '@/store/signatures-store';
@@ -49,6 +50,7 @@ const Settings = () => {
   const language = useLanguageStore((state) => state.language);
   const { isPlus, setTrial } = usePlusStore();
   const isFree = useIsFree();
+  const hasFans = useFansStore((state) => state.isOpen);
   const canChangeAds = useConsentStore((state) => state.canChange);
   const { show, notice } = useNotice();
   const [isLeaving, setIsLeaving] = useState(false);
@@ -104,6 +106,13 @@ const Settings = () => {
           title={t('settings.training')}
           onPress={() => router.push('/training')}
         />
+        {hasFans && account && (
+          <Row
+            icon="users"
+            title={t('fans.profile')}
+            onPress={() => router.push('/fans/profile')}
+          />
+        )}
         <Row icon="envelope" title={t('settings.write')} onPress={write} />
         <Row
           icon="lock"
@@ -143,7 +152,9 @@ const Settings = () => {
           </>
         )}
       </View>
-      <Text style={styles.foot}>{t('settings.private')}</Text>
+      <Text style={styles.foot}>
+        {t(hasFans ? 'fans.private' : 'settings.private')}
+      </Text>
       <Text style={styles.foot}>
         {t('settings.version', {
           version: `${Application.nativeApplicationVersion} (${Application.nativeBuildVersion})`,

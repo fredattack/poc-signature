@@ -16,26 +16,33 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t, type TranslationKey } from '@/i18n';
 import { useStart } from '@/lib/navigation';
+import { useFansStore } from '@/store/fans-store';
 
 const WIDTH = 348;
-const STEP = 132;
-const CIRCLE = 96;
+/** With three pages, or four once the Fans tab is open. */
+const SIZES = {
+  3: { tab: 116, step: 132, circle: 96 },
+  4: { tab: 84, step: 88, circle: 92 },
+} as const;
 /** Held sideways, the bar stands on the right. */
 const SIDE_WIDTH = 68;
-const SIDE_HEIGHT = 264;
-const SIDE_CIRCLE = 84;
-const SIDE_STEP = (SIDE_HEIGHT - 8) / 3;
+const SIDE_SIZES = {
+  3: { height: 264, circle: 84 },
+  4: { height: 312, circle: 78 },
+} as const;
 const SIDE_MARGIN = 10;
 
 const TABS: Record<string, { icon: IconName; label: TranslationKey }> = {
   gallery: { icon: 'images', label: 'tabs.gallery' },
   index: { icon: 'camera', label: 'tabs.home' },
+  fans: { icon: 'users', label: 'tabs.fans' },
   settings: { icon: 'gear', label: 'tabs.settings' },
 };
 
 const ROUTES: Record<string, Href> = {
   gallery: '/(tabs)/gallery',
   index: '/(tabs)',
+  fans: '/(tabs)/fans',
   settings: '/(tabs)/settings',
 };
 
@@ -55,7 +62,7 @@ export const useBarSpace = () => {
 export const useSideBar = () =>
   useScale().isLying ? SIDE_WIDTH + SIDE_MARGIN * 3 : 0;
 
-/** Three pages; the pink circle slides to the current one. */
+/** The main pages; the pink circle slides to the current one. */
 export const FloatingBar = ({ state }: BottomTabBarProps) => (
   <Unit value={useScale().unit}>
     <Bar state={state} />
@@ -63,22 +70,33 @@ export const FloatingBar = ({ state }: BottomTabBarProps) => (
 );
 
 const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
+  const hasFans = useFansStore(({ isOpen }) => isOpen);
+  const routes = state.routes.filter(({ name }) => name !== 'fans' || hasFans);
+  const currentKey = state.routes[state.index]?.key;
+  const currentIndex = Math.max(
+    0,
+    routes.findIndex(({ key }) => key === currentKey)
+  );
+  const count = hasFans ? 4 : 3;
+  const { tab: tabWidth, step: flatStep, circle } = SIZES[count];
+  const { height: sideHeight, circle: sideCircle } = SIDE_SIZES[count];
+  const sideStep = (sideHeight - 8) / count;
   const unit = useUnit();
   const { bottom } = useBarSpace();
   const { isLying } = useScale();
   const insets = useSafeAreaInsets();
-  const step = (isLying ? SIDE_STEP : STEP) * unit;
+  const step = (isLying ? sideStep : flatStep) * unit;
   const haptics = useHaptics();
   const router = useRouter();
   const start = useStart();
-  const position = useSharedValue(state.index * step);
+  const position = useSharedValue(currentIndex * step);
 
   useEffect(() => {
-    position.value = withTiming(state.index * step, {
+    position.value = withTiming(currentIndex * step, {
       duration: 420,
       easing: Easing.bezier(0.3, 0.7, 0.3, 1),
     });
-  }, [position, state.index, step]);
+  }, [currentIndex, position, step]);
 
   const slide = useAnimatedStyle(() => ({
     transform: [
@@ -87,12 +105,12 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
   }));
 
   const open = (index: number) => {
-    const route = state.routes[index];
+    const route = routes[index];
     if (!route) {
       return;
     }
     haptics.triggerSelection();
-    if (index !== state.index) {
+    if (index !== currentIndex) {
       router.navigate(ROUTES[route.name] ?? '/(tabs)');
     } else if (route.name === 'index') {
       // Already there: the circle does what the big button does
@@ -100,7 +118,7 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
     }
   };
 
-  const current = TABS[state.routes[state.index]?.name ?? 'index'];
+  const current = TABS[routes[currentIndex]?.name ?? 'index'];
 
   return (
     <View
@@ -108,6 +126,10 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
         isLying
           ? [
               styles.sidePlace,
+              {
+                height: sideHeight,
+                marginTop: -sideHeight / 2,
+              },
               { right: Math.max(insets.right / unit, 20) + SIDE_MARGIN },
             ]
           : [styles.place, { bottom }]
@@ -115,18 +137,25 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
       pointerEvents="box-none"
     >
       <View
-        style={[styles.bar, isLying && styles.sideBar]}
+        style={[
+          styles.bar,
+          isLying && [styles.sideBar, { height: sideHeight }],
+        ]}
         accessibilityRole="tablist"
       >
-        {state.routes.map((route, index) => {
+        {routes.map((route, index) => {
           const tab = TABS[route.name];
-          const isCurrent = index === state.index;
+          const isCurrent = index === currentIndex;
           return (
             tab && (
               <Pressable
                 key={route.key}
                 onPress={() => open(index)}
-                style={[styles.tab, isLying && styles.sideTab]}
+                style={[
+                  styles.tab,
+                  { width: tabWidth },
+                  isLying && [styles.sideTab, { height: sideStep }],
+                ]}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isCurrent }}
                 accessibilityLabel={t(tab.label)}
@@ -156,15 +185,29 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
       {current && (
         <Animated.View
           style={[
-            enlarge(isLying ? styles.sideCircle : styles.circlePlace, unit),
+            enlarge(
+              isLying
+                ? [
+                    styles.sideCircle,
+                    {
+                      left: (SIDE_WIDTH - sideCircle) / 2,
+                      top: 4 + (sideStep - sideCircle) / 2,
+                    },
+                  ]
+                : styles.circlePlace,
+              unit
+            ),
             slide,
           ]}
         >
           <Pressable
-            onPress={() => open(state.index)}
+            onPress={() => open(currentIndex)}
             style={({ pressed }) => [
               styles.circle,
-              isLying && styles.sideCircleSize,
+              {
+                height: isLying ? sideCircle : circle,
+                width: isLying ? sideCircle : circle,
+              },
               pressed && { backgroundColor: palette.roseFonce },
             ]}
             accessible={false}
@@ -208,9 +251,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 4,
     gap: 2,
-    height: CIRCLE,
     justifyContent: 'center',
-    width: CIRCLE,
   },
   circlePlace: {
     bottom: -13,
@@ -237,30 +278,20 @@ const styles = StyleSheet.create({
   },
   sideBar: {
     flexDirection: 'column',
-    height: SIDE_HEIGHT,
     width: SIDE_WIDTH,
   },
   sideCircle: {
-    left: (SIDE_WIDTH - SIDE_CIRCLE) / 2,
     position: 'absolute',
-    top: 4 + (SIDE_STEP - SIDE_CIRCLE) / 2,
-  },
-  sideCircleSize: {
-    height: SIDE_CIRCLE,
-    width: SIDE_CIRCLE,
   },
   sideLabel: {
     fontSize: 12,
   },
   sidePlace: {
-    height: SIDE_HEIGHT,
-    marginTop: -SIDE_HEIGHT / 2,
     position: 'absolute',
     top: '50%',
     width: SIDE_WIDTH,
   },
   sideTab: {
-    height: SIDE_STEP,
     width: '100%',
   },
   tab: {
@@ -268,6 +299,5 @@ const styles = StyleSheet.create({
     gap: 3,
     height: '100%',
     justifyContent: 'center',
-    width: 116,
   },
 });

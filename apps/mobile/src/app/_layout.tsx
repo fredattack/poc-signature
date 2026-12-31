@@ -11,6 +11,7 @@ import { fileSystem } from '@/services/storage/file-system';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import { refreshConsent } from '@/services/ads/consent';
 import { useAdSwitchStore } from '@/store/ad-switch-store';
+import { useFansStore } from '@/store/fans-store';
 import { useFreeStore } from '@/store/free-store';
 import { useLanguageStore } from '@/store/language-store';
 import { useOnboardingStore } from '@/store/onboarding-store';
@@ -83,6 +84,7 @@ export default function RootLayout() {
     void fileSystem.init();
     void useOnboardingStore.getState().load();
     void usePlusStore.getState().load();
+    void useFansStore.getState().load();
     const answers = useFreeStore.getState().load();
     if (HAS_FREE_VERSION) {
       const switches = useAdSwitchStore.getState().load();
