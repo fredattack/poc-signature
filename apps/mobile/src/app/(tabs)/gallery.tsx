@@ -200,12 +200,7 @@ const LongWall = ({ signatures }: { signatures: Signature[] }) => {
       }}
       ListHeaderComponent={
         <View style={[styles.longHeader, { height: room, marginTop: top }]}>
-          <Header
-            isStacked
-            onShare={() =>
-              router.push({ pathname: '/share', params: { origin: 'gallery' } })
-            }
-          />
+          <Header isStacked onShare={() => router.push('/share')} />
         </View>
       }
       ListFooterComponent={
@@ -266,13 +261,7 @@ const FullWall = ({ signatures }: { signatures: Signature[] }) => {
       contentContainerStyle={{
         paddingBottom: (barSpace + 30) * unit,
       }}
-      ListHeaderComponent={
-        <Header
-          onShare={() =>
-            router.push({ pathname: '/share', params: { origin: 'gallery' } })
-          }
-        />
-      }
+      ListHeaderComponent={<Header onShare={() => router.push('/share')} />}
       ListFooterComponent={<AdSlot />}
       renderItem={({ item, index }) => (
         <View style={[styles.row, columns > 2 && styles.wideRow]}>
@@ -318,7 +307,7 @@ const OneAutograph = ({ signature }: { signature: Signature }) => {
   const openShare = () =>
     router.push({
       pathname: '/share',
-      params: { origin: 'gallery', signatureId: signature.id },
+      params: { signatureId: signature.id },
     });
   const picture = (
     <View>

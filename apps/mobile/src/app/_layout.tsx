@@ -29,7 +29,7 @@ const queryClient = new QueryClient({
 const NO_SWIPE = [
   'signature-canvas',
   'signature-edit',
-  'souvenir',
+  'signed',
   'who',
   'share',
   'account',

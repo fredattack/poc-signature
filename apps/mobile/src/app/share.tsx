@@ -1,6 +1,6 @@
 // Show it to the others: one autograph, or the whole wall, as a story
 
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { PixelRatio, StyleSheet, type ViewInstance } from 'react-native';
 import { Pressable, Unit, useUnit, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -18,11 +18,6 @@ import {
 } from '@/components/share/StoryImage';
 import { useImageExport } from '@/hooks/useImageExport';
 import { t } from '@/i18n';
-import { isWallFull } from '@/lib/free-version';
-import { useBackButton, useGoTo } from '@/lib/navigation';
-import { isCloudAvailable } from '@/services/cloud/api';
-import { useAccountStore } from '@/store/account-store';
-import { useFreeStore } from '@/store/free-store';
 import { useActiveSignatures } from '@/store/signatures-store';
 
 /** Width of the real image, in points: always 1080 pixels. */
@@ -39,13 +34,9 @@ export default function ShareScreen() {
 
 const Share = () => {
   const router = useRouter();
-  const goTo = useGoTo();
   const { width, top, bottom, isLying, textWidth, pictureWidth, room } =
     useStage();
-  const { signatureId, origin } = useLocalSearchParams<{
-    signatureId?: string;
-    origin?: string;
-  }>();
+  const { signatureId } = useLocalSearchParams<{ signatureId?: string }>();
   const signatures = useActiveSignatures();
   const isWall = signatureId === undefined;
   const shown = isWall
@@ -58,22 +49,6 @@ const Share = () => {
   const { task, share, save, photosDialog } = useImageExport(show);
 
   const makeStory = () => captureRef(image, { format: 'jpg', quality: 0.95 });
-
-  const leave = useCallback(() => {
-    if (origin) {
-      router.back();
-    } else if (isCloudAvailable && !useAccountStore.getState().account) {
-      router.replace({
-        pathname: '/account',
-        params: { next: 'gallery', reason: 'save' },
-      });
-    } else if (isWallFull() && !useFreeStore.getState().isPlusOffered) {
-      router.replace({ pathname: '/plus', params: { reason: 'full' } });
-    } else {
-      goTo('gallery');
-    }
-  }, [goTo, origin, router]);
-  useBackButton(leave);
 
   const isBusy = task !== null;
   const previewWidth = isLying
@@ -167,8 +142,8 @@ const Share = () => {
         />
       </View>
       <TextLink
-        title={t(origin ? 'common.back' : 'common.later')}
-        onPress={leave}
+        title={t('common.back')}
+        onPress={() => router.back()}
         color={palette.blanc}
       />
     </View>

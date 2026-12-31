@@ -1,6 +1,6 @@
-// Who signed, and where: right after the signature, or later to correct it
+// Who signed, and where: to complete or correct it later
 
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import {
   KeyboardAvoidingView,
@@ -12,7 +12,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { PlaceType, Signature } from '@signature/shared/types';
 import { fonts, palette } from '@signature/ui/theme';
-import { PillButton, RoundButton, TextLink } from '@/components/design/Buttons';
+import { PillButton, RoundButton } from '@/components/design/Buttons';
 import { Field } from '@/components/design/Field';
 import { Mascot } from '@/components/design/Mascot';
 import { useNotice } from '@/components/design/Notice';
@@ -23,34 +23,24 @@ import { Autograph } from '@/components/signature/Autograph';
 import { Icon } from '@/components/ui/Icon';
 import { useLocation } from '@/hooks/useLocation';
 import { formatDay, t } from '@/i18n';
-import { useBackButton } from '@/lib/navigation';
 import { pictureSize } from '@/lib/strokes';
 import { useSignaturesStore } from '@/store/signatures-store';
 
 const PLACES: PlaceType[] = ['concert', 'stadium', 'convention', 'other'];
 
 export default function WhoScreen() {
-  const { signatureId, mode } = useLocalSearchParams<{
-    signatureId: string;
-    mode?: string;
-  }>();
+  const { signatureId } = useLocalSearchParams<{ signatureId: string }>();
   const signature = useSignaturesStore((state) =>
     state.signatures.find(({ id }) => id === signatureId)
   );
   return (
     <Screen background={palette.eau}>
-      {signature && <Who signature={signature} isEdit={mode === 'edit'} />}
+      {signature && <Who signature={signature} />}
     </Screen>
   );
 }
 
-const Who = ({
-  signature,
-  isEdit,
-}: {
-  signature: Signature;
-  isEdit: boolean;
-}) => {
+const Who = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
   const { bottom, isLying, pictureWidth, room } = useStage();
   const size = pictureSize(
@@ -62,22 +52,8 @@ const Who = ({
   const { requestLocation, isLoading } = useLocation();
   const updateSignature = useSignaturesStore((state) => state.updateSignature);
   const [name, setName] = useState(signature.celebrityName);
-  const [placeType, setPlaceType] = useState<PlaceType | undefined>(
-    signature.placeType ?? (isEdit ? undefined : 'concert')
-  );
+  const [placeType, setPlaceType] = useState(signature.placeType);
   const [location, setLocation] = useState(signature.location);
-
-  const leave = useCallback(() => {
-    if (isEdit) {
-      router.back();
-    } else {
-      router.replace({
-        pathname: '/share',
-        params: { signatureId: signature.id },
-      });
-    }
-  }, [isEdit, router, signature.id]);
-  useBackButton(leave);
 
   const save = async () => {
     try {
@@ -86,7 +62,7 @@ const Who = ({
         placeType,
         location,
       });
-      leave();
+      router.back();
     } catch {
       show(t('who.failed'));
     }
@@ -107,19 +83,18 @@ const Who = ({
 
   const done = (
     <PillButton
-      title={t(isEdit ? 'who.save' : 'who.done')}
+      title={t('who.save')}
       onPress={() => void save()}
       style={!isLying && [styles.done, { marginBottom: bottom }]}
     />
   );
 
-  const exit = isEdit ? (
-    <RoundButton icon="chevron-left" label={t('common.back')} onPress={leave} />
-  ) : isLying ? (
-    // The picture leaves no room for the words
-    <RoundButton icon="x" label={t('common.later')} onPress={leave} />
-  ) : (
-    <TextLink title={t('common.later')} onPress={leave} />
+  const exit = (
+    <RoundButton
+      icon="chevron-left"
+      label={t('common.back')}
+      onPress={() => router.back()}
+    />
   );
   const picture = (
     <Polaroid
@@ -211,10 +186,7 @@ const Who = ({
         </SideBySide>
       ) : (
         <>
-          <TopBar>
-            {!isEdit && <View />}
-            {exit}
-          </TopBar>
+          <TopBar>{exit}</TopBar>
           <ScrollView
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
