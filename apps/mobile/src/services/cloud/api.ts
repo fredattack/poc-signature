@@ -33,7 +33,9 @@ export class ApiError extends Error {
   constructor(
     /** 0 when the server could not be reached. */
     readonly status: number,
-    readonly fields: string[] = []
+    readonly fields: string[] = [],
+    /** Why the server refused, when it says so. */
+    readonly code?: string
   ) {
     super(`Request failed with status ${status}`);
   }
@@ -80,9 +82,13 @@ const send = async (
 
 const read = async <T>(response: Response): Promise<T> => {
   const json = (await response.json().catch(() => null)) as
-    (T & { errors?: object }) | null;
+    (T & { errors?: object; code?: string }) | null;
   if (!response.ok || !json) {
-    throw new ApiError(response.status, Object.keys(json?.errors ?? {}));
+    throw new ApiError(
+      response.status,
+      Object.keys(json?.errors ?? {}),
+      json?.code
+    );
   }
   return json;
 };
@@ -160,6 +166,22 @@ export const api = {
   withSession,
   urlOf: (path: string) => `${BASE_URL}${path}`,
 
+  /** A request that answers nothing when it worked. */
+  async run(path: string, method: string): Promise<void> {
+    const response = await withSession((token) =>
+      send(path, { method }, token)
+    );
+    if (!response.ok) {
+      await read(response);
+    }
+  },
+
+  /** A picture only this account may load. */
+  imageSource: (path: string) => ({
+    uri: `${BASE_URL}${path}`,
+    headers: { Authorization: `Bearer ${session?.accessToken}` },
+  }),
+
   /** Whether a session was left open on this phone. */
   async restoreSession(): Promise<boolean> {
     const stored = await SecureStore.getItemAsync(SESSION_KEY);
@@ -171,6 +193,14 @@ export const api = {
   async adSwitches(): Promise<{ wall?: unknown; opening?: unknown }> {
     const { data } = await read<{ data: object }>(await send('/ads', {}));
     return data;
+  },
+
+  /** Asked without an account: whether the Fans tab exists. */
+  async isFansOpen(): Promise<boolean> {
+    const { data } = await read<{ data: { is_open?: unknown } }>(
+      await send('/fans/switch', {})
+    );
+    return data.is_open === true;
   },
 
   login: (email: string, password: string) =>

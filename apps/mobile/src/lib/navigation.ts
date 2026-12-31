@@ -11,21 +11,22 @@ import { useSignaturesStore } from '@/store/signatures-store';
 export type Start = 'star' | 'blank';
 
 /** Where the account screen leads once it is done. */
-export type Next = Start | 'home' | 'gallery' | 'settings';
+export type Next = Start | 'home' | 'gallery' | 'fans' | 'settings';
 
 const ROUTES: Record<Next, Href> = {
   home: '/(tabs)',
   gallery: '/(tabs)/gallery',
+  fans: '/(tabs)/fans',
   settings: '/(tabs)/settings',
   star: '/selfie',
   blank: '/signature-canvas',
 };
 
-/** Leave everything that is open for one of the three main pages. */
+/** Leave everything that is open for one of the main pages. */
 export const useGoTo = () => {
   const router = useRouter();
   return useCallback(
-    (page: 'home' | 'gallery' | 'settings') => {
+    (page: 'home' | 'gallery' | 'fans' | 'settings') => {
       if (router.canDismiss()) {
         router.dismissAll();
       }
