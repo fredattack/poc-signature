@@ -18,6 +18,7 @@ interface LegalOptions {
   /** Date of publication, like 2027-01-31. */
   date?: string;
   emailService?: string;
+  adProvider?: string;
   /** Optional parts to show, like "plus,code". */
   parts?: string;
   appName: string;
@@ -39,7 +40,7 @@ const labelCells = (table: string) => {
 
 /** Reads the legal texts, or returns nothing when the pages are off. */
 export const readLegal = (options: LegalOptions) => {
-  const { folder, date, emailService, appName, isPublic } = options;
+  const { folder, date, emailService, adProvider, appName, isPublic } = options;
   if (!folder) return undefined;
 
   const shown = (options.parts ?? '').split(',').map((part) => part.trim());
@@ -54,6 +55,7 @@ export const readLegal = (options: LegalOptions) => {
           timeZone: 'UTC',
         }).format(new Date(date)),
       EMAIL_SERVICE: emailService,
+      AD_PROVIDER: adProvider,
     };
 
     const markdown = fs

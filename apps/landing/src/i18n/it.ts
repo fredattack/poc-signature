@@ -102,6 +102,7 @@ export const it: Messages = {
       text: 'L’account è gratis e restano sul tuo muro senza limiti di tempo.',
     },
     included: 'Con la firma con il dito e la condivisione nella storia.',
+    ads: 'Con pubblicità discreta.',
     perYear: 'all’anno',
     forLife: 'per sempre',
     plus: {

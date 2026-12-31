@@ -104,6 +104,7 @@ export const fr = {
       text: 'Le compte est gratuit, et ils restent sur ton mur sans limite de temps.',
     },
     included: 'Avec la signature au doigt et le partage en story.',
+    ads: 'Avec une publicité discrète.',
     perYear: 'par an',
     forLife: 'à vie',
     plus: {

@@ -139,7 +139,7 @@ VITE_LEGAL_DIR=/chemin/des/textes pnpm dev
 ```
 
 - `VITE_LEGAL_DIR` : dossier des textes, avec `<langue>/confidentialite.md` et `<langue>/conditions.md`.
-- `VITE_LEGAL_DATE` (comme `2027-01-31`) et `VITE_EMAIL_SERVICE` : remplissent les blancs. Avec `VITE_ROBOTS=index, follow`, le build échoue s'il en manque un.
+- `VITE_LEGAL_DATE` (comme `2027-01-31`), `VITE_EMAIL_SERVICE` et `VITE_AD_PROVIDER` : remplissent les blancs. `{{AD_RETENTION}}` s'écrit dans chaque texte, car la durée se traduit. Avec `VITE_ROBOTS=index, follow`, le build échoue s'il en manque un.
 - `VITE_LEGAL_PARTS` : parties facultatives à montrer, `plus` et `code`. Aucune par défaut.
 
 ### Ajouter des Sections

@@ -102,6 +102,7 @@ export const de: Messages = {
       text: 'Das Konto ist kostenlos, und sie bleiben ohne Zeitlimit an deiner Wand.',
     },
     included: 'Mit Signieren per Finger und Teilen in der Story.',
+    ads: 'Mit dezenter Werbung.',
     perYear: 'pro Jahr',
     forLife: 'für immer',
     plus: {

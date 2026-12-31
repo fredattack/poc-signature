@@ -66,7 +66,11 @@ export default function Plans() {
                 </li>
               ))}
             </ul>
-            <p className="lp-plan-included">{t.plans.included}</p>
+            <p className="lp-plan-included">
+              {t.plans.included}
+              <br />
+              {t.plans.ads}
+            </p>
           </div>
           <div
             className="lp-plan"

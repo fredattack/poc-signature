@@ -19,6 +19,7 @@ const legal = readLegal({
   folder: process.env.VITE_LEGAL_DIR,
   date: process.env.VITE_LEGAL_DATE,
   emailService: process.env.VITE_EMAIL_SERVICE,
+  adProvider: process.env.VITE_AD_PROVIDER,
   parts: process.env.VITE_LEGAL_PARTS,
   appName: process.env.VITE_APP_NAME,
   isPublic: !process.env.VITE_ROBOTS.includes('noindex'),
