@@ -14,7 +14,7 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.signatureapp.app",
+      "bundleIdentifier": "be.hddev.signidol",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "We need access to save your wallpapers to your photo library.",
         "NSLocationWhenInUseUsageDescription": "We need your location to tag where you captured the signature.",
@@ -26,7 +26,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.signatureapp.app",
+      "package": "be.hddev.signidol",
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
@@ -38,7 +38,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": ["expo-router", "expo-secure-store"],
-    "scheme": "signatureapp",
+    "scheme": "signidol",
     "extra": {
       "router": {
         "origin": false

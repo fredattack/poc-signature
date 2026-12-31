@@ -14,7 +14,7 @@
         "tinted": "./assets/icon-tinted.png"
       },
       "supportsTablet": true,
-      "bundleIdentifier": "com.signatureapp.app",
+      "bundleIdentifier": "be.hddev.signidol",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Used to pick a photo from your library.",
         "NSLocationWhenInUseUsageDescription": "Used to note the city where you got the autograph, only when you ask for it.",
@@ -32,7 +32,7 @@
         "backgroundImage": "./assets/adaptive-icon-background.png",
         "backgroundColor": "#EC4899"
       },
-      "package": "com.signatureapp.app",
+      "package": "be.hddev.signidol",
       "permissions": ["ACCESS_COARSE_LOCATION", "android.permission.CAMERA"],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -67,7 +67,7 @@
       ],
       "expo-localization"
     ],
-    "scheme": "signatureapp",
+    "scheme": "signidol",
     "extra": {
       "router": {
         "origin": false,
