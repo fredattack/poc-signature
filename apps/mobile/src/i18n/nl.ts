@@ -183,9 +183,6 @@ export const nl: Dictionary = {
   },
   ads: {
     label: 'Reclame',
-    sample: 'Hier komt een kleine reclame',
-    openingSample: 'Hier komt een reclame op de volledige pagina',
-    goOn: 'Verder naar de app',
     remove: 'Reclame verwijderen',
     title: 'Even over reclame',
     text: 'signIdol is gratis dankzij reclame, op je muur en soms bij het openen. Om die te tonen, hebben we je toestemming nodig om technische gegevens van je telefoon te gebruiken.',

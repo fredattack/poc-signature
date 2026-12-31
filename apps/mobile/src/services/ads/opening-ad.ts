@@ -1,26 +1,34 @@
-// The ad in full page, asked for when the app opens
+// The ad in full page, asked for when the app opens. Google draws all of it.
 
-/** Stands for the download until the ad service is in the app. */
-const SAMPLE_DELAY = 1000;
+import { AdEventType, AppOpenAd } from 'react-native-google-mobile-ads';
+import { AD_REQUEST, AD_UNITS, startAds } from './google';
 
-/** Resolves once the ad can be shown; rejects when there is none. */
-export const loadOpeningAd = (): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, SAMPLE_DELAY));
+export interface OpeningAd {
+  /** Resolves once the ad can be shown; rejects when there is none. */
+  loading: Promise<void>;
+  /** Resolves when the fan has left the ad. */
+  show: () => Promise<void>;
+  forget: () => void;
+}
 
-/** Did it come in time? Without an ad, the answer does not wait for the end. */
-export const comesInTime = async (
-  loading: Promise<void>,
-  wait: number
-): Promise<boolean> => {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const limit = new Promise<boolean>((resolve) => {
-    timer = setTimeout(() => resolve(false), wait);
-  });
-  try {
-    return await Promise.race([loading.then(() => true), limit]);
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
+export const askOpeningAd = (): OpeningAd => {
+  const ad = AppOpenAd.createForAdRequest(AD_UNITS.opening, AD_REQUEST);
+  const loading = startAds().then(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        ad.addAdEventListener(AdEventType.LOADED, () => resolve());
+        ad.addAdEventListener(AdEventType.ERROR, reject);
+        ad.load();
+      })
+  );
+  return {
+    loading,
+    show: () =>
+      new Promise<void>((resolve, reject) => {
+        ad.addAdEventListener(AdEventType.CLOSED, () => resolve());
+        ad.addAdEventListener(AdEventType.ERROR, reject);
+        ad.show().catch(reject);
+      }),
+    forget: () => ad.removeAllListeners(),
+  };
 };

@@ -16,6 +16,12 @@ export const HAS_PLUS_TRIAL = process.env.EXPO_PUBLIC_PLUS_TRIAL === '1';
 export const HAS_FREE_VERSION = process.env.EXPO_PUBLIC_FREE_VERSION === '1';
 
 /**
+ * The ads that pay, and the question of Google that goes with them. Without it,
+ * every build shows the test ads of Google. Never open a real ad ourselves.
+ */
+export const HAS_REAL_ADS = process.env.EXPO_PUBLIC_REAL_ADS === '1';
+
+/**
  * The ad in full page when the app opens. These numbers can be changed freely:
  * how many autographs the fan has first, the hours between two of them, and how
  * long the app waits for one, in milliseconds, before it opens without it.

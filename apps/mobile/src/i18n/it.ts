@@ -184,9 +184,6 @@ export const it: Dictionary = {
   },
   ads: {
     label: 'Pubblicità',
-    sample: 'Qui, una piccola pubblicità',
-    openingSample: 'Qui, una pubblicità a pagina intera',
-    goOn: 'Continua verso l’app',
     remove: 'Rimuovi la pubblicità',
     title: 'Due parole sulla pubblicità',
     text: 'signIdol è gratis grazie alla pubblicità, sul tuo muro e a volte all’apertura. Per mostrarla ci serve il tuo consenso a usare dati tecnici del tuo telefono.',

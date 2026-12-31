@@ -183,9 +183,6 @@ export const en: Dictionary = {
   },
   ads: {
     label: 'Advertising',
-    sample: 'A small ad goes here',
-    openingSample: 'A full-page ad goes here',
-    goOn: 'Continue to the app',
     remove: 'Remove the ad',
     title: 'A word about ads',
     text: 'signIdol is free thanks to ads, on your wall and sometimes when the app opens. To show them, we need your consent to use technical data from your phone.',

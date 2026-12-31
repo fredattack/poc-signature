@@ -181,9 +181,6 @@ export const fr = {
   },
   ads: {
     label: 'Publicité',
-    sample: 'Ici, une petite publicité',
-    openingSample: 'Ici, une publicité en pleine page',
-    goOn: 'Continuer vers l’app',
     remove: 'Retirer la publicité',
     title: 'Deux mots sur la pub',
     text: 'signIdol est gratuit grâce à la publicité, sur ton mur et parfois à l’ouverture. Pour l’afficher, on a besoin de ton accord pour utiliser des données techniques de ton téléphone.',

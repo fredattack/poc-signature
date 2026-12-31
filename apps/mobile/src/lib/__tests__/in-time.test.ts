@@ -1,4 +1,4 @@
-import { comesInTime } from '../opening-ad';
+import { comesInTime } from '../in-time';
 
 const after = (delay: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, delay));

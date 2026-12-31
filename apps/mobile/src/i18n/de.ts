@@ -185,9 +185,6 @@ export const de: Dictionary = {
   },
   ads: {
     label: 'Werbung',
-    sample: 'Hier steht eine kleine Werbung',
-    openingSample: 'Hier steht eine ganzseitige Werbung',
-    goOn: 'Weiter zur App',
     remove: 'Werbung entfernen',
     title: 'Kurz zur Werbung',
     text: 'signIdol ist kostenlos dank Werbung, an deiner Wand und manchmal beim Öffnen. Um sie zu zeigen, brauchen wir deine Einwilligung, technische Daten deines Handys zu nutzen.',

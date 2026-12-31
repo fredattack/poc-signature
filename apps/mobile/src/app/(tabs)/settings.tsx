@@ -17,6 +17,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import {
   GUEST_KEEP_DAYS,
   HAS_PLUS_TRIAL,
+  HAS_REAL_ADS,
   SUPPORT_EMAIL,
   TERMS_URL,
 } from '@/constants/app';
@@ -24,6 +25,7 @@ import { LANGUAGE_NAMES, t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { isCloudAvailable } from '@/services/cloud/api';
 import { useIsFree } from '@/lib/free-version';
+import { changeConsent, useConsentStore } from '@/services/ads/consent';
 import { useAccountStore } from '@/store/account-store';
 import { useLanguageStore } from '@/store/language-store';
 import { usePlusStore } from '@/store/plus-store';
@@ -46,6 +48,7 @@ const Settings = () => {
   const language = useLanguageStore((state) => state.language);
   const { isPlus, setTrial } = usePlusStore();
   const isFree = useIsFree();
+  const canChangeAds = useConsentStore((state) => state.canChange);
   const { show, notice } = useNotice();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -106,11 +109,13 @@ const Settings = () => {
           title={t('settings.terms')}
           onPress={() => open(TERMS_URL)}
         />
-        {isFree && (
+        {isFree && canChangeAds && (
           <Row
             icon="info"
             title={t('ads.label')}
-            onPress={() => router.push('/ad-choice')}
+            onPress={() =>
+              HAS_REAL_ADS ? void changeConsent() : router.push('/ad-choice')
+            }
           />
         )}
         {HAS_PLUS_TRIAL && (

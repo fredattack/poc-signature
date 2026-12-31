@@ -20,7 +20,7 @@ interface Answers {
 interface FreeState extends Answers {
   isLoaded: boolean;
   load: () => Promise<void>;
-  allowAd: (isAdAllowed: boolean) => void;
+  allowAd: (isAdAllowed: boolean | null) => void;
   markPlusOffered: () => void;
   markOpeningAd: (at: number) => void;
 }
