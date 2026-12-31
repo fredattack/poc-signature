@@ -9,6 +9,7 @@ import {
   isCloudAvailable,
   setSessionLostListener,
 } from '@/services/cloud/api';
+import type { TiktokAnswer } from '@/services/cloud/tiktok';
 import { findSavedIds, syncSignatures } from '@/services/cloud/signatures-sync';
 import { useSignaturesStore } from './signatures-store';
 
@@ -22,6 +23,7 @@ interface AccountState {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
   loginWithGoogle: (identityToken: string) => Promise<void>;
+  loginWithTiktok: (answer: TiktokAnswer) => Promise<void>;
   /** Resolves to the number of autographs left here, not saved online yet. */
   logout: () => Promise<number>;
   deleteAccount: (password?: string) => Promise<void>;
@@ -83,6 +85,8 @@ export const useAccountStore = create<AccountState>((set, get) => {
 
     loginWithGoogle: async (identityToken) =>
       enter(await api.loginWithGoogle(identityToken)),
+
+    loginWithTiktok: async (answer) => enter(await api.loginWithTiktok(answer)),
 
     logout: async () => {
       const { account } = get();

@@ -34,7 +34,7 @@ const DeleteAccount = () => {
   const { width, bottom, isLying, pictureWidth, room } = useStage();
   const [password, setPassword] = useState('');
   const [needsPassword, setNeedsPassword] = useState(
-    () => !useAccountStore.getState().account?.isGoogle
+    () => !useAccountStore.getState().account?.provider
   );
   const [error, setError] = useState<TranslationKey | null>(null);
   const [isSending, setIsSending] = useState(false);
@@ -56,7 +56,7 @@ const DeleteAccount = () => {
           needsPassword ? 'account.wrongPassword' : 'account.passwordMissing'
         )
       );
-      // A password was added since the account was opened with Google
+      // A password was added since the account was opened without one
       if (reason instanceof ApiError && reason.status === 422) {
         setNeedsPassword(true);
       }

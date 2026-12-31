@@ -12,7 +12,13 @@ export const HAS_PLUS_TRIAL = process.env.EXPO_PUBLIC_PLUS_TRIAL === '1';
 /** Without an account, the only selfie allowed is erased after this delay. */
 export const GUEST_KEEP_DAYS = 7;
 
-export const SOCIAL_LOGINS = ['google', 'apple', 'tiktok'] as const;
+export type SocialLogin = 'google' | 'apple' | 'tiktok';
+
+/** TikTok stays out until it accepts the app: only our tests switch it on. */
+export const SOCIAL_LOGINS: SocialLogin[] =
+  process.env.EXPO_PUBLIC_TIKTOK === '1'
+    ? ['google', 'apple', 'tiktok']
+    : ['google', 'apple'];
 
 /** Public ids of the app at Google; the one for Android is never sent. */
 export const GOOGLE_WEB_CLIENT_ID =

@@ -12,13 +12,14 @@ import { useNotice } from '@/components/design/Notice';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { OutlinedCard, TopBar } from '@/components/design/Pieces';
 import { Screen, SideBySide, useStage } from '@/components/design/Screen';
-import { SOCIAL_LOGINS } from '@/constants/app';
+import { SOCIAL_LOGINS, type SocialLogin } from '@/constants/app';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { accountErrorKey } from '@/lib/account-errors';
 import { type Next, useBackButton, useGoOn } from '@/lib/navigation';
 import { ApiError } from '@/services/cloud/api';
 import { askGoogle } from '@/services/cloud/google';
+import { askTiktok } from '@/services/cloud/tiktok';
 import { useAccountStore } from '@/store/account-store';
 import { useOnboardingStore } from '@/store/onboarding-store';
 import { useActiveSignatures } from '@/store/signatures-store';
@@ -175,23 +176,37 @@ const Choice = ({
   const { width, bottom, isLying, pictureWidth, room } = useStage();
   const { show, notice } = useNotice();
   const pitch = usePitch(isNew, reason, isBlank);
-  const [isOpening, setIsOpening] = useState(false);
+  const [opening, setOpening] = useState<SocialLogin | null>(null);
 
-  const openWithGoogle = async () => {
-    setIsOpening(true);
+  const open = async (name: SocialLogin) => {
+    if (name === 'apple') {
+      show(t('account.socialSoon'));
+      return;
+    }
+    setOpening(name);
     try {
-      const identityToken = await askGoogle();
-      if (identityToken) {
-        await useAccountStore.getState().loginWithGoogle(identityToken);
-        onDone();
+      const { loginWithGoogle, loginWithTiktok } = useAccountStore.getState();
+      if (name === 'google') {
+        const identityToken = await askGoogle();
+        if (!identityToken) {
+          return;
+        }
+        await loginWithGoogle(identityToken);
+      } else {
+        const answer = await askTiktok();
+        if (!answer) {
+          return;
+        }
+        await loginWithTiktok(answer);
       }
+      onDone();
     } catch (error) {
       if (!(error instanceof ApiError)) {
-        console.warn('Google sign-in:', error);
+        console.warn(`Sign-in with ${name}:`, error);
       }
-      show(t(accountErrorKey(error, 'account.googleRefused')));
+      show(t(accountErrorKey(error, `account.${name}Refused`)));
     } finally {
-      setIsOpening(false);
+      setOpening(null);
     }
   };
 
@@ -202,7 +217,9 @@ const Choice = ({
         size={42}
         lines={pitch.lines}
       />
-      <Text style={styles.pitch}>{pitch.text}</Text>
+      <Text style={[styles.pitch, isLying && { maxWidth: pictureWidth - 20 }]}>
+        {pitch.text}
+      </Text>
     </>
   );
   const choices = (
@@ -213,13 +230,9 @@ const Choice = ({
           title={t(`account.${name}`)}
           icon={LOGOS[name]}
           variant="white"
-          onPress={() =>
-            name === 'google'
-              ? void openWithGoogle()
-              : show(t('account.socialSoon'))
-          }
-          loading={isOpening && name === 'google'}
-          disabled={isOpening}
+          onPress={() => void open(name)}
+          loading={opening === name}
+          disabled={opening !== null}
           style={isLying && styles.low}
         />
       ))}

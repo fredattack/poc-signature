@@ -2,7 +2,8 @@
 
 import { fetch } from 'expo/fetch';
 import * as SecureStore from 'expo-secure-store';
-import { language } from '@/i18n';
+import { getLanguage } from '@/i18n';
+import type { TiktokAnswer } from './tiktok';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 const SESSION_KEY = 'session';
@@ -12,9 +13,10 @@ export const isCloudAvailable = Boolean(BASE_URL);
 
 export interface Account {
   id: string;
-  email: string;
-  /** Opened with Google: the server may know no password. */
-  isGoogle?: boolean;
+  /** TikTok gives none. */
+  email: string | null;
+  /** Opened with one of them: the server may know no password. */
+  provider?: 'google' | 'tiktok';
 }
 
 interface Session {
@@ -64,7 +66,7 @@ const send = async (
       method,
       headers: {
         Accept: 'application/json',
-        'Accept-Language': language,
+        'Accept-Language': getLanguage(),
         ...(body && !isForm && { 'Content-Type': 'application/json' }),
         ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
       },
@@ -174,7 +176,12 @@ export const api = {
     const account = await openSession('/auth/oauth/google', {
       identity_token: identityToken,
     });
-    return { ...account, isGoogle: true };
+    return { ...account, provider: 'google' };
+  },
+
+  async loginWithTiktok(answer: TiktokAnswer): Promise<Account> {
+    const account = await openSession('/auth/oauth/tiktok', answer);
+    return { ...account, provider: 'tiktok' };
   },
 
   async me(): Promise<Account> {
