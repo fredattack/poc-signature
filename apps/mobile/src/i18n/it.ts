@@ -1,3 +1,4 @@
+import { fans } from './fans/it';
 import type { Dictionary } from './fr';
 
 export const it: Dictionary = {
@@ -217,6 +218,7 @@ export const it: Dictionary = {
       'Consenti l’aggiunta di foto nelle impostazioni del telefono, poi torna qui.',
   },
   tabs: {
+    fans: 'Fan',
     home: 'Selfie',
     gallery: 'Galleria',
     settings: 'Impostazioni',
@@ -344,4 +346,5 @@ export const it: Dictionary = {
     text: 'I tuoi autografi sono al sicuro su questo telefono.',
     retry: 'Riprova',
   },
+  fans,
 };

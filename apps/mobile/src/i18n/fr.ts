@@ -1,3 +1,5 @@
+import { fans } from './fans/fr';
+
 export const fr = {
   common: {
     back: 'Retour',
@@ -215,6 +217,7 @@ export const fr = {
       'Autorise l’ajout de photos dans les réglages du téléphone, puis reviens.',
   },
   tabs: {
+    fans: 'Fans',
     home: 'Selfie',
     gallery: 'Galerie',
     settings: 'Réglages',
@@ -341,6 +344,7 @@ export const fr = {
     text: 'Tes autographes sont en sécurité sur ce téléphone.',
     retry: 'Réessayer',
   },
+  fans,
 };
 
 export type Dictionary = typeof fr;

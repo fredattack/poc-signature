@@ -1,3 +1,4 @@
+import { fans } from './fans/nl';
 import type { Dictionary } from './fr';
 
 export const nl: Dictionary = {
@@ -217,6 +218,7 @@ export const nl: Dictionary = {
       'Sta het toevoegen van foto’s toe in de instellingen van je telefoon en kom dan terug.',
   },
   tabs: {
+    fans: 'Fans',
     home: 'Selfie',
     gallery: 'Galerij',
     settings: 'Instellingen',
@@ -343,4 +345,5 @@ export const nl: Dictionary = {
     text: 'Je handtekeningen staan veilig op deze telefoon.',
     retry: 'Opnieuw proberen',
   },
+  fans,
 };
