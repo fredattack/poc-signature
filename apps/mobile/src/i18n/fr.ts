@@ -178,12 +178,13 @@ export const fr = {
     sample: 'Ici, une petite publicité',
     remove: 'Retirer la publicité',
     title: 'Deux mots sur la pub',
-    text: 'signIdol est gratuit grâce à une seule petite publicité, en bas de ton mur. À toi de choisir laquelle.',
+    text: 'signIdol est gratuit grâce à une seule petite publicité, en bas de ton mur. Pour l’afficher et la compter, il faut des données techniques de ton téléphone. Tu es d’accord ?',
     private:
-      'Tes selfies et tes signatures ne sont jamais donnés aux annonceurs.',
-    personal: 'Selon mes goûts',
-    plain: 'La même pour tous',
-    later: 'Tu peux changer d’avis dans les réglages.',
+      'Elle n’est jamais choisie d’après ton âge, tes goûts ou tes stars. Tes selfies et tes signatures ne sont jamais transmis.',
+    accept: 'J’accepte',
+    refuse: 'Je refuse',
+    later:
+      'Si tu refuses, l’app marche pareil. Tu peux changer d’avis dans les réglages.',
   },
   offer: {
     full1: 'Ton mur est complet',

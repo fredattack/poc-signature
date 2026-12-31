@@ -72,13 +72,13 @@ describe('free version', () => {
 
   it('remembers both answers', async () => {
     await AsyncStorage.clear();
-    useFreeStore.getState().chooseAds('plain');
+    useFreeStore.getState().allowAd(false);
     useFreeStore.getState().markPlusOffered();
-    useFreeStore.setState({ adChoice: null, isPlusOffered: false });
+    useFreeStore.setState({ isAdAllowed: null, isPlusOffered: false });
     await useFreeStore.getState().load();
 
     expect(useFreeStore.getState()).toMatchObject({
-      adChoice: 'plain',
+      isAdAllowed: false,
       isPlusOffered: true,
     });
   });

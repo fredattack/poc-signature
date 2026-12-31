@@ -181,11 +181,13 @@ export const de: Dictionary = {
     sample: 'Hier steht eine kleine Werbung',
     remove: 'Werbung entfernen',
     title: 'Kurz zur Werbung',
-    text: 'signIdol ist kostenlos dank einer einzigen kleinen Werbung unten an deiner Wand. Welche, entscheidest du.',
-    private: 'Deine Selfies und Autogramme gehen nie an Werbepartner.',
-    personal: 'Passend zu mir',
-    plain: 'Für alle gleich',
-    later: 'Du kannst das in den Einstellungen ändern.',
+    text: 'signIdol ist kostenlos dank einer einzigen kleinen Anzeige unten an deiner Wand. Um sie zu zeigen und zu zählen, braucht es technische Daten deines Handys. Bist du einverstanden?',
+    private:
+      'Sie wird nie nach deinem Alter, deinem Geschmack oder deinen Stars ausgewählt. Deine Selfies und Autogramme werden nie weitergegeben.',
+    accept: 'Ich stimme zu',
+    refuse: 'Ich lehne ab',
+    later:
+      'Wenn du ablehnst, funktioniert die App genauso. Du kannst deine Meinung in den Einstellungen ändern.',
   },
   offer: {
     full1: 'Deine Wand ist voll',

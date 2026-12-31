@@ -5,12 +5,12 @@ import { asyncStorage } from '@/services/storage/async-storage';
 
 const KEY = 'free-version';
 
-/** Ads chosen from what the fan likes, or the same for everybody. */
-export type AdChoice = 'personal' | 'plain';
-
 interface Answers {
-  /** `null` until the question is answered: no ad is shown before. */
-  adChoice: AdChoice | null;
+  /**
+   * May the ad use the technical data of the phone? `null` until the fan
+   * answers. No ad is asked for without a yes: showing one uses this data.
+   */
+  isAdAllowed: boolean | null;
   /** signIdol+ was offered once, when the wall got full. */
   isPlusOffered: boolean;
 }
@@ -18,19 +18,19 @@ interface Answers {
 interface FreeState extends Answers {
   isLoaded: boolean;
   load: () => Promise<void>;
-  chooseAds: (adChoice: AdChoice) => void;
+  allowAd: (isAdAllowed: boolean) => void;
   markPlusOffered: () => void;
 }
 
 export const useFreeStore = create<FreeState>((set, get) => {
   const save = (changes: Partial<Answers>) => {
-    const { adChoice, isPlusOffered } = { ...get(), ...changes };
+    const { isAdAllowed, isPlusOffered } = { ...get(), ...changes };
     set(changes);
-    void asyncStorage.set(KEY, { adChoice, isPlusOffered });
+    void asyncStorage.set(KEY, { isAdAllowed, isPlusOffered });
   };
 
   return {
-    adChoice: null,
+    isAdAllowed: null,
     isPlusOffered: false,
     isLoaded: false,
     load: async () =>
@@ -38,7 +38,7 @@ export const useFreeStore = create<FreeState>((set, get) => {
         ...((await asyncStorage.get<Answers>(KEY)) ?? {}),
         isLoaded: true,
       }),
-    chooseAds: (adChoice) => save({ adChoice }),
+    allowAd: (isAdAllowed) => save({ isAdAllowed }),
     markPlusOffered: () => save({ isPlusOffered: true }),
   };
 });

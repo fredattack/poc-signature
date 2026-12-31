@@ -180,11 +180,13 @@ export const en: Dictionary = {
     sample: 'A small ad goes here',
     remove: 'Remove the ad',
     title: 'A word about ads',
-    text: 'signIdol is free thanks to one small ad, at the bottom of your wall. You choose which kind.',
-    private: 'Your selfies and signatures are never given to advertisers.',
-    personal: 'Based on what I like',
-    plain: 'The same for everyone',
-    later: 'You can change your mind in the settings.',
+    text: 'signIdol is free thanks to one small ad, at the bottom of your wall. Showing and counting it takes technical data from your phone. Is that OK with you?',
+    private:
+      'It is never chosen from your age, your tastes or your stars. Your selfies and signatures are never passed on.',
+    accept: 'I agree',
+    refuse: 'I refuse',
+    later:
+      'If you refuse, the app works the same way. You can change your mind in the settings.',
   },
   offer: {
     full1: 'Your wall is full',

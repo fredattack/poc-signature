@@ -7,7 +7,7 @@ import { fonts, palette } from '@signature/ui/theme';
 import { TextLink } from '@/components/design/Buttons';
 import { Text, View } from '@/components/design/native';
 import { t } from '@/i18n';
-import { useIsFree } from '@/lib/free-version';
+import { useHasAd, useIsFree } from '@/lib/free-version';
 import { useFreeStore } from '@/store/free-store';
 
 /** Size of a standard banner. */
@@ -17,8 +17,9 @@ const AD_HEIGHT = 50;
 export const AdSlot = ({ style }: { style?: StyleProp<ViewStyle> }) => {
   const router = useRouter();
   const isFree = useIsFree();
-  const { adChoice, isLoaded } = useFreeStore();
-  const isAsking = isFree && isLoaded && adChoice === null;
+  const hasAd = useHasAd();
+  const { isAdAllowed, isLoaded } = useFreeStore();
+  const isAsking = isFree && isLoaded && isAdAllowed === null;
 
   // Asked in front of the wall, and before any ad
   useFocusEffect(
@@ -29,7 +30,7 @@ export const AdSlot = ({ style }: { style?: StyleProp<ViewStyle> }) => {
     }, [isAsking, router])
   );
 
-  if (!isFree || adChoice === null) {
+  if (!hasAd) {
     return null;
   }
   return (

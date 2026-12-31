@@ -180,11 +180,13 @@ export const nl: Dictionary = {
     sample: 'Hier komt een kleine reclame',
     remove: 'Reclame verwijderen',
     title: 'Even over reclame',
-    text: 'signIdol is gratis dankzij één kleine reclame, onderaan je muur. Jij kiest welke soort.',
-    private: 'Je selfies en handtekeningen gaan nooit naar adverteerders.',
-    personal: 'Op basis van mijn smaak',
-    plain: 'Dezelfde voor iedereen',
-    later: 'Je kunt dit later wijzigen in de instellingen.',
+    text: 'signIdol is gratis dankzij één kleine advertentie, onderaan je muur. Om ze te tonen en te tellen zijn technische gegevens van je telefoon nodig. Ga je akkoord?',
+    private:
+      'Ze wordt nooit gekozen op basis van je leeftijd, je smaak of je idolen. Je selfies en handtekeningen worden nooit doorgegeven.',
+    accept: 'Ik ga akkoord',
+    refuse: 'Ik weiger',
+    later:
+      'Als je weigert, werkt de app op dezelfde manier. Je kunt van gedachten veranderen in de instellingen.',
   },
   offer: {
     full1: 'Je muur is vol',

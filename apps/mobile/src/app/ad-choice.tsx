@@ -1,5 +1,5 @@
-// Which ads: asked once before the first one, then found in the settings.
-// Both answers look the same, and leaving means the ads that know nothing.
+// May the ad use the data of the phone? Asked once, then in the settings.
+// Both answers look the same, and leaving the question means no.
 
 import React, { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
@@ -14,7 +14,7 @@ import { text } from '@/components/design/text';
 import { HAS_FREE_VERSION } from '@/constants/app';
 import { t } from '@/i18n';
 import { useBackButton } from '@/lib/navigation';
-import { type AdChoice, useFreeStore } from '@/store/free-store';
+import { useFreeStore } from '@/store/free-store';
 
 export default function AdChoiceScreen() {
   if (!HAS_FREE_VERSION) {
@@ -29,19 +29,19 @@ export default function AdChoiceScreen() {
 
 const Question = () => {
   const router = useRouter();
-  const { bottom, isLying, pictureWidth, room } = useStage();
-  const { adChoice, chooseAds } = useFreeStore();
+  const { bottom, isLying, pictureWidth } = useStage();
+  const { isAdAllowed, allowAd } = useFreeStore();
 
   const answer = useCallback(
-    (choice: AdChoice) => {
-      chooseAds(choice);
+    (isAllowed: boolean) => {
+      allowAd(isAllowed);
       router.back();
     },
-    [chooseAds, router]
+    [allowAd, router]
   );
   const leave = useCallback(
-    () => answer(adChoice ?? 'plain'),
-    [adChoice, answer]
+    () => answer(isAdAllowed ?? false),
+    [answer, isAdAllowed]
   );
   useBackButton(leave);
 
@@ -49,7 +49,7 @@ const Question = () => {
     <RoundButton icon="x" label={t('common.close')} onPress={leave} />
   );
   const texts = (
-    <View style={styles.texts}>
+    <View style={[styles.texts, isLying && { width: pictureWidth - 24 }]}>
       <Text style={text.title} accessibilityRole="header">
         {t('ads.title')}
       </Text>
@@ -58,15 +58,14 @@ const Question = () => {
     </View>
   );
   const answers = (
-    <View style={[styles.answers, isLying && styles.near]}>
-      {(['personal', 'plain'] as const).map((choice) => (
+    <View style={styles.answers}>
+      {[true, false].map((isAllowed) => (
         <PillButton
-          key={choice}
-          title={t(`ads.${choice}`)}
+          key={String(isAllowed)}
+          title={t(isAllowed ? 'ads.accept' : 'ads.refuse')}
           variant="white"
-          icon={adChoice === choice ? 'check' : undefined}
-          onPress={() => answer(choice)}
-          style={isLying && styles.low}
+          icon={isAdAllowed === isAllowed ? 'check' : undefined}
+          onPress={() => answer(isAllowed)}
         />
       ))}
       <Text style={[text.body, styles.later]}>{t('ads.later')}</Text>
@@ -74,11 +73,10 @@ const Question = () => {
   );
   if (isLying) {
     return (
-      <SideBySide
-        corner={exit}
-        picture={<Mascot size={Math.min(260, room - 30, pictureWidth)} />}
-      >
-        {texts}
+      <SideBySide corner={exit} picture={texts}>
+        <View style={styles.star}>
+          <Mascot size={110} />
+        </View>
         {answers}
       </SideBySide>
     );
@@ -91,7 +89,7 @@ const Question = () => {
       </TopBar>
       <View style={[styles.page, { paddingBottom: bottom }]}>
         <View style={styles.middle}>
-          <Mascot size={230} />
+          <Mascot size={190} />
         </View>
         {texts}
         {answers}
@@ -111,22 +109,18 @@ const styles = StyleSheet.create({
   later: {
     textAlign: 'center',
   },
-  low: {
-    minHeight: 48,
-    paddingVertical: 5,
-  },
   middle: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
   },
-  near: {
-    gap: 8,
-    marginTop: 12,
-  },
   page: {
     flex: 1,
     paddingHorizontal: 24,
+  },
+  star: {
+    alignItems: 'center',
+    marginBottom: -16,
   },
   texts: {
     gap: 12,

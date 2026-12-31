@@ -180,12 +180,13 @@ export const it: Dictionary = {
     sample: 'Qui, una piccola pubblicità',
     remove: 'Rimuovi la pubblicità',
     title: 'Due parole sulla pubblicità',
-    text: 'signIdol è gratis grazie a una sola piccola pubblicità, in fondo al tuo muro. Scegli tu quale tipo.',
+    text: 'signIdol è gratis grazie a una sola piccola pubblicità, in fondo al tuo muro. Per mostrarla e contarla servono dati tecnici del tuo telefono. Accetti?',
     private:
-      'I tuoi selfie e le tue firme non vengono mai dati agli inserzionisti.',
-    personal: 'In base ai miei gusti',
-    plain: 'Uguale per tutti',
-    later: 'Puoi cambiare idea nelle impostazioni.',
+      'Non viene mai scelta in base alla tua età, ai tuoi gusti o ai tuoi idoli. I tuoi selfie e le tue firme non vengono mai trasmessi.',
+    accept: 'Accetto',
+    refuse: 'Rifiuto',
+    later:
+      'Se rifiuti, l’app funziona allo stesso modo. Puoi cambiare idea nelle impostazioni.',
   },
   offer: {
     full1: 'Il tuo muro è pieno',

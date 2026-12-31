@@ -22,7 +22,7 @@ import {
 } from '@/components/design/Screen';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
-import { useIsFree } from '@/lib/free-version';
+import { useHasAd } from '@/lib/free-version';
 import { useStart } from '@/lib/navigation';
 import { pictureSize } from '@/lib/strokes';
 import { useActiveSignatures } from '@/store/signatures-store';
@@ -311,9 +311,9 @@ const OneAutograph = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
   const { height: barSpace } = useBarSpace();
   const { isLying, textWidth, pictureWidth, room } = useStage();
-  const isFree = useIsFree();
+  const hasAd = useHasAd();
   // The banner has a set width: the panel takes what it lacks from the picture
-  const panelWidth = isFree ? Math.max(textWidth, AD_WIDTH) : textWidth;
+  const panelWidth = hasAd ? Math.max(textWidth, AD_WIDTH) : textWidth;
   const { keepUntil } = signature;
   const openShare = () =>
     router.push({
