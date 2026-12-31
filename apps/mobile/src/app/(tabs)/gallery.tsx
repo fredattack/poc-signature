@@ -192,6 +192,8 @@ const LongWall = ({ signatures }: { signatures: Signature[] }) => {
     <FlashList
       horizontal
       data={columns}
+      // Turning the phone adds the margin of the notch: stay at the start
+      maintainVisibleContentPosition={{ disabled: true }}
       keyExtractor={(column) => column[0]?.id ?? ''}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{
