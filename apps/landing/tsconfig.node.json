@@ -11,6 +11,9 @@
     "outDir": "./node_modules/.tmp"
   },
   "include": [
-    "vite.config.ts"
+    "vite.config.ts",
+    "pages.ts",
+    "legal.ts",
+    "src/i18n/*.ts"
   ]
 }
