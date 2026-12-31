@@ -16,6 +16,7 @@ export interface InputProps {
   error?: string;
   disabled?: boolean;
   type?: 'text' | 'email' | 'password' | 'number';
+  autoComplete?: string;
   className?: string;
   rows?: number;
 }
@@ -28,6 +29,7 @@ export const Input: React.FC<InputProps> = ({
   error,
   disabled = false,
   type = 'text',
+  autoComplete,
   className = '',
   rows,
 }) => {
@@ -39,6 +41,7 @@ export const Input: React.FC<InputProps> = ({
     value,
     placeholder,
     disabled,
+    autoComplete,
     onChange: (
       event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => onChange(event.target.value),

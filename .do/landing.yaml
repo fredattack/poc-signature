@@ -1,0 +1,14 @@
+# Landing page on DigitalOcean App Platform, as a static site.
+name: signature-landing
+region: ams
+
+static_sites:
+  - name: landing
+    git:
+      repo_clone_url: https://github.com/fredattack/poc-signature.git
+      branch: master
+    environment_slug: node-js
+    source_dir: /
+    build_command: pnpm --filter @signature/landing build
+    output_dir: apps/landing/dist
+    catchall_document: index.html
