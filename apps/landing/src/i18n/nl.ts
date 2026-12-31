@@ -106,6 +106,7 @@ export const nl: Messages = {
     forLife: 'voor altijd',
     plus: {
       unlimited: 'Onbeperkt gesigneerde selfies',
+      noAds: 'Geen reclame',
       hd: 'Je beelden in hoge resolutie',
       styles: 'Stijlen om je selfies aan te kleden',
       video: 'Een video van de handtekening die verschijnt',

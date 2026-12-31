@@ -108,6 +108,7 @@ export const fr = {
     forLife: 'à vie',
     plus: {
       unlimited: 'Des selfies signés sans limite',
+      noAds: 'Aucune publicité',
       hd: 'Tes images en haute définition',
       styles: 'Des styles pour habiller tes selfies',
       video: 'La vidéo de la signature qui se trace',

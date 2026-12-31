@@ -106,6 +106,7 @@ export const en: Messages = {
     forLife: 'lifetime',
     plus: {
       unlimited: 'Unlimited signed selfies',
+      noAds: 'No ads',
       hd: 'Your images in high definition',
       styles: 'Styles to dress up your selfies',
       video: 'A video of the signature being drawn',

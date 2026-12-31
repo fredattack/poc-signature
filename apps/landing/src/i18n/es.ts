@@ -106,6 +106,7 @@ export const es: Messages = {
     forLife: 'para siempre',
     plus: {
       unlimited: 'Selfies firmados sin límite',
+      noAds: 'Sin anuncios',
       hd: 'Tus imágenes en alta definición',
       styles: 'Estilos para vestir tus selfies',
       video: 'El vídeo de la firma trazándose',
