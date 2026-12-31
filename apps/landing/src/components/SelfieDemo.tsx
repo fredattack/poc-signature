@@ -8,6 +8,7 @@ import {
   typography,
 } from '@signature/ui/theme/web';
 import mascot from '@signature/ui/assets/mascotte.svg';
+import { t } from '../i18n';
 import { stars } from '../stars';
 import { outlined, signatureHalo } from '../styles';
 import Polaroid from './Polaroid';
@@ -121,10 +122,10 @@ export default function SelfieDemo() {
             style={{ backgroundColor: palette.rose, borderColor: palette.ink }}
           >
             <span style={{ ...outlined, fontSize: '18.8cqw', lineHeight: 1 }}>
-              Selfie !
+              {t.demo.selfie}
             </span>
             <span style={{ ...typography.button, color: colors.text.onDark }}>
-              Appuie pour essayer
+              {t.demo.tryIt}
             </span>
           </button>
         </div>
@@ -144,15 +145,15 @@ export default function SelfieDemo() {
         aria-live="polite"
         style={{ ...typography.headingL, outline: 'none', textAlign: 'center' }}
       >
-        {signing && 'À toi de jouer la star !'}
-        {step === 'done' && 'Et voilà, c’est signé !'}
-        {counting && 'Souris !'}
+        {signing && t.demo.yourTurn}
+        {step === 'done' && t.demo.done}
+        {counting && t.demo.smile}
         {step === 'flash' && '\u00a0'}
       </p>
       <Polaroid
         selfie={stars.leo.selfie}
         signature={signedByStar ? stars.leo.signature : undefined}
-        alt="Un selfie avec une star"
+        alt={t.demo.photo}
         style={{
           margin: '0 auto',
           padding: 12,
@@ -177,7 +178,7 @@ export default function SelfieDemo() {
             className="lp-sign-here"
             style={{ ...typography.headingL, color: colors.text.inverse }}
           >
-            Signe ici, avec le doigt
+            {t.demo.signHere}
           </span>
         )}
         {(signing || step === 'done') && (
@@ -221,7 +222,7 @@ export default function SelfieDemo() {
               borderRadius: radii.mild,
             }}
           >
-            Clic !
+            {t.demo.click}
           </span>
         )}
         {signing && signed && (
@@ -232,7 +233,7 @@ export default function SelfieDemo() {
               style={pill}
               onClick={() => setStrokes([])}
             >
-              Effacer
+              {t.demo.clear}
             </button>
             <button
               type="button"
@@ -240,7 +241,7 @@ export default function SelfieDemo() {
               style={buttonStyle({ variant: 'action' })}
               onClick={() => setStep('done')}
             >
-              C’est signé !
+              {t.demo.signed}
             </button>
           </>
         )}
@@ -254,7 +255,7 @@ export default function SelfieDemo() {
               setStep('done');
             }}
           >
-            Laisser la star signer
+            {t.demo.letStarSign}
           </button>
         )}
         {step === 'done' && (
@@ -264,7 +265,7 @@ export default function SelfieDemo() {
             style={pill}
             onClick={start}
           >
-            Recommencer
+            {t.demo.restart}
           </button>
         )}
       </div>

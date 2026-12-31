@@ -1,7 +1,9 @@
 import { colors, outline, typography } from '@signature/ui/theme/web';
 import logo from '@signature/ui/assets/logo-sur-couleur.svg';
 import { APP_NAME } from '../brand';
+import { t } from '../i18n';
 import AppName from './AppName';
+import LanguageLinks from './LanguageLinks';
 
 export default function Footer() {
   return (
@@ -21,7 +23,8 @@ export default function Footer() {
         height={460}
         style={{ height: 'auto', width: 220 }}
       />
-      <p style={{ marginTop: 8 }}>Ton selfie. Sa signature. Votre histoire.</p>
+      <p style={{ marginTop: 8 }}>{t.footer.tagline}</p>
+      <LanguageLinks />
       <p
         style={{
           ...typography.caption,
@@ -29,8 +32,7 @@ export default function Footer() {
           marginTop: 16,
         }}
       >
-        © {new Date().getFullYear()} <AppName />. Les stars de cette page sont
-        inventées.
+        © {new Date().getFullYear()} <AppName />. {t.footer.invented}
       </p>
     </footer>
   );

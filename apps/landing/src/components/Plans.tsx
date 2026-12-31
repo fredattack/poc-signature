@@ -7,33 +7,23 @@ import {
   typography,
 } from '@signature/ui/theme/web';
 import { APP_NAME } from '../brand';
+import { region, t } from '../i18n';
 import { backdrops } from '../styles';
 import AppName from './AppName';
 
 const free = [
-  {
-    count: '1',
-    title: 'selfie signé sans compte',
-    text: 'Pour essayer tout de suite. Il est gardé 7 jours : crée un compte pour ne pas le perdre.',
-  },
-  {
-    count: '3',
-    title: 'selfies signés avec un compte',
-    text: 'Le compte est gratuit, et ils restent sur ton mur sans limite de temps.',
-  },
+  { count: 1, ...t.plans.withoutAccount },
+  { count: 3, ...t.plans.withAccount },
 ];
 
-const plus = [
-  'Des selfies signés sans limite',
-  'Tes images en haute définition',
-  'Des styles pour habiller tes selfies',
-  'La vidéo de la signature qui se trace',
-  'Les retouches après coup : recadrer la photo, déplacer, réduire ou recolorer la signature',
-];
+const euros = new Intl.NumberFormat(region, {
+  currency: 'EUR',
+  style: 'currency',
+});
 
 const prices = [
-  { amount: '14,99 €', period: 'par an' },
-  { amount: '29,99 €', period: 'à vie' },
+  { amount: euros.format(14.99), period: t.plans.perYear },
+  { amount: euros.format(29.99), period: t.plans.forLife },
 ];
 
 const card = {
@@ -53,14 +43,14 @@ export default function Plans() {
     >
       <div className="lp-section">
         <h2 className="lp-title" style={typography.displayL}>
-          Tes trois premières stars sont gratuites
+          {t.plans.title}
         </h2>
         <div className="lp-plans">
           <div
             className="lp-plan"
             style={{ ...card, backgroundColor: colors.surface.card }}
           >
-            <h3 style={typography.displayM}>Gratuit</h3>
+            <h3 style={typography.displayM}>{t.plans.free}</h3>
             <ul className="lp-plan-free">
               {free.map(({ count, title, text }) => (
                 <li key={count}>
@@ -76,9 +66,7 @@ export default function Plans() {
                 </li>
               ))}
             </ul>
-            <p className="lp-plan-included">
-              Avec la signature au doigt et le partage en story.
-            </p>
+            <p className="lp-plan-included">{t.plans.included}</p>
           </div>
           <div
             className="lp-plan"
@@ -103,15 +91,13 @@ export default function Plans() {
               ))}
             </ul>
             <ul className="lp-plan-list">
-              {plus.map((item) => (
+              {Object.values(t.plans.plus).map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
         </div>
-        <p className="lp-plans-note">
-          Prix et contenu prévus pour la sortie : ils peuvent encore changer.
-        </p>
+        <p className="lp-plans-note">{t.plans.note}</p>
       </div>
     </section>
   );

@@ -7,6 +7,7 @@ import leoSignature from '@signature/ui/assets/signature-leo-vasco.svg';
 import mayaSignature from '@signature/ui/assets/signature-maya-bell.svg';
 import tomSignature from '@signature/ui/assets/signature-tom-rivo.svg';
 import zoeSignature from '@signature/ui/assets/signature-zoe-karm.svg';
+import { t } from './i18n';
 
 export interface Star {
   name: string;
@@ -20,27 +21,27 @@ export interface Star {
 export const stars = {
   leo: {
     name: 'Léo Vasco',
-    met: 'en concert',
+    met: t.wall.met.concert,
     selfie: leo,
     signature: leoSignature,
   },
   maya: {
     name: 'Maya Bell',
-    met: 'au festival',
+    met: t.wall.met.festival,
     selfie: maya,
     signature: mayaSignature,
   },
   tom: {
     name: 'Tom Rivo',
-    met: 'au stade',
+    met: t.wall.met.stadium,
     selfie: tom,
     signature: tomSignature,
   },
   zoe: {
     name: 'Zoé Karm',
-    met: 'en convention',
+    met: t.wall.met.convention,
     selfie: zoe,
     signature: zoeSignature,
   },
-  kiko: { name: 'Kiko Lune', met: 'dans la rue', signature: kikoSignature },
+  kiko: { name: 'Kiko Lune', met: t.wall.met.street, signature: kikoSignature },
 } satisfies Record<string, Star>;

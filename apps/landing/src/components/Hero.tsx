@@ -1,5 +1,6 @@
 import { colors, outline, radii, typography } from '@signature/ui/theme/web';
 import { backdrops, outlined } from '../styles';
+import { t } from '../i18n';
 import SelfieDemo from './SelfieDemo';
 
 export default function Hero() {
@@ -18,11 +19,10 @@ export default function Hero() {
               transform: 'rotate(-2deg)',
             }}
           >
-            Ta star signe ton selfie.
+            {t.hero.title}
           </h1>
           <p className="lp-lead" style={{ fontWeight: 600 }}>
-            Tu la croises enfin ? Un gros bouton, 3, 2, 1, clic ! Et ta star
-            signe au doigt, directement sur la photo.
+            {t.hero.lead}
           </p>
           <a
             href="#comment"
@@ -40,9 +40,9 @@ export default function Hero() {
               textDecoration: 'none',
             }}
           >
-            Comment ça marche
+            {t.hero.more}
           </a>
-          <p style={{ fontWeight: 600 }}>Bientôt sur iPhone, iPad et Android</p>
+          <p style={{ fontWeight: 600 }}>{t.hero.platforms}</p>
         </div>
         <div className="lp-hero-demo">
           <div

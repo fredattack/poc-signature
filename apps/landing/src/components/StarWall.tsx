@@ -1,4 +1,5 @@
 import { colors, outline, palette } from '@signature/ui/theme/web';
+import { fill, rich, t } from '../i18n';
 import { stars, type Star } from '../stars';
 import { backdrops, outlined } from '../styles';
 import Polaroid from './Polaroid';
@@ -31,12 +32,9 @@ export default function StarWall() {
             transform: 'rotate(-3deg)',
           }}
         >
-          Ton mur <span style={{ color: palette.jaune }}>de stars</span>
+          {rich(t.wall.title, { color: palette.jaune })}
         </h2>
-        <p className="lp-lead">
-          Concert, stade, convention : chaque rencontre y trouve sa place, avec
-          son nom et sa date. Et pour faire des jaloux, tu la partages en story.
-        </p>
+        <p className="lp-lead">{t.wall.lead}</p>
       </div>
       <ul className="lp-wall-photos">
         {wall.map(({ star, tilt, tape }) => (
@@ -49,11 +47,9 @@ export default function StarWall() {
             <Polaroid
               selfie={star.selfie}
               signature={star.signature}
-              alt={
-                star.selfie
-                  ? `Selfie signé par ${star.name}`
-                  : `Signature de ${star.name}, sans photo`
-              }
+              alt={fill(star.selfie ? t.wall.selfieBy : t.wall.signatureBy, {
+                star: star.name,
+              })}
               caption={
                 <span className="lp-caption">
                   <strong>{star.name}</strong> {star.met}

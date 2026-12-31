@@ -6,7 +6,7 @@ import {
   typography,
 } from '@signature/ui/theme/web';
 import joy from '@signature/ui/assets/mascotte-joie.svg';
-import AppName from './AppName';
+import { rich, t } from '../i18n';
 import { backdrops, outlined } from '../styles';
 import { isWaitlistOpen } from '../waitlist';
 import WaitlistForm from './WaitlistForm';
@@ -29,12 +29,11 @@ export default function Waitlist() {
           transform: 'rotate(-2deg)',
         }}
       >
-        Et si tu la croisais{' '}
-        <span style={{ color: palette.jaune }}>demain ?</span>
+        {rich(t.waitlist.title, { color: palette.jaune })}
       </h2>
       <p style={{ ...typography.button, lineHeight: 1.45 }}>
-        <AppName /> arrive sur iPhone, iPad et Android.
-        {isWaitlistOpen && ' Laisse ton e-mail pour savoir quand.'}
+        {rich(t.waitlist.text)}
+        {isWaitlistOpen && ` ${t.waitlist.invite}`}
       </p>
       {isWaitlistOpen ? (
         <WaitlistForm />
@@ -49,7 +48,7 @@ export default function Waitlist() {
             transform: 'rotate(-4deg)',
           }}
         >
-          Bientôt !
+          {t.waitlist.soon}
         </span>
       )}
     </section>

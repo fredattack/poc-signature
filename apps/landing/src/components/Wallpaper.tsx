@@ -8,35 +8,30 @@ import {
   shadows,
   typography,
 } from '@signature/ui/theme/web';
+import { fill, region, t } from '../i18n';
 import { stars } from '../stars';
 import { backdrops } from '../styles';
 import Phone from './Phone';
 import Polaroid from './Polaroid';
 
-const contents = [
-  { id: 'both', label: 'Les deux' },
-  { id: 'photo', label: 'Photo' },
-  { id: 'signature', label: 'Signature' },
-] as const;
+const contents = ['both', 'photo', 'signature'] as const;
 
 const grounds = [
-  { id: 'pop', label: 'Pop', fill: backdrops.pop(), text: palette.ink },
-  { id: 'blanc', label: 'Blanc', fill: palette.blanc, text: palette.ink },
-  { id: 'noir', label: 'Noir', fill: palette.ink, text: palette.blanc },
+  { id: 'pop', fill: backdrops.pop(), text: palette.ink },
+  { id: 'white', fill: palette.blanc, text: palette.ink },
+  { id: 'black', fill: palette.ink, text: palette.blanc },
   {
-    id: 'degrade',
-    label: 'Dégradé',
+    id: 'gradient',
     fill: `linear-gradient(160deg, ${palette.indigo}, ${palette.rose} 60%, ${palette.ambre})`,
     text: palette.blanc,
   },
-  { id: 'nuit', label: 'Nuit', fill: backdrops.night, text: palette.blanc },
+  { id: 'night', fill: backdrops.night, text: palette.blanc },
 ] as const;
 
 const star = stars.maya;
 
 export default function Wallpaper() {
-  const [content, setContent] =
-    useState<(typeof contents)[number]['id']>('both');
+  const [content, setContent] = useState<(typeof contents)[number]>('both');
   const [groundId, setGroundId] =
     useState<(typeof grounds)[number]['id']>('pop');
   const [now] = useState(() => new Date());
@@ -55,7 +50,7 @@ export default function Wallpaper() {
             }}
           >
             <p style={{ fontSize: '5.4cqw', lineHeight: 1.2 }}>
-              {now.toLocaleDateString('fr-BE', {
+              {now.toLocaleDateString(region, {
                 day: 'numeric',
                 month: 'long',
                 weekday: 'long',
@@ -70,7 +65,7 @@ export default function Wallpaper() {
                 lineHeight: 1,
               }}
             >
-              {now.toLocaleTimeString('fr-BE', {
+              {now.toLocaleTimeString(region, {
                 hour: '2-digit',
                 minute: '2-digit',
               })}
@@ -79,13 +74,7 @@ export default function Wallpaper() {
           <Polaroid
             selfie={content === 'signature' ? undefined : star.selfie}
             signature={content === 'photo' ? undefined : star.signature}
-            alt={
-              {
-                both: 'Le selfie signé par Maya Bell',
-                photo: 'Le selfie, sans la signature',
-                signature: 'La signature de Maya Bell, sans la photo',
-              }[content]
-            }
+            alt={fill(t.wallpaper.alt[content], { star: star.name })}
             style={{
               left: '14%',
               position: 'absolute',
@@ -97,16 +86,11 @@ export default function Wallpaper() {
         </Phone>
       </div>
       <div>
-        <h2 style={typography.displayL}>
-          Ta star, chaque fois que tu l’ouvres
-        </h2>
-        <p className="lp-lead">
-          Le selfie signé, la photo seule ou juste la signature : choisis ce que
-          tu gardes, puis pose-le en fond d’écran.
-        </p>
+        <h2 style={typography.displayL}>{t.wallpaper.title}</h2>
+        <p className="lp-lead">{t.wallpaper.lead}</p>
         <div
           role="group"
-          aria-label="Ce que tu gardes"
+          aria-label={t.wallpaper.contents.label}
           className="lp-segments"
           style={{
             backgroundColor: colors.surface.card,
@@ -114,7 +98,7 @@ export default function Wallpaper() {
             borderRadius: radii.full,
           }}
         >
-          {contents.map(({ id, label }) => (
+          {contents.map((id) => (
             <button
               key={id}
               type="button"
@@ -133,12 +117,16 @@ export default function Wallpaper() {
                 padding: '0 8px',
               }}
             >
-              {label}
+              {t.wallpaper.contents[id]}
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Le fond" className="lp-swatches">
-          {grounds.map(({ id, label, fill }) => (
+        <div
+          role="group"
+          aria-label={t.wallpaper.grounds.label}
+          className="lp-swatches"
+        >
+          {grounds.map(({ id, fill: background }) => (
             <button
               key={id}
               type="button"
@@ -153,7 +141,7 @@ export default function Wallpaper() {
             >
               <span
                 style={{
-                  background: fill,
+                  background,
                   border: `4px solid ${palette.blanc}`,
                   borderRadius: radii.full,
                   boxShadow:
@@ -164,7 +152,7 @@ export default function Wallpaper() {
                   width: 56,
                 }}
               />
-              {label}
+              {t.wallpaper.grounds[id]}
             </button>
           ))}
         </div>

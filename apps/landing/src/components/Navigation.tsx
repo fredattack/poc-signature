@@ -7,19 +7,21 @@ import {
 } from '@signature/ui/theme/web';
 import logo from '@signature/ui/assets/logo.svg';
 import { APP_NAME } from '../brand';
+import { t } from '../i18n';
 import { isWaitlistOpen } from '../waitlist';
+import LanguageMenu from './LanguageMenu';
 
 const links = [
-  { label: 'Comment ça marche', href: '#comment' },
-  { label: 'Ton mur', href: '#mur' },
-  { label: 'Fonds d’écran', href: '#fonds' },
-  { label: 'Prix', href: '#prix' },
+  { label: t.nav.steps, href: '#comment' },
+  { label: t.nav.wall, href: '#mur' },
+  { label: t.nav.wallpaper, href: '#fonds' },
+  { label: t.nav.plans, href: '#prix' },
 ];
 
 export default function Navigation() {
   return (
     <nav
-      aria-label="Navigation"
+      aria-label={t.nav.label}
       className="lp-nav"
       style={{
         backgroundColor: colors.surface.card,
@@ -44,25 +46,26 @@ export default function Navigation() {
           </a>
         ))}
       </div>
-      <a
-        href="#liste-attente"
-        className="sa-press"
-        style={{
-          ...typography.button,
-          alignItems: 'center',
-          backgroundColor: colors.border.contour,
-          borderRadius: radii.full,
-          color: colors.text.inverse,
-          display: 'inline-flex',
-          fontSize: 16,
-          minHeight: 44,
-          padding: '0 min(20px, 3.6vw)',
-          textDecoration: 'none',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {isWaitlistOpen ? 'Préviens-moi' : 'Bientôt'}
-      </a>
+      <div className="lp-nav-actions">
+        <LanguageMenu />
+        <a
+          href="#liste-attente"
+          className="sa-press lp-nav-cta"
+          style={{
+            ...typography.button,
+            alignItems: 'center',
+            backgroundColor: colors.border.contour,
+            borderRadius: radii.full,
+            color: colors.text.inverse,
+            display: 'inline-flex',
+            minHeight: 44,
+            textDecoration: 'none',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {isWaitlistOpen ? t.nav.notifyMe : t.nav.soon}
+        </a>
+      </div>
     </nav>
   );
 }

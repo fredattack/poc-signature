@@ -31,7 +31,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="*" element={<LandingPage />} />
         <Route path="/components-showcase" element={<ComponentsShowcase />} />
       </Routes>
     </BrowserRouter>

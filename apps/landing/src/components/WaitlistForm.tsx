@@ -7,15 +7,10 @@ import {
   spacing,
   typography,
 } from '@signature/ui/theme/web';
+import { t } from '../i18n';
 import { joinWaitlist } from '../waitlist';
 
 type Status = 'idle' | 'sending' | 'joined';
-
-const messages = {
-  invalid: 'Vérifie ton adresse e-mail.',
-  busy: 'Trop de demandes. Réessaie dans une minute.',
-  failed: 'Ça n’a pas marché. Réessaie dans un instant.',
-};
 
 export default function WaitlistForm() {
   const [email, setEmail] = useState('');
@@ -30,7 +25,7 @@ export default function WaitlistForm() {
     setError(undefined);
     const result = await joinWaitlist(email);
     setStatus(result === 'joined' ? 'joined' : 'idle');
-    if (result !== 'joined') setError(messages[result]);
+    if (result !== 'joined') setError(t.waitlist[result]);
   };
 
   return (
@@ -46,16 +41,14 @@ export default function WaitlistForm() {
       }}
     >
       {status === 'joined' ? (
-        <p style={typography.headingL}>
-          C’est noté ! On t’écrit dès que l’app est prête.
-        </p>
+        <p style={typography.headingL}>{t.waitlist.joined}</p>
       ) : (
         <form onSubmit={submit} noValidate style={{ textAlign: 'left' }}>
           <Input
-            label="Ton e-mail"
+            label={t.waitlist.email}
             type="email"
             autoComplete="email"
-            placeholder="toi@exemple.com"
+            placeholder={t.waitlist.placeholder}
             value={email}
             onChange={setEmail}
             error={error}
@@ -66,7 +59,7 @@ export default function WaitlistForm() {
             fullWidth
             disabled={status === 'sending'}
           >
-            Préviens-moi
+            {t.waitlist.submit}
           </Button>
           <p
             style={{
@@ -76,7 +69,7 @@ export default function WaitlistForm() {
               textAlign: 'center',
             }}
           >
-            On garde ton e-mail uniquement pour t’annoncer la sortie.
+            {t.waitlist.privacy}
           </p>
         </form>
       )}

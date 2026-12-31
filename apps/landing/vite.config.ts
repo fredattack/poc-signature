@@ -1,16 +1,24 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { languagePages } from './pages';
 
-// The name shown on the page, in index.html and in src/brand.ts
+// The name shown on the page, see pages.ts and src/brand.ts
 process.env.VITE_APP_NAME ??= 'signIdol';
 
 // Search engines stay away until a build sets this to 'index, follow'
 process.env.VITE_ROBOTS ??= 'noindex, nofollow';
 
+// Where the page lives: search engines want full addresses
+process.env.VITE_SITE_URL ??=
+  'https://signature-landing-36tlp.ondigitalocean.app';
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    languagePages(process.env.VITE_APP_NAME, process.env.VITE_SITE_URL),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
