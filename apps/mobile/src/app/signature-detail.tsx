@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Pressable, Text, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import type { Signature, SignatureColor } from '@signature/shared/types';
+import type { Signature } from '@signature/shared/types';
 import { fonts, palette } from '@signature/ui/theme';
 import { RoundButton, TextLink } from '@/components/design/Buttons';
 import { Dialog } from '@/components/design/Dialog';
@@ -18,8 +18,8 @@ import {
 import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { Autograph } from '@/components/signature/Autograph';
-import { Inks } from '@/components/signature/Inks';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { HAS_PLUS_TRIAL } from '@/constants/app';
 import { variantOptions } from '@/constants/variants';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { useImageExport } from '@/hooks/useImageExport';
@@ -28,8 +28,8 @@ import {
   type ExportVariant,
   renderSignature,
 } from '@/services/export/signature-image';
-import { fileSystem } from '@/services/storage/file-system';
 import { pictureSize } from '@/lib/strokes';
+import { usePlusStore } from '@/store/plus-store';
 import { useSignaturesStore } from '@/store/signatures-store';
 
 export default function SignatureDetailScreen() {
@@ -62,48 +62,36 @@ const NotFound = () => {
 
 const Detail = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
-  const { bottom, isLying, textWidth, room } = useStage();
+  const { bottom, isLying, pictureWidth, room } = useStage();
   const { trackSignatureEvent } = useAnalytics();
   const { show, notice } = useNotice();
   const { task, share, save, photosDialog } = useImageExport(show);
-  const updateSignature = useSignaturesStore((state) => state.updateSignature);
+  const { isPlus, setTrial } = usePlusStore();
   const removeSignature = useSignaturesStore((state) => state.removeSignature);
   const [variant, setVariant] = useState<ExportVariant>('signed');
-  const [isRedrawing, setIsRedrawing] = useState(false);
+  const [isPlusOffered, setIsPlusOffered] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     trackSignatureEvent('viewed', { signature_id: signature.id });
   }, [signature.id, trackSignatureEvent]);
 
-  const hasStrokes = Boolean(signature.paths?.length);
-  const isBusy = task !== null || isRedrawing;
+  const hasStrokes = Boolean(signature.canvasSize && signature.paths?.length);
+  const isBusy = task !== null;
 
   const makeImage = () =>
     variant === 'signed'
       ? Promise.resolve(signature.signatureImagePath)
       : renderSignature(signature, variant);
 
-  /** Change the ink, then remake the image shown on the wall. */
-  const changeInk = async (color: SignatureColor) => {
-    setIsRedrawing(true);
-    try {
-      const paths = signature.paths?.map((path) => ({ ...path, color }));
-      const image = await renderSignature({ ...signature, paths }, 'signed');
-      await updateSignature(signature.id, {
-        paths,
-        signatureColor: color,
-        signatureImagePath: await fileSystem.saveSignatureFile(
-          image,
-          signature.id
-        ),
+  const openEditor = () => {
+    if (isPlus) {
+      router.push({
+        pathname: '/signature-edit',
+        params: { signatureId: signature.id },
       });
-      await fileSystem.deleteFile(signature.signatureImagePath);
-    } catch (error) {
-      console.error('Signature edit error:', error);
-      show(t('detail.editFailed'));
-    } finally {
-      setIsRedrawing(false);
+    } else {
+      setIsPlusOffered(true);
     }
   };
 
@@ -124,44 +112,42 @@ const Detail = ({ signature }: { signature: Signature }) => {
 
   const size = pictureSize(
     signature,
-    isLying ? textWidth - 110 : 236,
+    isLying ? pictureWidth - 40 : 262,
     isLying ? polaroidRoom(room) : undefined
   );
-  const bar = (
-    <TopBar>
-      <RoundButton
-        icon="chevron-left"
-        label={t('common.back')}
-        onPress={() => router.back()}
-      />
-      <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>
-        {signature.celebrityName || t('common.unnamed')}
-      </Text>
-      <RoundButton
-        icon="pencil"
-        label={t('detail.edit')}
-        onPress={() =>
-          router.push({
-            pathname: '/who',
-            params: { mode: 'edit', signatureId: signature.id },
-          })
-        }
-      />
-    </TopBar>
+  const back = (
+    <RoundButton
+      icon="chevron-left"
+      label={t('common.back')}
+      onPress={() => router.back()}
+    />
+  );
+  const name = (
+    <Text
+      style={[styles.name, isLying && styles.nameLying]}
+      accessibilityRole="header"
+      numberOfLines={1}
+    >
+      {signature.celebrityName || t('common.unnamed')}
+    </Text>
+  );
+  const correct = (
+    <RoundButton
+      icon="pencil"
+      label={t('detail.edit')}
+      onPress={() =>
+        router.push({
+          pathname: '/who',
+          params: { mode: 'edit', signatureId: signature.id },
+        })
+      }
+    />
   );
   const picture = (
     <View style={styles.stage}>
       <Polaroid imageWidth={size.width} imageHeight={size.height} tilt={-3}>
         <Autograph drawing={signature} variant={variant} size={size} />
       </Polaroid>
-      {hasStrokes && variant !== 'photo' && (
-        <Inks
-          value={signature.signatureColor}
-          onChange={(ink) => void changeInk(ink)}
-          disabled={isBusy}
-          isColumn
-        />
-      )}
     </View>
   );
   const sheet = (
@@ -171,6 +157,12 @@ const Detail = ({ signature }: { signature: Signature }) => {
         isLying ? styles.sheetLying : { paddingBottom: bottom - 10 },
       ]}
     >
+      {isLying && (
+        <View style={styles.head}>
+          {name}
+          {correct}
+        </View>
+      )}
       {signature.photoPath && hasStrokes && (
         <Segments
           options={variantOptions()}
@@ -179,7 +171,15 @@ const Detail = ({ signature }: { signature: Signature }) => {
           background={palette.sauge100}
         />
       )}
-      <View style={styles.tiles}>
+      <View style={[styles.tiles, isLying && styles.tilesLying]}>
+        {hasStrokes && (
+          <Tile
+            icon="sparkle"
+            title={t('detail.retouch')}
+            disabled={isBusy}
+            onPress={openEditor}
+          />
+        )}
         <Tile
           icon="export"
           title={t('detail.share')}
@@ -228,6 +228,26 @@ const Detail = ({ signature }: { signature: Signature }) => {
       {notice}
       {photosDialog}
       <Dialog
+        isOpen={isPlusOffered}
+        title={t('plus.title')}
+        message={`${t('plus.text')} ${t(HAS_PLUS_TRIAL ? 'plus.trialText' : 'plus.soon')}`}
+        keep={t(HAS_PLUS_TRIAL ? 'plus.try' : 'plus.ok')}
+        onKeep={() => {
+          setIsPlusOffered(false);
+          if (HAS_PLUS_TRIAL) {
+            setTrial(true);
+            router.push({
+              pathname: '/signature-edit',
+              params: { signatureId: signature.id },
+            });
+          }
+        }}
+        leave={t('common.later')}
+        onLeave={() => setIsPlusOffered(false)}
+        isLeavingHarmless
+        onClose={() => setIsPlusOffered(false)}
+      />
+      <Dialog
         isOpen={isDeleting}
         title={t('detail.deleteTitle')}
         message={t('detail.deleteText')}
@@ -242,7 +262,7 @@ const Detail = ({ signature }: { signature: Signature }) => {
   if (isLying) {
     return (
       <>
-        <SideBySide bar={bar} picture={picture}>
+        <SideBySide corner={back} picture={picture} sheet={palette.creme}>
           {sheet}
         </SideBySide>
         {over}
@@ -252,7 +272,11 @@ const Detail = ({ signature }: { signature: Signature }) => {
 
   return (
     <View style={styles.page}>
-      {bar}
+      <TopBar>
+        {back}
+        {name}
+        {correct}
+      </TopBar>
       {picture}
       {sheet}
       {over}
@@ -270,23 +294,27 @@ const Tile = ({
   title: string;
   disabled: boolean;
   onPress: () => void;
-}) => (
-  <Pressable
-    onPress={onPress}
-    disabled={disabled}
-    style={({ pressed }) => [
-      styles.tile,
-      (pressed || disabled) && styles.tilePressed,
-    ]}
-    accessibilityRole="button"
-    accessibilityState={{ disabled }}
-  >
-    <Icon name={icon} size={26} weight="bold" color={palette.ink} />
-    <Text style={styles.tileText} numberOfLines={1} adjustsFontSizeToFit>
-      {title}
-    </Text>
-  </Pressable>
-);
+}) => {
+  const { isLying } = useStage();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.tile,
+        isLying && styles.tileLying,
+        (pressed || disabled) && styles.tilePressed,
+      ]}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+    >
+      <Icon name={icon} size={26} weight="bold" color={palette.ink} />
+      <Text style={styles.tileText} numberOfLines={1} adjustsFontSizeToFit>
+        {title}
+      </Text>
+    </Pressable>
+  );
+};
 
 const styles = StyleSheet.create({
   foot: {
@@ -295,6 +323,11 @@ const styles = StyleSheet.create({
     gap: 12,
     justifyContent: 'space-between',
   },
+  head: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    marginRight: -12,
+  },
   name: {
     color: palette.ink,
     flex: 1,
@@ -302,6 +335,10 @@ const styles = StyleSheet.create({
     fontSize: 26,
     letterSpacing: -0.8,
     textAlign: 'center',
+  },
+  nameLying: {
+    fontSize: 30,
+    textAlign: 'left',
   },
   notFound: {
     marginTop: 40,
@@ -322,17 +359,14 @@ const styles = StyleSheet.create({
     paddingTop: 22,
   },
   sheetLying: {
-    borderRadius: 28,
-    marginHorizontal: 12,
-    paddingBottom: 10,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    backgroundColor: 'transparent',
+    gap: 14,
+    paddingHorizontal: 0,
+    paddingTop: 0,
   },
   stage: {
     alignItems: 'center',
     flex: 1,
-    flexDirection: 'row',
-    gap: 18,
     justifyContent: 'center',
   },
   tile: {
@@ -345,16 +379,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
+  tileLying: {
+    flexBasis: '45%',
+    flexDirection: 'row',
+    flexGrow: 1,
+    gap: 8,
+    height: 60,
+    paddingHorizontal: 10,
+  },
   tilePressed: {
     opacity: 0.6,
   },
   tileText: {
     color: palette.ink,
+    flexShrink: 1,
     fontFamily: fonts.bold,
     fontSize: 14,
   },
   tiles: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
+  },
+  tilesLying: {
+    flexWrap: 'wrap',
   },
 });

@@ -1,14 +1,15 @@
 // The e-mail side of the account: create, log in, or change the password
 
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { fonts, palette } from '@signature/ui/theme';
+import { ScrollView, Text, View } from '@/components/design/native';
 import { PillButton, TextLink } from '@/components/design/Buttons';
 import { Field, PasswordField } from '@/components/design/Field';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { OutlinedCard } from '@/components/design/Pieces';
-import { COLUMN, useStage } from '@/components/design/Screen';
+import { SideBySide, useStage } from '@/components/design/Screen';
 import { t, type TranslationKey } from '@/i18n';
 import {
   accountErrorKey,
@@ -21,6 +22,8 @@ import { useAccountStore } from '@/store/account-store';
 type FormStep = 'mail' | 'forgotten' | 'code';
 
 interface AccountFormProps {
+  /** The button to leave, for a screen held sideways. */
+  exit: React.ReactNode;
   step: FormStep;
   isNew: boolean;
   onStep: (step: FormStep) => void;
@@ -28,13 +31,13 @@ interface AccountFormProps {
 }
 
 export const AccountForm = ({
+  exit,
   step,
   isNew,
   onStep,
   onDone,
 }: AccountFormProps) => {
-  const { width: stageWidth, bottom } = useStage();
-  const width = Math.min(stageWidth, COLUMN);
+  const { width, bottom, isLying, pictureWidth, room } = useStage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -109,85 +112,113 @@ export const AccountForm = ({
     autoCorrect: false,
   } as const;
 
+  const texts = (
+    <>
+      <OutlinedText
+        width={isLying ? pictureWidth : width - 48}
+        size={42}
+        lines={lines}
+      />
+      <Text style={[styles.text, isLying && styles.textLying]}>{t(text)}</Text>
+    </>
+  );
+  const form = (
+    <>
+      {message && (
+        <View
+          style={[
+            styles.message,
+            message.isError ? styles.messageError : styles.messageInfo,
+          ]}
+          accessibilityRole="alert"
+        >
+          <Text
+            style={[
+              styles.messageText,
+              message.isError && styles.messageErrorText,
+            ]}
+          >
+            {t(message.key)}
+          </Text>
+        </View>
+      )}
+      {step === 'code' ? (
+        <Field
+          {...fieldProps}
+          label={t('account.code')}
+          value={code}
+          onChangeText={setCode}
+          autoCapitalize="characters"
+          autoComplete="one-time-code"
+        />
+      ) : (
+        <Field
+          {...fieldProps}
+          label={t('account.email')}
+          value={email}
+          onChangeText={setEmail}
+          autoComplete="email"
+          inputMode="email"
+          textContentType="username"
+        />
+      )}
+      {step !== 'forgotten' && (
+        <PasswordField
+          key={step}
+          label={t(
+            step === 'code' ? 'account.newPassword' : 'account.password'
+          )}
+          hint={
+            step === 'code' || isNew ? t('account.passwordRule') : undefined
+          }
+          isNew={step === 'code' || isNew}
+          value={password}
+          onChangeText={setPassword}
+          returnKeyType="go"
+          onSubmitEditing={() => void submit()}
+        />
+      )}
+      <PillButton
+        title={t(action)}
+        onPress={() => void submit()}
+        loading={isSending}
+        disabled={isSending}
+      />
+      {step === 'mail' && !isNew && (
+        <TextLink
+          title={t('account.forgotten')}
+          onPress={() => {
+            setMessage(null);
+            onStep('forgotten');
+          }}
+        />
+      )}
+    </>
+  );
+  if (isLying) {
+    return (
+      <SideBySide
+        corner={exit}
+        sheet={palette.blanc}
+        picture={
+          <>
+            {texts}
+            <Mascot size={Math.min(200, room - 170)} />
+          </>
+        }
+      >
+        {form}
+      </SideBySide>
+    );
+  }
   return (
     <ScrollView
       contentContainerStyle={[styles.content, { paddingBottom: bottom, width }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <OutlinedText width={width - 48} size={42} lines={lines} />
-      <Text style={styles.text}>{t(text)}</Text>
-      <OutlinedCard style={styles.card}>
-        {message && (
-          <View
-            style={[
-              styles.message,
-              message.isError ? styles.messageError : styles.messageInfo,
-            ]}
-            accessibilityRole="alert"
-          >
-            <Text
-              style={[
-                styles.messageText,
-                message.isError && styles.messageErrorText,
-              ]}
-            >
-              {t(message.key)}
-            </Text>
-          </View>
-        )}
-        {step === 'code' ? (
-          <Field
-            {...fieldProps}
-            label={t('account.code')}
-            value={code}
-            onChangeText={setCode}
-            autoCapitalize="characters"
-            autoComplete="one-time-code"
-          />
-        ) : (
-          <Field
-            {...fieldProps}
-            label={t('account.email')}
-            value={email}
-            onChangeText={setEmail}
-            autoComplete="email"
-            inputMode="email"
-            textContentType="username"
-          />
-        )}
-        {step !== 'forgotten' && (
-          <PasswordField
-            key={step}
-            label={t(
-              step === 'code' ? 'account.newPassword' : 'account.password'
-            )}
-            hint={
-              step === 'code' || isNew ? t('account.passwordRule') : undefined
-            }
-            isNew={step === 'code' || isNew}
-            value={password}
-            onChangeText={setPassword}
-            returnKeyType="go"
-            onSubmitEditing={() => void submit()}
-          />
-        )}
-        <PillButton
-          title={t(action)}
-          onPress={() => void submit()}
-          loading={isSending}
-          disabled={isSending}
-        />
-        {step === 'mail' && !isNew && (
-          <TextLink
-            title={t('account.forgotten')}
-            onPress={() => {
-              setMessage(null);
-              onStep('forgotten');
-            }}
-          />
-        )}
-      </OutlinedCard>
+      {texts}
+      <OutlinedCard style={styles.card}>{form}</OutlinedCard>
       <View style={styles.mascot}>
         <Mascot size={150} />
       </View>
@@ -281,5 +312,8 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     marginTop: 4,
     textAlign: 'center',
+  },
+  textLying: {
+    marginBottom: 0,
   },
 });

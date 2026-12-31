@@ -410,12 +410,24 @@ const Controls = ({
   onStart: () => void;
   onWait: () => void;
 }) => {
-  const { bottom, isLying } = useStage();
+  const { bottom, isLying, left, right } = useStage();
   const isAside = isTrial || isLying;
+  const room = {
+    paddingBottom: bottom,
+    paddingLeft: left + 24,
+    paddingRight: right + 24,
+  };
   if (phase !== 'counting') {
     return (
-      <View style={[styles.controls, { paddingBottom: bottom }]}>
-        <Text style={[text.body, styles.hint]}>
+      <View
+        style={[
+          styles.controls,
+          room,
+          // Under the thumb, but never on the mascot
+          isLying && (isTrial ? styles.countLeft : styles.controlsRight),
+        ]}
+      >
+        <Text style={[text.body, styles.hint, isLying && styles.hintLying]}>
           {t(phase === 'failed' ? 'selfie.failed' : 'selfie.hint')}
         </Text>
         <View style={isLying && styles.launchLying}>
@@ -433,7 +445,7 @@ const Controls = ({
       style={[
         styles.controls,
         isAside ? styles.countLeft : styles.countCentered,
-        { paddingBottom: bottom },
+        room,
       ]}
     >
       {count !== null && (
@@ -475,10 +487,8 @@ const Denied = () => {
   const isShort = height < 740;
   const { top, bottom, isLying } = useStage();
   const { sign, close } = useNavigation();
-  const bar = (
-    <TopBar>
-      <RoundButton icon="x" label={t('common.close')} onPress={close} />
-    </TopBar>
+  const exit = (
+    <RoundButton icon="x" label={t('common.close')} onPress={close} />
   );
   const picture = (
     <View>
@@ -502,12 +512,14 @@ const Denied = () => {
   const texts = (
     <>
       <Text
-        style={[text.title, styles.centered, styles.deniedTitle]}
+        style={[text.title, !isLying && [styles.centered, styles.deniedTitle]]}
         accessibilityRole="header"
       >
         {t('selfie.deniedTitle')}
       </Text>
-      <Text style={[text.body, styles.centered, { color: palette.ink }]}>
+      <Text
+        style={[text.body, !isLying && styles.centered, { color: palette.ink }]}
+      >
         {t('selfie.deniedText')}
       </Text>
     </>
@@ -524,7 +536,7 @@ const Denied = () => {
   );
   if (isLying) {
     return (
-      <SideBySide bar={bar} picture={picture}>
+      <SideBySide corner={exit} picture={picture}>
         {texts}
         {buttons}
       </SideBySide>
@@ -532,7 +544,7 @@ const Denied = () => {
   }
   return (
     <View style={[styles.page, { paddingBottom: bottom }]}>
-      {bar}
+      <TopBar>{exit}</TopBar>
       <View style={[styles.denied, { marginTop: -top / 4 }]}>
         {picture}
         {texts}
@@ -560,7 +572,9 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 12,
     justifyContent: 'flex-end',
-    paddingHorizontal: 24,
+  },
+  controlsRight: {
+    alignItems: 'flex-end',
   },
   countCentered: {
     alignItems: 'center',
@@ -606,9 +620,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     textAlign: 'center',
   },
+  hintLying: {
+    alignSelf: 'auto',
+    maxWidth: 280,
+  },
   launchLying: {
-    alignSelf: 'center',
-    width: 440,
+    width: 280,
   },
   mascot: {
     position: 'absolute',

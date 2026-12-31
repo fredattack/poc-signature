@@ -38,7 +38,8 @@ export default function ShareScreen() {
 const Share = () => {
   const router = useRouter();
   const goTo = useGoTo();
-  const { width, top, bottom, isLying, textWidth, room } = useStage();
+  const { width, top, bottom, isLying, textWidth, pictureWidth, room } =
+    useStage();
   const { signatureId, origin } = useLocalSearchParams<{
     signatureId?: string;
     origin?: string;
@@ -72,13 +73,14 @@ const Share = () => {
 
   const isBusy = task !== null;
   const previewWidth = isLying
-    ? Math.min(PREVIEW_WIDTH, (room - 8) / STORY_RATIO)
+    ? Math.min(pictureWidth, (room - 8) / STORY_RATIO)
     : PREVIEW_WIDTH;
   const scale = (previewWidth * useUnit()) / IMAGE_WIDTH;
   const title = (
     <OutlinedText
       width={isLying ? textWidth : width}
-      size={isLying ? 36 : 42}
+      size={42}
+      align={isLying ? 'left' : 'center'}
       lines={[t(isWall ? 'share.wallTitle' : 'share.title')]}
     />
   );
@@ -127,7 +129,7 @@ const Share = () => {
     </View>
   );
   const buttons = (
-    <View style={styles.buttons}>
+    <View style={[styles.buttons, isLying && styles.buttonsLying]}>
       <PillButton
         title={t('share.story')}
         onPress={() => void share(makeStory)}
@@ -172,7 +174,7 @@ const Share = () => {
       <>
         <SideBySide picture={preview}>
           {title}
-          <View style={styles.backgroundsLying}>{backgrounds}</View>
+          {backgrounds}
           {buttons}
         </SideBySide>
         {notice}
@@ -201,12 +203,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
   },
-  backgroundsLying: {
-    alignItems: 'center',
-  },
   buttons: {
     gap: 12,
     paddingHorizontal: 24,
+  },
+  buttonsLying: {
+    paddingHorizontal: 0,
   },
   dot: {
     borderRadius: 999,

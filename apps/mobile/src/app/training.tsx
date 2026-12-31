@@ -23,7 +23,7 @@ export default function TrainingScreen() {
 
 const Training = () => {
   const router = useRouter();
-  const { top, bottom, isLying, room } = useStage();
+  const { top, bottom, isLying, pictureWidth, room } = useStage();
   const picture = (size: number) => (
     <View style={[styles.circle, { height: size + 20, width: size + 20 }]}>
       <Mascot size={size} />
@@ -55,7 +55,7 @@ const Training = () => {
   );
   if (isLying) {
     return (
-      <SideBySide picture={picture(Math.min(300, room - 40))}>
+      <SideBySide picture={picture(Math.min(320, room - 40, pictureWidth))}>
         {texts}
         {next}
       </SideBySide>
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     lineHeight: 37,
   },
   titleLying: {
-    fontSize: 28,
-    lineHeight: 30,
+    fontSize: 32,
+    lineHeight: 34,
   },
 });

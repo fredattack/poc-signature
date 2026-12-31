@@ -4,14 +4,15 @@ import { Image, View } from '@/components/design/native';
 import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 import type { CanvasSize, Signature } from '@signature/shared/types';
 import { palette } from '@signature/ui/theme';
+import { frameOf, inkedPaths } from '@/lib/edit';
 import { fitInside } from '@/lib/strokes';
 import type { ExportVariant } from '@/services/export/signature-image';
-import { SignatureCanvas } from './SignatureCanvas';
+import { AutographLayers } from './AutographLayers';
 
 interface AutographProps {
   drawing: Pick<
     Signature,
-    'canvasSize' | 'paths' | 'photoPath' | 'backgroundColor'
+    'canvasSize' | 'paths' | 'photoPath' | 'backgroundColor' | 'edit'
   > & { signatureImagePath?: string };
   variant?: ExportVariant;
   size: CanvasSize;
@@ -23,7 +24,7 @@ export const Autograph = ({
   variant = 'signed',
   size,
 }: AutographProps) => {
-  const { canvasSize, paths, photoPath, backgroundColor } = drawing;
+  const { canvasSize, paths, photoPath, backgroundColor, edit } = drawing;
 
   // Without its strokes, only the image made at the time is left
   if (!canvasSize || !paths?.length) {
@@ -44,10 +45,11 @@ export const Autograph = ({
       ]}
     >
       {photoPath && variant === 'signature' && <Checkerboard />}
-      <SignatureCanvas
+      <AutographLayers
         canvasSize={canvasSize}
-        width={fitInside(canvasSize, size).width}
-        paths={variant === 'photo' ? [] : paths}
+        width={fitInside(frameOf(canvasSize, edit), size).width}
+        paths={variant === 'photo' ? [] : inkedPaths(drawing)}
+        edit={edit}
         photoUri={variant === 'signature' ? undefined : photoPath}
       />
     </View>

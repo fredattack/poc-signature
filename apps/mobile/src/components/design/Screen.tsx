@@ -4,7 +4,7 @@ import { useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '@signature/ui/theme';
 import { Backdrop, type BackdropName } from './Backdrop';
-import { ScrollView, Unit, useUnit } from './native';
+import { ScrollView, Unit, View as UnitView, useUnit } from './native';
 
 /** The screens are drawn for this size; a smaller phone shrinks them. */
 const DESIGN_WIDTH = 390;
@@ -20,9 +20,14 @@ const LYING_ROOM = 340;
 const LYING_MARGIN = 12;
 /** The content stays together in the middle of a wide screen. */
 export const COLUMN = 440;
-const LYING_COLUMN = 760;
-const HALVES_GAP = 20;
 const SHADOW = 12;
+/** Held sideways: the panel of the texts, beside the picture. */
+const PANEL_RATIO = 0.42;
+const PANEL_MAX = 360;
+const PANEL_PADDING = 24;
+/** Room for the button above the picture, on its left. */
+const CORNER = 44;
+const LYING_TABLET = { width: 760, height: 500 };
 
 interface Stage {
   /** Size of the screen, in the units of the design. */
@@ -35,10 +40,12 @@ interface Stage {
   /** Taken on the sides by the camera of the phone, when it is sideways. */
   left: number;
   right: number;
-  /** A phone held sideways: little height, so two halves side by side. */
+  /** Held sideways: little height, so the texts go beside the picture. */
   isLying: boolean;
-  /** Width for the titles: the whole width, or one half. */
+  /** Width for the titles: the whole width, or the one of the panel. */
   textWidth: number;
+  /** Width left for the picture beside the panel. */
+  pictureWidth: number;
   /** Height between `top` and `bottom`. */
   room: number;
 }
@@ -52,6 +59,7 @@ const StageContext = createContext<Stage>({
   right: 0,
   isLying: false,
   textWidth: DESIGN_WIDTH,
+  pictureWidth: DESIGN_WIDTH,
   room: 748,
 });
 
@@ -66,7 +74,7 @@ interface ScreenProps {
   center?: number;
   /** Use the whole width of a tablet. */
   isWide?: boolean;
-  /** Width taken on the right, on a phone held sideways. */
+  /** Width taken on the right when held sideways. */
   side?: number;
   children: React.ReactNode;
 }
@@ -76,7 +84,22 @@ export const useScale = () => {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const isTablet = Math.min(width, height) >= TABLET_SIDE;
-  if (!isTablet && width > height) {
+  if (isTablet && width > height) {
+    return {
+      width,
+      height,
+      isLying: true,
+      scale: 1,
+      unit: Math.min(
+        MAX_UNIT,
+        Math.max(
+          1,
+          Math.min(width / LYING_TABLET.width, height / LYING_TABLET.height)
+        )
+      ),
+    };
+  }
+  if (width > height) {
     const room =
       height -
       Math.max(insets.top, LYING_MARGIN) -
@@ -109,41 +132,19 @@ export const useScale = () => {
   };
 };
 
-/** Content in the middle of a wide screen; on a phone, the whole width. */
-export const Column = ({
-  width: maxWidth,
-  children,
-}: {
-  width?: number;
-  children: React.ReactNode;
-}) => {
+/** Content in the middle of a wide screen; held sideways, it uses it all. */
+export const Column = ({ children }: { children: React.ReactNode }) => {
   const stage = useStage();
+  const unit = useUnit();
   const narrow = useMemo(() => {
-    const free = stage.width - stage.left - stage.right;
-    const width = Math.min(
-      free,
-      maxWidth ?? (stage.isLying ? LYING_COLUMN : COLUMN)
-    );
-    return {
-      ...stage,
-      width,
-      left: 0,
-      right: 0,
-      textWidth: stage.isLying ? (width - HALVES_GAP) / 2 : width,
-    };
-  }, [maxWidth, stage]);
+    const width = stage.isLying ? stage.width : Math.min(stage.width, COLUMN);
+    return stage.isLying
+      ? stage
+      : { ...stage, width, textWidth: width, pictureWidth: width };
+  }, [stage]);
   return (
     <StageContext.Provider value={narrow}>
-      <View
-        style={[
-          styles.column,
-          { width: narrow.width * useUnit() },
-          // The camera of the phone takes one side only
-          stage.isLying && {
-            left: (stage.left - stage.right) / 2,
-          },
-        ]}
-      >
+      <View style={[styles.column, { width: narrow.width * unit }]}>
         {children}
       </View>
     </StageContext.Provider>
@@ -151,35 +152,57 @@ export const Column = ({
 };
 
 /**
- * Two halves for a phone held sideways: the texts and the buttons, which
- * scroll if they must, and the picture.
+ * Held sideways: the picture on the left, as large as the height allows, and on
+ * the right, under the thumb, the panel of the texts and the buttons.
  */
 export const SideBySide = ({
-  bar,
+  corner,
   picture,
-  isPictureFirst = false,
-  top: ownTop,
+  sheet,
+  panelWidth,
   children,
 }: {
-  /** Stays above the texts. */
-  bar?: React.ReactNode;
+  /** The button to leave, above the picture. */
+  corner?: React.ReactNode;
   picture: React.ReactNode;
-  isPictureFirst?: boolean;
-  /** When something is above the halves already. */
-  top?: number;
+  /** Colour of the panel, when it is a sheet up to the edge of the screen. */
+  sheet?: string;
+  panelWidth?: number;
   children: React.ReactNode;
 }) => {
-  const { top: stageTop, bottom } = useStage();
-  const top = ownTop ?? stageTop;
+  const { top, bottom, left, right, textWidth } = useStage();
   return (
-    <View style={[styles.halves, isPictureFirst && styles.halvesPictureFirst]}>
-      <View style={styles.half}>
-        {bar}
+    <View style={styles.halves}>
+      <UnitView
+        style={[
+          styles.picture,
+          {
+            paddingBottom: bottom,
+            paddingLeft: left + (corner ? CORNER : 0),
+            paddingTop: top,
+          },
+        ]}
+      >
+        {picture}
+        {corner && (
+          <UnitView style={[styles.corner, { left, top }]}>{corner}</UnitView>
+        )}
+      </UnitView>
+      <UnitView
+        style={[
+          styles.panel,
+          sheet !== undefined && [styles.sheet, { backgroundColor: sheet }],
+          {
+            paddingRight: right,
+            width: (panelWidth ?? textWidth) + PANEL_PADDING + right,
+          },
+        ]}
+      >
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={[
             styles.texts,
-            { paddingBottom: bottom, paddingTop: bar ? 8 : top },
+            { paddingBottom: bottom, paddingTop: top },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -187,18 +210,15 @@ export const SideBySide = ({
         >
           {children}
         </ScrollView>
-      </View>
-      <View
-        style={[
-          styles.half,
-          styles.picture,
-          { paddingBottom: bottom, paddingTop: top },
-        ]}
-      >
-        {picture}
-      </View>
+      </UnitView>
     </View>
   );
+};
+
+/** Room for a picture beside a panel of this width, the corner kept free. */
+export const usePictureWidth = (panelWidth: number) => {
+  const { width, left, right } = useStage();
+  return width - left - right - panelWidth - PANEL_PADDING * 2 - CORNER;
 };
 
 /** A full screen, in the units of the design whatever the phone. */
@@ -219,15 +239,24 @@ export const Screen = ({
     const bottom = isLying
       ? Math.max(insets.bottom, LYING_MARGIN) / size
       : Math.max(insets.bottom / size, 16) + 8;
+    const left = isLying ? Math.max(insets.left / size, 16) : 0;
+    const right = isLying ? Math.max(insets.right / size, 20) + side : 0;
+    const free = width / size - left - right;
+    const textWidth = isLying
+      ? Math.min(PANEL_MAX, Math.round(free * PANEL_RATIO))
+      : free;
     return {
       width: width / size,
       height: height / size,
       top,
       bottom,
-      left: isLying ? insets.left / size : 0,
-      right: isLying ? (insets.right + side) / size : 0,
+      left,
+      right,
       isLying,
-      textWidth: width / size,
+      textWidth,
+      pictureWidth: isLying
+        ? free - textWidth - PANEL_PADDING * 2 - CORNER
+        : free,
       room: height / size - top - bottom,
     };
   }, [height, insets, isLying, side, size, width]);
@@ -273,19 +302,19 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flex: 1,
   },
-  half: {
-    flex: 1,
+  corner: {
+    position: 'absolute',
   },
   halves: {
     flex: 1,
     flexDirection: 'row',
-    gap: HALVES_GAP,
   },
-  halvesPictureFirst: {
-    flexDirection: 'row-reverse',
+  panel: {
+    paddingLeft: PANEL_PADDING,
   },
   picture: {
     alignItems: 'center',
+    flex: 1,
     justifyContent: 'center',
   },
   screen: {
@@ -295,6 +324,11 @@ const styles = StyleSheet.create({
   /** Room on the sides for the shadows of the buttons. */
   scroll: {
     marginHorizontal: -SHADOW,
+  },
+  sheet: {
+    borderBottomLeftRadius: 36,
+    borderTopLeftRadius: 36,
+    boxShadow: '-8px 0 24px rgba(30, 34, 15, 0.16)',
   },
   texts: {
     flexGrow: 1,

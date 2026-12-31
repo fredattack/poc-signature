@@ -43,7 +43,8 @@ const Welcome = () => {
     <OutlinedText
       width={titleWidth}
       size={size}
-      style={styles.title}
+      align={isLying ? 'left' : 'center'}
+      style={!isLying && styles.title}
       lines={[
         t('welcome.line1'),
         { text: t('welcome.line2'), color: palette.jaune },
@@ -80,15 +81,13 @@ const Welcome = () => {
     return (
       <SideBySide
         picture={
-          <SignedPicture
-            width={Math.min(PICTURE, (polaroidRoom(room) * 3) / 4)}
-          />
+          <SignedPicture width={Math.min(260, (polaroidRoom(room) * 3) / 4)} />
         }
       >
         <View style={styles.logoLying}>
           <Logo height={38} outlined />
         </View>
-        {title(textWidth, 32)}
+        {title(textWidth, 38)}
         {buttons}
       </SideBySide>
     );
@@ -113,6 +112,7 @@ const Welcome = () => {
 /** The picture lands, then the signature writes itself. */
 const SignedPicture = ({ width }: { width: number }) => {
   const unit = useUnit();
+  const { isLying } = useStage();
   const scale = useSharedValue(0.8);
   const written = useSharedValue(0);
 
@@ -136,7 +136,7 @@ const SignedPicture = ({ width }: { width: number }) => {
   const write = useAnimatedStyle(() => ({ width: written.value }));
 
   return (
-    <Animated.View style={[enlarge(styles.picture, unit), land]}>
+    <Animated.View style={[enlarge(!isLying && styles.picture, unit), land]}>
       <Polaroid imageWidth={width}>
         <DemoSelfie width={width} height={(width * 4) / 3} />
         <Animated.View style={[enlarge(styles.signature, unit), write]}>
@@ -179,8 +179,9 @@ const styles = StyleSheet.create({
     marginTop: -10,
   },
   logoLying: {
-    alignItems: 'center',
-    marginVertical: -10,
+    alignItems: 'flex-start',
+    marginLeft: -4,
+    marginVertical: -8,
   },
   page: {
     flex: 1,

@@ -5,7 +5,7 @@ import type { Signature } from '@signature/shared/types';
 
 export type Drawing = Pick<
   Signature,
-  'id' | 'paths' | 'canvasSize' | 'photoPath' | 'backgroundColor'
+  'id' | 'paths' | 'canvasSize' | 'photoPath' | 'backgroundColor' | 'edit'
 >;
 
 interface TrialState {

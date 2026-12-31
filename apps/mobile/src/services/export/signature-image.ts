@@ -1,5 +1,7 @@
 import {
+  FilterMode,
   ImageFormat,
+  MipmapMode,
   PaintStyle,
   type SkCanvas,
   Skia,
@@ -10,6 +12,13 @@ import {
 } from '@shopify/react-native-skia';
 import * as FileSystem from 'expo-file-system/legacy';
 import { CanvasPath, CanvasSize, Signature } from '@signature/shared/types';
+import {
+  frameOf,
+  inkedPaths,
+  isPhotoEdited,
+  strokesCenter,
+  strokesTransform,
+} from '@/lib/edit';
 import {
   HALO_OPACITY,
   haloHexFor,
@@ -25,7 +34,7 @@ export type ExportVariant = 'signed' | 'photo' | 'signature';
 
 type Drawing = Pick<
   Signature,
-  'id' | 'paths' | 'canvasSize' | 'photoPath' | 'backgroundColor'
+  'id' | 'paths' | 'canvasSize' | 'photoPath' | 'backgroundColor' | 'edit'
 >;
 
 const MAX_SIDE = 3200;
@@ -113,46 +122,79 @@ const writeImage = async (
   return uri;
 };
 
-const renderSigned = async (drawing: Drawing): Promise<string> => {
-  const { canvasSize, paths = [], photoPath } = drawing;
+const renderPicture = async (
+  drawing: Drawing,
+  hasStrokes: boolean
+): Promise<string> => {
+  const { canvasSize, edit, photoPath } = drawing;
   if (!canvasSize) {
     throw new Error('The signature has no canvas');
   }
 
   const photo = photoPath ? await loadImage(photoPath) : null;
-  const source = photo
-    ? { width: photo.width(), height: photo.height() }
-    : canvasSize;
-  const longest = Math.max(source.width, source.height);
-  const scale =
-    (photo ? Math.min(longest, MAX_SIDE) : SIGNATURE_SIDE) / longest;
-  const size = { width: source.width * scale, height: source.height * scale };
+  const frame = frameOf(canvasSize, edit);
+  // A photo cut closer keeps the size of the whole one: the strokes stay sharp
+  const longest = photo
+    ? Math.min(Math.max(photo.width(), photo.height()), MAX_SIDE)
+    : SIGNATURE_SIDE;
+  const scale = longest / Math.max(frame.width, frame.height);
 
-  const surface = createSurface(size);
+  const surface = createSurface({
+    width: frame.width * scale,
+    height: frame.height * scale,
+  });
   const canvas = surface.getCanvas();
+  canvas.scale(scale, scale);
   if (photo) {
-    canvas.drawImageRect(
+    canvas.save();
+    canvas.translate(
+      frame.width / 2 + (edit?.photo.x ?? 0),
+      frame.height / 2 + (edit?.photo.y ?? 0)
+    );
+    canvas.rotate((edit?.turns ?? 0) * 90, 0, 0);
+    canvas.scale(edit?.photo.scale ?? 1, edit?.photo.scale ?? 1);
+    canvas.drawImageRectOptions(
       photo,
-      Skia.XYWHRect(0, 0, source.width, source.height),
-      Skia.XYWHRect(0, 0, size.width, size.height),
+      Skia.XYWHRect(0, 0, photo.width(), photo.height()),
+      Skia.XYWHRect(
+        -canvasSize.width / 2,
+        -canvasSize.height / 2,
+        canvasSize.width,
+        canvasSize.height
+      ),
+      FilterMode.Linear,
+      MipmapMode.None,
       Skia.Paint()
     );
+    canvas.restore();
   } else {
     canvas.clear(Skia.Color(drawing.backgroundColor ?? '#FFFFFF'));
   }
-  canvas.scale(size.width / canvasSize.width, size.height / canvasSize.height);
-  drawStrokes(canvas, paths, canvasSize);
+
+  if (hasStrokes) {
+    const paths = inkedPaths(drawing);
+    const place = strokesTransform(
+      edit?.strokes ?? { x: 0, y: 0, scale: 1 },
+      strokesCenter(paths),
+      canvasSize,
+      frame
+    );
+    canvas.translate(place.x, place.y);
+    canvas.scale(place.scale, place.scale);
+    drawStrokes(canvas, paths, canvasSize);
+  }
 
   return writeImage(
     surface,
-    `signed-${drawing.id}`,
+    `${hasStrokes ? 'signed' : 'photo'}-${drawing.id}`,
     photo ? ImageFormat.JPEG : ImageFormat.PNG
   );
 };
 
 /** The strokes alone, cropped, on a transparent background. */
 const renderStrokes = async (drawing: Drawing): Promise<string> => {
-  const { canvasSize, paths = [] } = drawing;
+  const { canvasSize } = drawing;
+  const paths = inkedPaths(drawing);
   const bounds =
     canvasSize && strokesBounds(paths, strokeWidthFor(canvasSize) * 2);
   if (!bounds) {
@@ -182,7 +224,11 @@ export const renderSignature = async (
     if (!drawing.photoPath) {
       throw new Error('The signature has no photo');
     }
-    return drawing.photoPath;
+    return isPhotoEdited(drawing.edit)
+      ? renderPicture(drawing, false)
+      : drawing.photoPath;
   }
-  return variant === 'signed' ? renderSigned(drawing) : renderStrokes(drawing);
+  return variant === 'signed'
+    ? renderPicture(drawing, true)
+    : renderStrokes(drawing);
 };

@@ -19,7 +19,8 @@ const INKS = [
 interface InksProps {
   value: SignatureColor;
   onChange: (ink: SignatureColor) => void;
-  isColumn?: boolean;
+  /** Two by two, for a narrow panel. */
+  isSquare?: boolean;
   disabled?: boolean;
 }
 
@@ -27,13 +28,13 @@ interface InksProps {
 export const Inks = ({
   value,
   onChange,
-  isColumn = false,
+  isSquare = false,
   disabled = false,
 }: InksProps) => {
   const haptics = useHaptics();
   return (
     <View
-      style={isColumn ? styles.column : styles.row}
+      style={[styles.row, isSquare && styles.square]}
       accessibilityRole="radiogroup"
     >
       {INKS.map((ink) => {
@@ -69,9 +70,6 @@ export const Inks = ({
 };
 
 const styles = StyleSheet.create({
-  column: {
-    gap: 4,
-  },
   dot: {
     borderColor: palette.blanc,
     borderRadius: 999,
@@ -94,6 +92,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: 4,
+  },
+  square: {
+    alignSelf: 'center',
+    flexWrap: 'wrap',
+    width: 100,
   },
   target: {
     alignItems: 'center',

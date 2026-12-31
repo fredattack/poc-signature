@@ -46,6 +46,7 @@ export default function GalleryScreen() {
 }
 
 const Wall = () => {
+  const { isLying } = useStage();
   const signatures = useActiveSignatures();
   if (signatures.length === 0) {
     return (
@@ -59,6 +60,8 @@ const Wall = () => {
     <Column>
       <OneAutograph signature={only} />
     </Column>
+  ) : isLying ? (
+    <LongWall signatures={signatures} />
   ) : (
     <FullWall signatures={signatures} />
   );
@@ -167,12 +170,59 @@ const Taped = ({
   );
 };
 
+/** Held sideways: the wall goes on to the right, one picture after the other. */
+const LongWall = ({ signatures }: { signatures: Signature[] }) => {
+  const router = useRouter();
+  const unit = useUnit();
+  const { left, right, room, top } = useStage();
+  return (
+    <FlashList
+      horizontal
+      data={signatures}
+      keyExtractor={({ id }) => id}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{
+        paddingLeft: left * unit,
+        paddingRight: (right + 20) * unit,
+      }}
+      ListHeaderComponent={
+        <View style={[styles.longHeader, { height: room, marginTop: top }]}>
+          <Header
+            isStacked
+            onShare={() =>
+              router.push({ pathname: '/share', params: { origin: 'gallery' } })
+            }
+          />
+        </View>
+      }
+      renderItem={({ item, index }) => {
+        const spot = SPOTS[index % SPOTS.length];
+        const isLarge = index % 2 === 0;
+        return (
+          spot && (
+            <View style={[styles.hung, { height: room, marginTop: top }]}>
+              <Taped
+                signature={item}
+                width={room * 0.8}
+                maxHeight={polaroidRoom(room, 8) * (isLarge ? 0.94 : 0.76)}
+                tilt={spot.tilt * 0.7}
+                tape={spot.tape}
+                style={{ marginTop: isLarge ? 8 : -34 }}
+              />
+            </View>
+          )
+        );
+      }}
+    />
+  );
+};
+
 const FullWall = ({ signatures }: { signatures: Signature[] }) => {
   const router = useRouter();
   const unit = useUnit();
-  const { width, left, right } = useStage();
+  const { width } = useStage();
   const { height: barSpace } = useBarSpace();
-  const columns = Math.max(2, Math.floor((width - left - right) / PLACE_WIDTH));
+  const columns = Math.max(2, Math.floor(width / PLACE_WIDTH));
   const rows = useMemo(
     () =>
       Array.from(
@@ -187,8 +237,6 @@ const FullWall = ({ signatures }: { signatures: Signature[] }) => {
       keyExtractor={(row) => row[0]?.id ?? ''}
       contentContainerStyle={{
         paddingBottom: (barSpace + 30) * unit,
-        paddingLeft: left,
-        paddingRight: right,
       }}
       ListHeaderComponent={
         <Header
@@ -233,7 +281,7 @@ const FreePlaces = () => (
 const OneAutograph = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
   const { height: barSpace } = useBarSpace();
-  const { isLying, textWidth, room } = useStage();
+  const { isLying, pictureWidth, room } = useStage();
   const { keepUntil } = signature;
   const openShare = () =>
     router.push({
@@ -244,7 +292,7 @@ const OneAutograph = ({ signature }: { signature: Signature }) => {
     <View>
       <Taped
         signature={signature}
-        width={isLying ? textWidth - 60 : 220}
+        width={isLying ? pictureWidth - 30 : 220}
         maxHeight={isLying ? polaroidRoom(room, 8) : undefined}
         tilt={-4}
         tape={palette.menthe}
@@ -271,7 +319,7 @@ const OneAutograph = ({ signature }: { signature: Signature }) => {
           params: { next: 'gallery', reason: 'save' },
         })
       }
-      style={styles.button}
+      style={!isLying && styles.button}
     />
   );
   if (isLying) {
@@ -300,6 +348,7 @@ const EmptyWall = () => {
     <OutlinedText
       width={isLying ? textWidth : width}
       size={44}
+      align={isLying ? 'left' : 'center'}
       tilt={-3}
       lines={[
         t('gallery.title1'),
@@ -320,12 +369,12 @@ const EmptyWall = () => {
       title={t('gallery.selfie')}
       onPress={() => start('star')}
       icon="camera"
-      style={styles.button}
+      style={!isLying && styles.button}
     />
   );
   if (isLying) {
     return (
-      <SideBySide picture={star(Math.min(260, room - 70))}>
+      <SideBySide picture={star(Math.min(280, room - 70))}>
         {title}
         {selfie}
       </SideBySide>
@@ -398,6 +447,14 @@ const styles = StyleSheet.create({
     paddingLeft: 14,
     paddingRight: 20,
   },
+  hung: {
+    justifyContent: 'center',
+    marginRight: 26,
+  },
+  longHeader: {
+    justifyContent: 'center',
+    marginRight: 6,
+  },
   middle: {
     alignItems: 'center',
     flex: 1,
@@ -414,9 +471,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   stacked: {
+    alignItems: 'flex-start',
     flexDirection: 'column',
     gap: 16,
     marginBottom: 0,
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   wideRow: {
     justifyContent: 'space-evenly',

@@ -20,11 +20,12 @@ import { useStart } from '@/lib/navigation';
 const WIDTH = 348;
 const STEP = 132;
 const CIRCLE = 96;
-/** On a phone held sideways, the bar stands on the right. */
-const SIDE_WIDTH = 82;
-const SIDE_HEIGHT = 292;
+/** Held sideways, the bar stands on the right. */
+const SIDE_WIDTH = 68;
+const SIDE_HEIGHT = 264;
+const SIDE_CIRCLE = 84;
 const SIDE_STEP = (SIDE_HEIGHT - 8) / 3;
-const SIDE_MARGIN = 14;
+const SIDE_MARGIN = 10;
 
 const TABS: Record<string, { icon: IconName; label: TranslationKey }> = {
   gallery: { icon: 'images', label: 'tabs.gallery' },
@@ -52,7 +53,7 @@ export const useBarSpace = () => {
 
 /** Width the standing bar takes on the right; 0 when it is at the bottom. */
 export const useSideBar = () =>
-  useScale().isLying ? SIDE_WIDTH + SIDE_MARGIN * 2 : 0;
+  useScale().isLying ? SIDE_WIDTH + SIDE_MARGIN * 3 : 0;
 
 /** Three pages; the pink circle slides to the current one. */
 export const FloatingBar = ({ state }: BottomTabBarProps) => (
@@ -105,7 +106,10 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
     <View
       style={
         isLying
-          ? [styles.sidePlace, { right: insets.right + SIDE_MARGIN }]
+          ? [
+              styles.sidePlace,
+              { right: Math.max(insets.right / unit, 20) + SIDE_MARGIN },
+            ]
           : [styles.place, { bottom }]
       }
       pointerEvents="box-none"
@@ -135,7 +139,9 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
                       weight="bold"
                       color={palette.ink}
                     />
-                    <Text style={styles.label}>{t(tab.label)}</Text>
+                    <Text style={[styles.label, isLying && styles.sideLabel]}>
+                      {t(tab.label)}
+                    </Text>
                   </>
                 )}
               </Pressable>
@@ -154,6 +160,7 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
             onPress={() => open(state.index)}
             style={({ pressed }) => [
               styles.circle,
+              isLying && styles.sideCircleSize,
               pressed && { backgroundColor: palette.roseFonce },
             ]}
             accessible={false}
@@ -165,7 +172,10 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
               weight="bold"
               color={palette.blanc}
             />
-            <Text style={styles.currentLabel} numberOfLines={1}>
+            <Text
+              style={[styles.currentLabel, isLying && styles.sideLabel]}
+              numberOfLines={1}
+            >
               {t(current.label)}
             </Text>
           </Pressable>
@@ -224,9 +234,16 @@ const styles = StyleSheet.create({
     width: SIDE_WIDTH,
   },
   sideCircle: {
-    left: (SIDE_WIDTH - CIRCLE) / 2,
+    left: (SIDE_WIDTH - SIDE_CIRCLE) / 2,
     position: 'absolute',
-    top: 4 + (SIDE_STEP - CIRCLE) / 2,
+    top: 4 + (SIDE_STEP - SIDE_CIRCLE) / 2,
+  },
+  sideCircleSize: {
+    height: SIDE_CIRCLE,
+    width: SIDE_CIRCLE,
+  },
+  sideLabel: {
+    fontSize: 12,
   },
   sidePlace: {
     height: SIDE_HEIGHT,

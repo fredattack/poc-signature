@@ -6,6 +6,7 @@ import { fonts, palette } from '@signature/ui/theme';
 import { useStage } from './Screen';
 
 const DURATION = 3000;
+const LYING_WIDTH = 440;
 
 /** A short message at the top, gone by itself. Render `notice` in the screen. */
 export const useNotice = () => {
@@ -27,13 +28,14 @@ export const useNotice = () => {
 };
 
 const Notice = ({ text }: { text: string }) => {
-  const { top } = useStage();
+  const { top, width, isLying } = useStage();
+  const side = isLying ? (width - LYING_WIDTH) / 2 : 24;
   const unit = useUnit();
   return (
     <Animated.View
       entering={FadeInUp}
       exiting={FadeOutUp}
-      style={enlarge([styles.notice, { top }], unit)}
+      style={enlarge([styles.notice, { left: side, right: side, top }], unit)}
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       pointerEvents="none"
@@ -49,11 +51,9 @@ const styles = StyleSheet.create({
     borderColor: palette.blanc,
     borderRadius: 14,
     borderWidth: 2,
-    left: 24,
     paddingHorizontal: 16,
     paddingVertical: 14,
     position: 'absolute',
-    right: 24,
     zIndex: 10,
   },
   text: {

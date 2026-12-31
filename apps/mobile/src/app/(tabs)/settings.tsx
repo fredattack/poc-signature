@@ -11,14 +11,20 @@ import { Mascot } from '@/components/design/Mascot';
 import { useNotice } from '@/components/design/Notice';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { OutlinedCard } from '@/components/design/Pieces';
-import { COLUMN, Screen, useStage } from '@/components/design/Screen';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { GUEST_KEEP_DAYS, SUPPORT_EMAIL, TERMS_URL } from '@/constants/app';
+import {
+  GUEST_KEEP_DAYS,
+  HAS_PLUS_TRIAL,
+  SUPPORT_EMAIL,
+  TERMS_URL,
+} from '@/constants/app';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { isCloudAvailable } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
+import { usePlusStore } from '@/store/plus-store';
 import { useActiveSignatures } from '@/store/signatures-store';
 
 export default function SettingsScreen() {
@@ -32,10 +38,10 @@ export default function SettingsScreen() {
 
 const Settings = () => {
   const router = useRouter();
-  const { width: stageWidth, top } = useStage();
-  const width = Math.min(stageWidth, COLUMN);
+  const { width, top, isLying, textWidth, pictureWidth } = useStage();
   const { height: barSpace } = useBarSpace();
   const account = useAccountStore((state) => state.account);
+  const { isPlus, setTrial } = usePlusStore();
   const { show, notice } = useNotice();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -61,63 +67,97 @@ const Settings = () => {
     }
   };
 
+  const title = (
+    <OutlinedText
+      width={isLying ? textWidth : width - 48}
+      size={44}
+      align={isLying ? 'left' : 'center'}
+      lines={[t('settings.title')]}
+    />
+  );
+  const card =
+    isCloudAvailable &&
+    (account ? <AccountCard email={account.email} /> : <GuestCard />);
+  const rows = (
+    <>
+      <View style={styles.rows}>
+        <Row
+          icon="sparkle"
+          title={t('settings.training')}
+          onPress={() => router.push('/training')}
+        />
+        <Row
+          icon="envelope"
+          title={t('settings.write')}
+          onPress={() => open(SUPPORT_EMAIL && `mailto:${SUPPORT_EMAIL}`)}
+        />
+        <Row
+          icon="lock"
+          title={t('settings.terms')}
+          onPress={() => open(TERMS_URL)}
+        />
+        {HAS_PLUS_TRIAL && (
+          <Row
+            icon="star"
+            title={t(isPlus ? 'plus.trialOn' : 'plus.trialOff')}
+            onPress={() => setTrial(!isPlus)}
+          />
+        )}
+        {account && (
+          <>
+            <Row
+              icon="sign-out"
+              title={t('account.logout')}
+              onPress={() => setIsLeaving(true)}
+              disabled={isLoggingOut}
+            />
+            <Row
+              icon="trash"
+              title={t('account.delete')}
+              color={palette.brique}
+              onPress={() => router.push('/delete-account')}
+            />
+          </>
+        )}
+      </View>
+      <Text style={styles.foot}>{t('settings.private')}</Text>
+      <Text style={styles.foot}>
+        {t('settings.version', {
+          version: `${Application.nativeApplicationVersion} (${Application.nativeBuildVersion})`,
+        })}
+      </Text>
+    </>
+  );
+
   return (
     <View style={styles.page}>
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { width },
-          { paddingBottom: barSpace + 20, paddingTop: top },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        <OutlinedText
-          width={width - 48}
-          size={44}
-          lines={[t('settings.title')]}
-        />
-        {isCloudAvailable &&
-          (account ? <AccountCard email={account.email} /> : <GuestCard />)}
-        <View style={styles.rows}>
-          <Row
-            icon="sparkle"
-            title={t('settings.training')}
-            onPress={() => router.push('/training')}
-          />
-          <Row
-            icon="envelope"
-            title={t('settings.write')}
-            onPress={() => open(SUPPORT_EMAIL && `mailto:${SUPPORT_EMAIL}`)}
-          />
-          <Row
-            icon="lock"
-            title={t('settings.terms')}
-            onPress={() => open(TERMS_URL)}
-          />
-          {account && (
-            <>
-              <Row
-                icon="sign-out"
-                title={t('account.logout')}
-                onPress={() => setIsLeaving(true)}
-                disabled={isLoggingOut}
-              />
-              <Row
-                icon="trash"
-                title={t('account.delete')}
-                color={palette.brique}
-                onPress={() => router.push('/delete-account')}
-              />
-            </>
-          )}
-        </View>
-        <Text style={styles.foot}>{t('settings.private')}</Text>
-        <Text style={styles.foot}>
-          {t('settings.version', {
-            version: `${Application.nativeApplicationVersion} (${Application.nativeBuildVersion})`,
-          })}
-        </Text>
-      </ScrollView>
+      {isLying ? (
+        <SideBySide
+          picture={
+            card ? (
+              <View style={{ width: pictureWidth + 24 }}>{card}</View>
+            ) : (
+              <Mascot size={260} />
+            )
+          }
+        >
+          {title}
+          {rows}
+        </SideBySide>
+      ) : (
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { width },
+            { paddingBottom: barSpace + 20, paddingTop: top },
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          {title}
+          {card}
+          {rows}
+        </ScrollView>
+      )}
       {notice}
       <Dialog
         isOpen={isLeaving}
@@ -136,6 +176,7 @@ const Settings = () => {
 
 /** Without an account: what is at stake, and how to open one. */
 const GuestCard = () => {
+  const { isLying } = useStage();
   const router = useRouter();
   const provisional = useActiveSignatures().find(({ keepUntil }) => keepUntil);
   const open = (mode?: 'login') =>
@@ -150,7 +191,7 @@ const GuestCard = () => {
   return (
     <OutlinedCard style={styles.card}>
       <View style={styles.guest}>
-        <Mascot size={116} />
+        <Mascot size={isLying ? 84 : 116} />
         <Text style={[styles.cardTitle, styles.fill]}>
           {t(provisional ? 'account.guestTitle' : 'account.cardTitle')}
         </Text>

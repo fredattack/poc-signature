@@ -37,6 +37,7 @@ export default function AccountScreen() {
 
 const Account = () => {
   const router = useRouter();
+  const { isLying } = useStage();
   const goOn = useGoOn();
   const {
     mode,
@@ -69,24 +70,32 @@ const Account = () => {
     goOn(next);
   };
 
+  const exit =
+    step === 'choice' && mode !== 'login' ? (
+      isLying ? (
+        <RoundButton icon="x" label={t('common.later')} onPress={later} />
+      ) : (
+        <TextLink title={t('common.later')} onPress={later} />
+      )
+    ) : (
+      <RoundButton
+        icon="chevron-left"
+        label={t('common.back')}
+        onPress={back}
+      />
+    );
+
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.page}>
-      <TopBar>
-        {step === 'choice' && mode !== 'login' ? (
-          <View />
-        ) : (
-          <RoundButton
-            icon="chevron-left"
-            label={t('common.back')}
-            onPress={back}
-          />
-        )}
-        {step === 'choice' && mode !== 'login' && (
-          <TextLink title={t('common.later')} onPress={later} />
-        )}
-      </TopBar>
+      {!isLying && (
+        <TopBar>
+          {step === 'choice' && mode !== 'login' && <View />}
+          {exit}
+        </TopBar>
+      )}
       {step === 'choice' ? (
         <Choice
+          exit={exit}
           isNew={isNew}
           reason={reason}
           isBlank={next === 'blank'}
@@ -96,6 +105,7 @@ const Account = () => {
         />
       ) : (
         <AccountForm
+          exit={exit}
           step={step}
           isNew={isNew}
           onStep={setStep}
@@ -146,6 +156,7 @@ const LOGOS = {
 } as const;
 
 const Choice = ({
+  exit,
   isNew,
   reason,
   isBlank,
@@ -153,6 +164,7 @@ const Choice = ({
   onMail,
   onDone,
 }: {
+  exit: React.ReactNode;
   isNew: boolean;
   reason: Reason;
   isBlank: boolean;
@@ -160,7 +172,7 @@ const Choice = ({
   onMail: () => void;
   onDone: () => void;
 }) => {
-  const { width, bottom, isLying, textWidth } = useStage();
+  const { width, bottom, isLying, pictureWidth, room } = useStage();
   const { show, notice } = useNotice();
   const pitch = usePitch(isNew, reason, isBlank);
   const [isOpening, setIsOpening] = useState(false);
@@ -186,15 +198,15 @@ const Choice = ({
   const texts = (
     <>
       <OutlinedText
-        width={isLying ? textWidth : width - 48}
-        size={isLying ? 36 : 42}
+        width={isLying ? pictureWidth : width - 48}
+        size={42}
         lines={pitch.lines}
       />
       <Text style={styles.pitch}>{pitch.text}</Text>
     </>
   );
-  const card = (
-    <OutlinedCard style={styles.card}>
+  const choices = (
+    <>
       {SOCIAL_LOGINS.map((name) => (
         <PillButton
           key={name}
@@ -208,6 +220,7 @@ const Choice = ({
           }
           loading={isOpening && name === 'google'}
           disabled={isOpening}
+          style={isLying && styles.low}
         />
       ))}
       <TextLink title={t('account.useEmail')} onPress={onMail} />
@@ -217,22 +230,22 @@ const Choice = ({
         onPress={onSwitch}
       />
       {isNew && <Text style={styles.rules}>{t('account.rules')}</Text>}
-    </OutlinedCard>
+    </>
   );
   if (isLying) {
     return (
       <>
         <SideBySide
-          top={0}
-          isPictureFirst
+          corner={exit}
+          sheet={palette.blanc}
           picture={
             <>
               {texts}
-              <Mascot size={110} />
+              <Mascot size={Math.min(200, room - 170)} />
             </>
           }
         >
-          {card}
+          <View style={styles.choices}>{choices}</View>
         </SideBySide>
         {notice}
       </>
@@ -244,7 +257,7 @@ const Choice = ({
       <View style={styles.mascot}>
         <Mascot size={isNew ? 176 : 230} />
       </View>
-      {card}
+      <OutlinedCard style={styles.card}>{choices}</OutlinedCard>
       {notice}
     </View>
   );
@@ -259,9 +272,16 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
   },
+  choices: {
+    gap: 8,
+  },
   line: {
     backgroundColor: palette.sauge100,
     height: 2,
+  },
+  low: {
+    minHeight: 50,
+    paddingVertical: 6,
   },
   mascot: {
     alignItems: 'center',

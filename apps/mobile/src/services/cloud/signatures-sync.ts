@@ -18,6 +18,7 @@ type Drawing = Pick<
   | 'canvasSize'
   | 'signatureColor'
   | 'backgroundColor'
+  | 'edit'
   | 'location'
   | 'placeType'
 >;
@@ -57,6 +58,7 @@ const upload = async (id: string, accountId: string): Promise<void> => {
     canvasSize: signature.canvasSize,
     signatureColor: signature.signatureColor,
     backgroundColor: signature.backgroundColor,
+    edit: signature.edit,
     location: signature.location,
     placeType: signature.placeType,
   };
@@ -132,6 +134,7 @@ const receive = async (
     paths: cloud.drawing?.paths,
     canvasSize: cloud.drawing?.canvasSize,
     backgroundColor: cloud.drawing?.backgroundColor,
+    edit: cloud.drawing?.edit,
     location: cloud.drawing?.location,
     placeType: cloud.drawing?.placeType,
     signatureColor: cloud.drawing?.signatureColor ?? SignatureColor.Black,

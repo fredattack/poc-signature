@@ -3,6 +3,12 @@ import appName from '../../app-name.json';
 /** The name people read. Change it in app-name.json, nowhere else. */
 export const APP_NAME = appName.name;
 
+/**
+ * Builds for our own tests: signIdol+ can be switched on without paying. Never
+ * set in the builds of the stores.
+ */
+export const HAS_PLUS_TRIAL = process.env.EXPO_PUBLIC_PLUS_TRIAL === '1';
+
 /** Without an account, the only selfie allowed is erased after this delay. */
 export const GUEST_KEEP_DAYS = 7;
 

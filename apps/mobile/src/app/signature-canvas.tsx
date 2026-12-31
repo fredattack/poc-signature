@@ -9,7 +9,12 @@ import { PillButton, RoundButton, TextLink } from '@/components/design/Buttons';
 import { Dialog } from '@/components/design/Dialog';
 import { useNotice } from '@/components/design/Notice';
 import { TopBar, TrialBadge } from '@/components/design/Pieces';
-import { Screen, SideBySide, useStage } from '@/components/design/Screen';
+import {
+  Screen,
+  SideBySide,
+  usePictureWidth,
+  useStage,
+} from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { DEFAULT_INK, Inks } from '@/components/signature/Inks';
 import { SignatureCanvas } from '@/components/signature/SignatureCanvas';
@@ -21,9 +26,9 @@ import { t } from '@/i18n';
 import { useBackButton } from '@/lib/navigation';
 import {
   BLANK_CANVAS,
+  CANVAS_UNITS,
   canvasForPhoto,
   fitInside,
-  LYING_CANVAS,
 } from '@/lib/strokes';
 import { useTrialStore } from '@/store/trial-store';
 
@@ -35,6 +40,10 @@ type Params = {
 };
 
 const AREA_WIDTH = 342;
+const HERE_WIDTH = 320;
+const HERE_LYING = 240;
+/** Held sideways, the tools take little: the rest is for the signature. */
+const RAIL = 150;
 
 export default function SignatureCanvasScreen() {
   return (
@@ -49,7 +58,8 @@ const Sign = () => {
   const { mode, photoUri, photoWidth, photoHeight } =
     useLocalSearchParams<Params>();
   const isTrial = mode === 'trial';
-  const { bottom, isLying, textWidth, room } = useStage();
+  const { bottom, isLying, room } = useStage();
+  const lyingWidth = usePictureWidth(RAIL);
   const haptics = useHaptics();
   const { show, notice } = useNotice();
   const { trackSignatureEvent } = useAnalytics();
@@ -65,7 +75,7 @@ const Sign = () => {
           height: Number(photoHeight),
         })
       : isLying
-        ? LYING_CANVAS
+        ? { width: CANVAS_UNITS, height: (CANVAS_UNITS * room) / lyingWidth }
         : BLANK_CANVAS
   );
   const signature = useSignature({
@@ -124,50 +134,45 @@ const Sign = () => {
   const area = fitInside(
     canvasSize,
     isLying
-      ? { width: textWidth, height: room }
+      ? { width: lyingWidth, height: room }
       : { width: AREA_WIDTH, height: (AREA_WIDTH * 4) / 3 }
   );
 
   // The invitation must fit in a narrow photo too
-  const hereSize = Math.min(54, (area.width - 66) / 4.2);
+  const hereSize = Math.min(isLying ? 40 : 54, (area.width - 66) / 4.2);
+  const hereSide = Math.max(
+    20,
+    (area.width - (isLying ? HERE_LYING : HERE_WIDTH)) / 2
+  );
 
-  const bar = (
-    <TopBar>
-      {isTrial ? (
-        <View style={styles.badge}>
-          <TrialBadge
-            title={t('training.badge')}
-            background={palette.sauge100}
-          />
-        </View>
-      ) : (
-        <RoundButton icon="x" label={t('common.close')} onPress={askToLeave} />
-      )}
-      {isTrial ? (
-        <TextLink title={t('training.skip')} onPress={endTrial} />
-      ) : (
-        photoUri && (
-          <TextLink
-            title={t('sign.retake')}
-            onPress={() => router.replace('/selfie')}
-          />
-        )
-      )}
-    </TopBar>
+  const close = !isTrial && (
+    <RoundButton icon="x" label={t('common.close')} onPress={askToLeave} />
+  );
+  const other = isTrial ? (
+    <TextLink title={t('training.skip')} onPress={endTrial} />
+  ) : (
+    photoUri && (
+      <TextLink
+        title={t('sign.retake')}
+        onPress={() => router.replace('/selfie')}
+      />
+    )
   );
   const texts = (
-    <View style={styles.texts}>
+    <View style={!isLying && styles.texts}>
       <Text
-        style={[text.title, styles.title]}
+        style={[text.title, styles.title, isLying && styles.titleLying]}
         accessibilityRole="header"
-        numberOfLines={1}
+        numberOfLines={isLying ? 2 : 1}
         adjustsFontSizeToFit
       >
         {t(isTrial ? 'sign.trialTitle' : 'sign.title')}
       </Text>
-      <Text style={text.body}>
-        {t(isTrial ? 'sign.trialText' : 'sign.text')}
-      </Text>
+      {!isLying && (
+        <Text style={text.body}>
+          {t(isTrial ? 'sign.trialText' : 'sign.text')}
+        </Text>
+      )}
     </View>
   );
   const canvas = (
@@ -183,7 +188,14 @@ const Sign = () => {
         onStrokeComplete={signature.addPath}
       />
       {isEmpty && (
-        <View style={styles.here} pointerEvents="none">
+        <View
+          style={[
+            styles.here,
+            isLying && styles.hereLying,
+            { left: hereSide, right: hereSide },
+          ]}
+          pointerEvents="none"
+        >
           <Text
             style={[
               styles.hereText,
@@ -199,7 +211,11 @@ const Sign = () => {
   );
   const tools = (
     <View style={[styles.tools, isLying && styles.toolsLying]}>
-      <Inks value={signature.color} onChange={signature.changeColor} />
+      <Inks
+        value={signature.color}
+        onChange={signature.changeColor}
+        isSquare={isLying}
+      />
       <View style={styles.pair}>
         <RoundButton
           icon="undo"
@@ -230,7 +246,7 @@ const Sign = () => {
       onPress={() => void finish()}
       disabled={isEmpty}
       loading={signature.isSaving}
-      style={styles.done}
+      style={isLying ? styles.doneLying : styles.done}
     />
   );
   const over = (
@@ -251,7 +267,13 @@ const Sign = () => {
   if (isLying) {
     return (
       <>
-        <SideBySide bar={bar} picture={canvas}>
+        <SideBySide
+          corner={close}
+          picture={canvas}
+          sheet={palette.blanc}
+          panelWidth={RAIL}
+        >
+          {other}
           {texts}
           {tools}
           {done}
@@ -263,7 +285,17 @@ const Sign = () => {
 
   return (
     <View style={[styles.page, { paddingBottom: bottom }]}>
-      {bar}
+      <TopBar>
+        {close || (
+          <View style={styles.badge}>
+            <TrialBadge
+              title={t('training.badge')}
+              background={palette.sauge100}
+            />
+          </View>
+        )}
+        {other}
+      </TopBar>
       {texts}
       <View style={styles.stage}>{canvas}</View>
       {tools}
@@ -286,6 +318,9 @@ const styles = StyleSheet.create({
   done: {
     marginHorizontal: 24,
   },
+  doneLying: {
+    paddingHorizontal: 12,
+  },
   here: {
     alignItems: 'center',
     backgroundColor: 'rgba(44, 44, 44, 0.62)',
@@ -296,9 +331,11 @@ const styles = StyleSheet.create({
     bottom: 20,
     height: 118,
     justifyContent: 'center',
-    left: 20,
     position: 'absolute',
-    right: 20,
+  },
+  hereLying: {
+    bottom: 14,
+    height: 80,
   },
   hereText: {
     color: palette.blanc,
@@ -326,6 +363,12 @@ const styles = StyleSheet.create({
     fontSize: 32,
     lineHeight: 36,
   },
+  titleLying: {
+    fontSize: 21,
+    letterSpacing: -0.6,
+    lineHeight: 23,
+    textAlign: 'center',
+  },
   tools: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -333,8 +376,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
   },
   toolsLying: {
-    flexWrap: 'wrap',
+    alignItems: 'center',
+    flexDirection: 'column',
+    gap: 8,
     marginBottom: 0,
-    rowGap: 6,
+    marginHorizontal: 0,
   },
 });

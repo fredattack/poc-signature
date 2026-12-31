@@ -16,8 +16,8 @@ import { PillButton, RoundButton, TextLink } from '@/components/design/Buttons';
 import { Field } from '@/components/design/Field';
 import { Mascot } from '@/components/design/Mascot';
 import { useNotice } from '@/components/design/Notice';
-import { Polaroid, TopBar } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Polaroid, polaroidRoom, TopBar } from '@/components/design/Pieces';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { Autograph } from '@/components/signature/Autograph';
 import { Icon } from '@/components/ui/Icon';
@@ -52,8 +52,12 @@ const Who = ({
   isEdit: boolean;
 }) => {
   const router = useRouter();
-  const { bottom, isLying } = useStage();
-  const size = pictureSize(signature, isLying ? 72 : 96);
+  const { bottom, isLying, pictureWidth, room } = useStage();
+  const size = pictureSize(
+    signature,
+    isLying ? pictureWidth - 24 : 96,
+    isLying ? polaroidRoom(room) : undefined
+  );
   const { show, notice } = useNotice();
   const { requestLocation, isLoading } = useLocation();
   const updateSignature = useSignaturesStore((state) => state.updateSignature);
@@ -109,112 +113,130 @@ const Who = ({
     />
   );
 
+  const exit = isEdit ? (
+    <RoundButton icon="chevron-left" label={t('common.back')} onPress={leave} />
+  ) : isLying ? (
+    // The picture leaves no room for the words
+    <RoundButton icon="x" label={t('common.later')} onPress={leave} />
+  ) : (
+    <TextLink title={t('common.later')} onPress={leave} />
+  );
+  const picture = (
+    <Polaroid
+      imageWidth={size.width}
+      imageHeight={size.height}
+      frame={isLying ? 12 : 8}
+      tilt={isLying ? -4 : -6}
+    >
+      <Autograph drawing={signature} size={size} />
+    </Polaroid>
+  );
+  const title = (
+    <Text style={text.title} accessibilityRole="header">
+      {t('who.title')}
+    </Text>
+  );
+  const field = (
+    <Field
+      label={t('who.name')}
+      placeholder={t('who.placeholder')}
+      value={name}
+      onChangeText={setName}
+      autoCapitalize="words"
+      autoCorrect={false}
+      maxLength={100}
+      returnKeyType="done"
+      isBig
+    />
+  );
+  const places = (
+    <View
+      style={[styles.places, isLying && styles.placesLying]}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={t('who.where')}
+    >
+      {PLACES.map((place) => {
+        const isSelected = place === placeType;
+        return (
+          <Pressable
+            key={place}
+            onPress={() => setPlaceType(place)}
+            style={[
+              styles.place,
+              isLying && styles.placeLying,
+              isSelected && styles.placeSelected,
+            ]}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: isSelected }}
+          >
+            <Mascot size={isLying ? 42 : 58} scene={place} />
+            <Text
+              style={[styles.placeText, isLying && styles.placeTextLying]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {t(`places.${place}`)}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+  const details = (
+    <View style={styles.details}>
+      <View style={styles.date}>
+        <Icon name="calendar" size={22} weight="bold" color={palette.ink} />
+        <Text style={styles.dateText}>{formatDay(signature.capturedAt)}</Text>
+      </View>
+      <PillButton
+        title={location?.city ?? t('who.place')}
+        onPress={() => void locate()}
+        variant="small"
+        icon={location ? 'x' : 'map-pin'}
+        loading={isLoading}
+        style={styles.locate}
+      />
+    </View>
+  );
+
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.page}>
-      <TopBar>
-        {isEdit ? (
-          <RoundButton
-            icon="chevron-left"
-            label={t('common.back')}
-            onPress={leave}
-          />
-        ) : (
-          <>
-            <View />
-            <TextLink title={t('common.later')} onPress={leave} />
-          </>
-        )}
-      </TopBar>
-      <ScrollView
-        contentContainerStyle={[styles.content, isLying && styles.contentLying]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={[styles.part, isLying && styles.half]}>
-          <View style={styles.head}>
-            <Polaroid
-              imageWidth={size.width}
-              imageHeight={size.height}
-              frame={8}
-              tilt={-6}
-            >
-              <Autograph drawing={signature} size={size} />
-            </Polaroid>
-            <View style={styles.headTexts}>
-              <Text style={text.title} accessibilityRole="header">
-                {t('who.title')}
-              </Text>
-              <Text style={[text.body, styles.sub]}>{t('who.text')}</Text>
+      {isLying ? (
+        <SideBySide corner={exit} picture={picture} sheet={palette.creme}>
+          {title}
+          {field}
+          {places}
+          {details}
+          {done}
+        </SideBySide>
+      ) : (
+        <>
+          <TopBar>
+            {!isEdit && <View />}
+            {exit}
+          </TopBar>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.head}>
+              {picture}
+              <View style={styles.headTexts}>
+                {title}
+                <Text style={[text.body, styles.sub]}>{t('who.text')}</Text>
+              </View>
             </View>
-          </View>
-          <Field
-            label={t('who.name')}
-            placeholder={t('who.placeholder')}
-            value={name}
-            onChangeText={setName}
-            autoCapitalize="words"
-            autoCorrect={false}
-            maxLength={100}
-            returnKeyType="done"
-            isBig
-          />
-        </View>
-        <View style={[styles.part, isLying && styles.half]}>
-          <View style={styles.where}>
-            <Text style={text.label}>{t('who.where')}</Text>
-            <View style={styles.places} accessibilityRole="radiogroup">
-              {PLACES.map((place) => {
-                const isSelected = place === placeType;
-                return (
-                  <Pressable
-                    key={place}
-                    onPress={() => setPlaceType(place)}
-                    style={[
-                      styles.place,
-                      isLying && styles.placeLying,
-                      isSelected && styles.placeSelected,
-                    ]}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: isSelected }}
-                  >
-                    <Mascot size={58} scene={place} />
-                    <Text
-                      style={styles.placeText}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                    >
-                      {t(`places.${place}`)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+            {field}
+            <View style={styles.where}>
+              <Text style={text.label}>{t('who.where')}</Text>
+              {places}
             </View>
-          </View>
-          <View style={styles.details}>
-            <View style={styles.date}>
-              <Icon
-                name="calendar"
-                size={22}
-                weight="bold"
-                color={palette.ink}
-              />
-              <Text style={styles.dateText}>
-                {formatDay(signature.capturedAt)}
-              </Text>
-            </View>
-            <PillButton
-              title={location?.city ?? t('who.place')}
-              onPress={() => void locate()}
-              variant="small"
-              icon={location ? 'x' : 'map-pin'}
-              loading={isLoading}
-              style={styles.locate}
-            />
-          </View>
-          {isLying && done}
-        </View>
-      </ScrollView>
-      {!isLying && done}
+            {details}
+          </ScrollView>
+          {done}
+        </>
+      )}
       {notice}
     </KeyboardAvoidingView>
   );
@@ -227,10 +249,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     // The corner of the tilted photo goes above it
     paddingTop: 10,
-  },
-  contentLying: {
-    flexDirection: 'row',
-    paddingHorizontal: 12,
   },
   date: {
     alignItems: 'center',
@@ -252,10 +270,6 @@ const styles = StyleSheet.create({
   done: {
     marginHorizontal: 24,
   },
-  half: {
-    flex: 1,
-    gap: 12,
-  },
   head: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -270,9 +284,6 @@ const styles = StyleSheet.create({
   },
   page: {
     flex: 1,
-  },
-  part: {
-    gap: 22,
   },
   place: {
     alignItems: 'center',
@@ -289,7 +300,14 @@ const styles = StyleSheet.create({
     width: '47%',
   },
   placeLying: {
-    height: 66,
+    flexBasis: 0,
+    flexDirection: 'column',
+    gap: 0,
+    height: 72,
+    justifyContent: 'center',
+    paddingLeft: 2,
+    paddingRight: 2,
+    width: 'auto',
   },
   placeSelected: {
     backgroundColor: palette.blanc,
@@ -301,10 +319,18 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 15,
   },
+  placeTextLying: {
+    flex: 0,
+    fontSize: 12,
+  },
   places: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
+  },
+  placesLying: {
+    flexWrap: 'nowrap',
+    gap: 6,
   },
   sub: {
     color: palette.ink,

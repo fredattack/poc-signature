@@ -50,7 +50,7 @@ const Souvenir = ({
   isTrial: boolean;
 }) => {
   const router = useRouter();
-  const { top, bottom, isLying, textWidth, room } = useStage();
+  const { top, bottom, isLying, pictureWidth, room } = useStage();
   const endTrial = useTrialEnd();
   const { show, notice } = useNotice();
   const { task, share, photosDialog } = useImageExport(show);
@@ -71,14 +71,16 @@ const Souvenir = ({
   const texts = (
     <View style={styles.texts}>
       <Text
-        style={[text.title, styles.centered]}
+        style={[text.title, !isLying && styles.centered]}
         accessibilityRole="header"
         numberOfLines={1}
         adjustsFontSizeToFit
       >
         {t(isTrial ? 'souvenir.trialTitle' : 'souvenir.title')}
       </Text>
-      <Text style={[text.body, styles.centered, { color: palette.ink }]}>
+      <Text
+        style={[text.body, !isLying && styles.centered, { color: palette.ink }]}
+      >
         {t(
           isTrial
             ? 'souvenir.trialText'
@@ -91,7 +93,7 @@ const Souvenir = ({
   );
   const size = pictureSize(
     drawing,
-    isLying ? textWidth - 40 : 252,
+    isLying ? pictureWidth : 252,
     isLying ? polaroidRoom(room) : undefined
   );
   const picture = (

@@ -6,8 +6,17 @@ import { useStage } from './Screen';
 
 /** Line of buttons at the top of a screen. */
 export const TopBar = ({ children }: { children: React.ReactNode }) => {
-  const { top } = useStage();
-  return <View style={[styles.bar, { marginTop: top }]}>{children}</View>;
+  const { top, left, right } = useStage();
+  return (
+    <View
+      style={[
+        styles.bar,
+        { marginLeft: left + 12, marginRight: right + 12, marginTop: top },
+      ]}
+    >
+      {children}
+    </View>
+  );
 };
 
 interface StickerProps {
@@ -169,7 +178,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: 48,
     justifyContent: 'space-between',
-    marginHorizontal: 12,
   },
   card: {
     backgroundColor: palette.blanc,

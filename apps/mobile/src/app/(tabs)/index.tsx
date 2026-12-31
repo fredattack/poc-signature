@@ -30,7 +30,7 @@ export default function HomeScreen() {
 }
 
 const Home = () => {
-  const { width, top, isLying, textWidth, room } = useStage();
+  const { width, top, isLying, textWidth, pictureWidth, room } = useStage();
   const { height: barSpace } = useBarSpace();
   const start = useStart();
   const signatures = useActiveSignatures();
@@ -42,7 +42,7 @@ const Home = () => {
       onPress={() => start('blank')}
       variant="small"
       icon="signature"
-      style={styles.blank}
+      style={[styles.blank, isLying && styles.start]}
     />
   );
   if (isLying) {
@@ -51,17 +51,22 @@ const Home = () => {
         picture={
           <Buzzer
             onPress={() => start('star')}
-            scale={Math.min(1, room / BUZZER.height)}
+            scale={Math.min(
+              1.2,
+              room / BUZZER.height,
+              (pictureWidth + 30) / BUZZER.width
+            )}
           />
         }
       >
         <OutlinedText
           width={textWidth}
+          align="left"
           lines={
             isEmpty ? [t('home.first1'), t('home.first2')] : [t('home.title')]
           }
         />
-        {!isEmpty && <Recent count={RECENT_LYING} />}
+        {!isEmpty && <Recent count={RECENT_LYING} isLying />}
         {blank}
       </SideBySide>
     );
@@ -95,7 +100,13 @@ const Home = () => {
 };
 
 /** The latest autographs, in round frames. */
-const Recent = ({ count = RECENT }: { count?: number }) => {
+const Recent = ({
+  count = RECENT,
+  isLying = false,
+}: {
+  count?: number;
+  isLying?: boolean;
+}) => {
   const router = useRouter();
   const recent = useActiveSignatures().slice(0, count);
   return (
@@ -103,6 +114,7 @@ const Recent = ({ count = RECENT }: { count?: number }) => {
       style={[
         styles.recent,
         { justifyContent: recent.length > 2 ? 'space-between' : 'center' },
+        isLying && styles.recentLying,
       ]}
     >
       {recent.map(({ id, celebrityName, signatureImagePath }) => {
@@ -247,6 +259,12 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingHorizontal: 20,
   },
+  recentLying: {
+    gap: 6,
+    justifyContent: 'flex-start',
+    marginLeft: -8,
+    paddingHorizontal: 0,
+  },
   ring: {
     backgroundColor: palette.blanc,
     borderRadius: 999,
@@ -261,6 +279,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 178,
     width: 260,
+  },
+  start: {
+    alignSelf: 'flex-start',
   },
   thumbnail: {
     backgroundColor: palette.blanc,

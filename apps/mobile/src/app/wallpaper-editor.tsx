@@ -46,7 +46,7 @@ export default function WallpaperEditorScreen() {
 
 const Editor = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
-  const { bottom, isLying, room } = useStage();
+  const { bottom, isLying, textWidth, room } = useStage();
   const { show, notice } = useNotice();
   const { task, save, photosDialog } = useImageExport(show);
   const wallpaper = useRef<ViewInstance | null>(null);
@@ -61,27 +61,27 @@ const Editor = ({ signature }: { signature: Signature }) => {
   const screen = isLying ? { width: height, height: width } : { width, height };
   const preview = fitInside(screen, {
     width: PREVIEW_MAX_WIDTH,
-    height: isLying ? Math.min(PREVIEW_HEIGHT, room - 20) : PREVIEW_HEIGHT,
+    height: isLying ? room - 14 : PREVIEW_HEIGHT,
   });
   const clockScale = preview.height / PREVIEW_HEIGHT;
   const scale = (preview.width * unit) / screen.width;
 
-  const bar = (
-    <TopBar>
-      <RoundButton
-        icon="chevron-left"
-        label={t('common.back')}
-        color={palette.blanc}
-        onPress={() => router.back()}
-      />
-      <OutlinedText
-        width={isLying ? 230 : 260}
-        size={34}
-        outline={7}
-        lines={[t('wallpaper.title')]}
-      />
-      {!isLying && <View style={styles.spacer} />}
-    </TopBar>
+  const back = (
+    <RoundButton
+      icon="chevron-left"
+      label={t('common.back')}
+      color={palette.blanc}
+      onPress={() => router.back()}
+    />
+  );
+  const title = (
+    <OutlinedText
+      width={isLying ? textWidth : 260}
+      size={isLying ? 40 : 34}
+      outline={7}
+      align={isLying ? 'left' : 'center'}
+      lines={[t('wallpaper.title')]}
+    />
   );
   const picture = (
     <View style={styles.middle}>
@@ -128,7 +128,10 @@ const Editor = ({ signature }: { signature: Signature }) => {
   );
   const choices = (
     <>
-      <View style={styles.looks} accessibilityRole="radiogroup">
+      <View
+        style={[styles.looks, isLying && styles.flat]}
+        accessibilityRole="radiogroup"
+      >
         {WALLPAPERS.map((option) => {
           const isSelected = option.id === look.id;
           return (
@@ -154,7 +157,7 @@ const Editor = ({ signature }: { signature: Signature }) => {
           );
         })}
       </View>
-      <View style={styles.mentions}>
+      <View style={[styles.mentions, isLying && styles.mentionsLying]}>
         {signature.celebrityName !== '' && (
           <Mention
             title={t('wallpaper.name')}
@@ -179,14 +182,15 @@ const Editor = ({ signature }: { signature: Signature }) => {
             () => router.replace('/wallpaper-ready')
           )
         }
-        style={styles.save}
+        style={!isLying && styles.save}
       />
     </>
   );
   if (isLying) {
     return (
       <>
-        <SideBySide bar={bar} picture={picture}>
+        <SideBySide corner={back} picture={picture}>
+          {title}
           {choices}
         </SideBySide>
         {notice}
@@ -197,7 +201,11 @@ const Editor = ({ signature }: { signature: Signature }) => {
 
   return (
     <View style={[styles.page, { paddingBottom: bottom }]}>
-      {bar}
+      <TopBar>
+        {back}
+        {title}
+        <View style={styles.spacer} />
+      </TopBar>
       {picture}
       {choices}
       {notice}
@@ -245,11 +253,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: 38,
   },
+  flat: {
+    marginHorizontal: 0,
+  },
   look: {
     alignItems: 'center',
+    flexBasis: 70,
+    flexShrink: 1,
     gap: 4,
     paddingVertical: 4,
-    width: 70,
   },
   lookName: {
     color: palette.blanc,
@@ -286,6 +298,10 @@ const styles = StyleSheet.create({
     gap: 10,
     justifyContent: 'center',
     marginVertical: 14,
+  },
+  mentionsLying: {
+    justifyContent: 'flex-start',
+    marginVertical: 4,
   },
   middle: {
     alignItems: 'center',

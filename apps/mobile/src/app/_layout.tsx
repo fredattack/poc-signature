@@ -9,6 +9,7 @@ import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { fileSystem } from '@/services/storage/file-system';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import { useOnboardingStore } from '@/store/onboarding-store';
+import { usePlusStore } from '@/store/plus-store';
 import { fontAssets, ThemeProvider } from '@/theme';
 
 // Create QueryClient instance
@@ -21,7 +22,14 @@ const queryClient = new QueryClient({
   },
 });
 
-const NO_SWIPE = ['signature-canvas', 'souvenir', 'who', 'share', 'account'];
+const NO_SWIPE = [
+  'signature-canvas',
+  'signature-edit',
+  'souvenir',
+  'who',
+  'share',
+  'account',
+];
 
 function RootLayoutContent() {
   return (
@@ -56,6 +64,7 @@ export default function RootLayout() {
   useEffect(() => {
     void fileSystem.init();
     void useOnboardingStore.getState().load();
+    void usePlusStore.getState().load();
   }, []);
 
   useCloudSync();

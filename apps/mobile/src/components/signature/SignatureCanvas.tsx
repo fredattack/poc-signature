@@ -8,26 +8,13 @@ import {
 import { useUnit } from '@/components/design/native';
 import { useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
-import {
-  Canvas,
-  Group,
-  Path,
-  Skia,
-  type SkPath,
-} from '@shopify/react-native-skia';
+import { Canvas, Group, Skia, type SkPath } from '@shopify/react-native-skia';
 import {
   CanvasPath,
   CanvasSize,
   SignatureColor,
 } from '@signature/shared/types';
-import {
-  HALO_OPACITY,
-  haloHexFor,
-  haloWidthFor,
-  STROKE_HEX,
-  strokeWidthFor,
-  toSmoothPath,
-} from '@/lib/strokes';
+import { Strokes } from './Strokes';
 
 type Points = CanvasPath['points'];
 
@@ -43,8 +30,7 @@ export interface SignatureCanvasProps {
   photoUri?: string;
   backgroundColor?: string;
   accessibilityLabel?: string;
-  /** Without it, the canvas only displays. */
-  onStrokeComplete?: (path: CanvasPath) => void;
+  onStrokeComplete: (path: CanvasPath) => void;
 }
 
 export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
@@ -67,19 +53,25 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   const points = useSharedValue<Points>([]);
   const builder = useSharedValue(Skia.PathBuilder.Make());
   const livePath = useSharedValue<SkPath>(NO_PATH);
+  /** When the signature began: its strokes can be played again later. */
+  const startedAt = useSharedValue<number | null>(null);
 
   const completeStroke = (stroke: Points) =>
-    onStrokeComplete?.({ points: stroke, color });
+    onStrokeComplete({ points: stroke, color });
 
   // The finished stroke stays until React has drawn it
+  const isEmpty = paths.length === 0;
   useEffect(() => {
     scheduleOnUI(() => {
       'worklet';
       if (finger.value === null) {
         livePath.value = NO_PATH;
+        if (isEmpty) {
+          startedAt.value = null;
+        }
       }
     });
-  }, [paths, finger, livePath]);
+  }, [paths, isEmpty, finger, livePath, startedAt]);
 
   // Only the finger that began the stroke draws: the hand that holds the
   // phone often touches the screen too.
@@ -100,7 +92,13 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
       }
       GestureStateManager.activate(handlerTag);
       finger.value = touch.id;
-      const point = { x: touch.x / scale, y: touch.y / scale };
+      const now = Date.now();
+      startedAt.value ??= now;
+      const point = {
+        x: touch.x / scale,
+        y: touch.y / scale,
+        t: now - startedAt.value,
+      };
       points.value = [point];
       builder.value.reset();
       builder.value.moveTo(point.x, point.y);
@@ -114,7 +112,12 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
       if (!touch || !last) {
         return;
       }
-      const point = { x: touch.x / scale, y: touch.y / scale };
+      const now = Date.now();
+      const point = {
+        x: touch.x / scale,
+        y: touch.y / scale,
+        t: now - (startedAt.value ?? now),
+      };
       points.value = [...points.value, point];
       builder.value.quadTo(
         last.x,
@@ -148,39 +151,16 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
       )}
       <Canvas style={StyleSheet.absoluteFill}>
         <Group transform={[{ scale }]}>
-          {[true, false].map((isHalo) => (
-            <Group
-              key={String(isHalo)}
-              style="stroke"
-              strokeWidth={
-                isHalo ? haloWidthFor(canvasSize) : strokeWidthFor(canvasSize)
-              }
-              strokeCap="round"
-              strokeJoin="round"
-              opacity={isHalo ? HALO_OPACITY : 1}
-            >
-              {paths.map((stroke, index) => (
-                <Path
-                  key={index}
-                  path={toSmoothPath(stroke.points)}
-                  color={
-                    isHalo ? haloHexFor(stroke.color) : STROKE_HEX[stroke.color]
-                  }
-                />
-              ))}
-              <Path
-                path={livePath}
-                color={isHalo ? haloHexFor(color) : STROKE_HEX[color]}
-              />
-            </Group>
-          ))}
+          <Strokes
+            paths={paths}
+            canvasSize={canvasSize}
+            live={{ path: livePath, color }}
+          />
         </Group>
       </Canvas>
-      {onStrokeComplete && (
-        <GestureDetector gesture={gesture}>
-          <View style={StyleSheet.absoluteFill} collapsable={false} />
-        </GestureDetector>
-      )}
+      <GestureDetector gesture={gesture}>
+        <View style={StyleSheet.absoluteFill} collapsable={false} />
+      </GestureDetector>
     </View>
   );
 };

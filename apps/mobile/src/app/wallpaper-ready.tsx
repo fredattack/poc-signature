@@ -29,7 +29,7 @@ export default function WallpaperReadyScreen() {
 
 const Ready = () => {
   const router = useRouter();
-  const { width, top, bottom, isLying, textWidth, room } = useStage();
+  const { width, top, bottom, isLying, pictureWidth, room } = useStage();
   const { show, notice } = useNotice();
   const steps = [
     t('wallpaper.step1'),
@@ -38,7 +38,7 @@ const Ready = () => {
   ];
   const title = (
     <OutlinedText
-      width={isLying ? textWidth : width - 48}
+      width={isLying ? pictureWidth : width - 48}
       size={44}
       lines={[t('wallpaper.ready1'), t('wallpaper.ready2')]}
     />
@@ -75,7 +75,7 @@ const Ready = () => {
           picture={
             <>
               {title}
-              <Mascot size={Math.min(210, room - 110)} />
+              <Mascot size={Math.min(260, room - 110)} />
             </>
           }
         >
