@@ -48,13 +48,17 @@ const Settings = () => {
   const [isLeaving, setIsLeaving] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const open = (url: string | null) => {
+  const open = (url: string | null, notOpened = t('common.soon')) => {
     if (url) {
-      Linking.openURL(url).catch(() => show(t('common.soon')));
+      Linking.openURL(url).catch(() => show(notOpened));
     } else {
-      show(t('common.soon'));
+      show(notOpened);
     }
   };
+
+  /** Without a mail app, the address is shown instead. */
+  const write = () =>
+    SUPPORT_EMAIL ? open(`mailto:${SUPPORT_EMAIL}`, SUPPORT_EMAIL) : open(null);
 
   const logOut = async () => {
     setIsLeaving(false);
@@ -94,11 +98,7 @@ const Settings = () => {
           title={t('settings.training')}
           onPress={() => router.push('/training')}
         />
-        <Row
-          icon="envelope"
-          title={t('settings.write')}
-          onPress={() => open(SUPPORT_EMAIL && `mailto:${SUPPORT_EMAIL}`)}
-        />
+        <Row icon="envelope" title={t('settings.write')} onPress={write} />
         <Row
           icon="lock"
           title={t('settings.terms')}

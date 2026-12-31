@@ -26,6 +26,6 @@ export const GOOGLE_WEB_CLIENT_ID =
 export const GOOGLE_IOS_CLIENT_ID =
   '820559557677-gov7eg1bd63q7ik513198lin01non0ne.apps.googleusercontent.com';
 
-/** Not open yet: each one needs a page online or an address. */
-export const SUPPORT_EMAIL: string | null = null;
+export const SUPPORT_EMAIL: string | null = 'info@hddev.be';
+/** Not open yet: the page is not online. */
 export const TERMS_URL: string | null = null;
