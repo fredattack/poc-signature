@@ -28,13 +28,21 @@ export const FREE_AUTOGRAPHS = 3;
 /** Without an account, the only selfie allowed is erased after this delay. */
 export const GUEST_KEEP_DAYS = 7;
 
-export type SocialLogin = 'google' | 'apple' | 'tiktok';
+export type SocialLogin = 'google' | 'facebook' | 'tiktok';
 
-/** TikTok stays out until it accepts the app: only our tests switch it on. */
-export const SOCIAL_LOGINS: SocialLogin[] =
-  process.env.EXPO_PUBLIC_TIKTOK === '1'
-    ? ['google', 'apple', 'tiktok']
-    : ['google', 'apple'];
+/** The name of each brand is the same in every language. */
+export const SOCIAL_NAMES: Record<SocialLogin, string> = {
+  google: 'Google',
+  facebook: 'Facebook',
+  tiktok: 'TikTok',
+};
+
+/** Facebook and TikTok stay out until they accept the app: our tests have them. */
+export const SOCIAL_LOGINS: SocialLogin[] = [
+  'google',
+  ...(process.env.EXPO_PUBLIC_FACEBOOK === '1' ? ['facebook' as const] : []),
+  ...(process.env.EXPO_PUBLIC_TIKTOK === '1' ? ['tiktok' as const] : []),
+];
 
 /** Public ids of the app at Google; the one for Android is never sent. */
 export const GOOGLE_WEB_CLIENT_ID =

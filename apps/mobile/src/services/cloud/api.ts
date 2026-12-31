@@ -3,7 +3,8 @@
 import { fetch } from 'expo/fetch';
 import * as SecureStore from 'expo-secure-store';
 import { getLanguage } from '@/i18n';
-import type { TiktokAnswer } from './tiktok';
+import type { SocialLogin } from '@/constants/app';
+import type { BrowserAnswer, BrowserLogin } from './browser-login';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 const SESSION_KEY = 'session';
@@ -13,10 +14,10 @@ export const isCloudAvailable = Boolean(BASE_URL);
 
 export interface Account {
   id: string;
-  /** TikTok gives none. */
+  /** Facebook and TikTok give none. */
   email: string | null;
   /** Opened with one of them: the server may know no password. */
-  provider?: 'google' | 'tiktok';
+  provider?: SocialLogin;
 }
 
 interface Session {
@@ -185,9 +186,25 @@ export const api = {
     return { ...account, provider: 'google' };
   },
 
-  async loginWithTiktok(answer: TiktokAnswer): Promise<Account> {
-    const account = await openSession('/auth/oauth/tiktok', answer);
-    return { ...account, provider: 'tiktok' };
+  async loginInBrowser(
+    name: BrowserLogin,
+    answer: BrowserAnswer
+  ): Promise<Account> {
+    const account = await openSession(`/auth/oauth/${name}`, answer);
+    return { ...account, provider: name };
+  },
+
+  /** Whether the address has an account; null when the server cannot tell. */
+  async isKnown(email: string): Promise<boolean | null> {
+    const response = await send('/auth/email', {
+      method: 'POST',
+      body: { email },
+    });
+    if (response.status === 404) {
+      return null;
+    }
+    const { data } = await read<{ data: { known: boolean } }>(response);
+    return data.known;
   },
 
   async me(): Promise<Account> {

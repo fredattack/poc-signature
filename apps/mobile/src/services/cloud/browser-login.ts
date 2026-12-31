@@ -1,13 +1,12 @@
-// TikTok opens in the browser of the phone, then comes back to the app
+// Facebook and TikTok open in the browser of the phone, then come back to the app
 
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { api } from './api';
 
-/** Where our server sends the browser at the end. */
-const RETURN_URL = 'signidol://tiktok';
+export type BrowserLogin = 'facebook' | 'tiktok';
 
-export interface TiktokAnswer {
+export interface BrowserAnswer {
   code: string;
   state: string;
   /** Known by this phone only: a code taken on its way is of no use. */
@@ -15,15 +14,18 @@ export interface TiktokAnswer {
 }
 
 /** Resolves to null when the person closes the window or refuses. */
-export const askTiktok = async (): Promise<TiktokAnswer | null> => {
+export const askInBrowser = async (
+  name: BrowserLogin
+): Promise<BrowserAnswer | null> => {
   const verifier = `${Crypto.randomUUID()}${Crypto.randomUUID()}`;
   const challenge = await Crypto.digestStringAsync(
     Crypto.CryptoDigestAlgorithm.SHA256,
     verifier
   );
   const result = await WebBrowser.openAuthSessionAsync(
-    api.urlOf(`/auth/oauth/tiktok/start?challenge=${challenge}`),
-    RETURN_URL
+    api.urlOf(`/auth/oauth/${name}/start?challenge=${challenge}`),
+    // Where our server sends the browser at the end
+    `signidol://${name}`
   );
   if (result.type !== 'success') {
     return null;

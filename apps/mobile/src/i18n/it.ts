@@ -247,10 +247,9 @@ export const it: Dictionary = {
     version: 'Versione {version}',
   },
   account: {
-    offer1: 'Tieni i tuoi idoli',
-    offer2: 'al sicuro',
-    offerText:
-      'Un account gratuito, e il tuo muro ti segue da un telefono all’altro.',
+    offer1: 'Un tocco,',
+    offer2: 'e ci sei!',
+    offerText: 'Prima visita o ritorno, il pulsante è lo stesso.',
     save1: 'Salva',
     save2: 'il tuo selfie!',
     saveTextOther: 'Senza account, sparisce tra {count} giorni.',
@@ -263,19 +262,13 @@ export const it: Dictionary = {
       'Senza account si conserva un solo autografo. Crea il tuo e il tuo idolo può firmare.',
     back: 'Eccoti di nuovo!',
     backText: 'Il tuo muro di idoli ti aspetta.',
-    backFormText: 'Inserisci la tua email e la tua password.',
-    create: 'Crea il tuo account',
-    createText: 'È gratis, e il tuo muro ti segue ovunque.',
-    google: 'Continua con Google',
-    apple: 'Continua con Apple',
-    tiktok: 'Continua con TikTok',
-    socialSoon: 'Non ancora attivo. Usa la tua email.',
-    googleRefused:
-      'Google non è riuscito ad aprire il tuo account. Usa la tua email.',
-    tiktokRefused:
-      'TikTok non è riuscito ad aprire il tuo account. Usa la tua email.',
-    withTiktok: 'Aperto con TikTok',
-    useEmail: 'Usa la mia email',
+    continueWith: 'Continua con {name}',
+    orEmail: 'O con la tua email',
+    withEmail: 'Continua con la mia email',
+    socialRefused:
+      '{name} non è riuscito ad aprire il tuo account. Usa la tua email.',
+    openedWith: 'Aperto con {name}',
+    welcome: 'Ciao!',
     hasAccount: 'Hai già un account? Accedi',
     rules:
       'Dai 13 anni. Continuando, accetti le condizioni e l’informativa sulla privacy.',
