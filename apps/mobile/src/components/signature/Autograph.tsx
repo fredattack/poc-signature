@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Image, View } from '@/components/design/native';
 import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 import type { Signature } from '@signature/shared/types';
 import { palette } from '@signature/ui/theme';
@@ -44,7 +45,7 @@ export const Autograph = ({
         !photoPath && { backgroundColor: backgroundColor ?? palette.blanc },
       ]}
     >
-      {photoPath && variant === 'signature' && <Checkerboard {...box} />}
+      {photoPath && variant === 'signature' && <Checkerboard />}
       <SignatureCanvas
         canvasSize={canvasSize}
         width={fitInside(canvasSize, box).width}
@@ -56,8 +57,8 @@ export const Autograph = ({
 };
 
 /** What image editors show for a transparent background. */
-const Checkerboard = ({ width, height }: { width: number; height: number }) => (
-  <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+const Checkerboard = () => (
+  <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
     <Defs>
       <Pattern
         id="checkerboard"
@@ -70,7 +71,7 @@ const Checkerboard = ({ width, height }: { width: number; height: number }) => (
         <Rect x={12} y={12} width={12} height={12} fill={palette.grisClair} />
       </Pattern>
     </Defs>
-    <Rect width={width} height={height} fill="url(#checkerboard)" />
+    <Rect width="100%" height="100%" fill="url(#checkerboard)" />
   </Svg>
 );
 

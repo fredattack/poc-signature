@@ -1,7 +1,8 @@
 // Home: the big button
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Image, Pressable, Text, View } from '@/components/design/native';
 import { useRouter } from 'expo-router';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton } from '@/components/design/Buttons';

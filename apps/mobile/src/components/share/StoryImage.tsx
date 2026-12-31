@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Image, View } from '@/components/design/native';
 import type { Signature } from '@signature/shared/types';
 import { palette } from '@signature/ui/theme';
 import { Backdrop, type BackdropName } from '@/components/design/Backdrop';

@@ -1,14 +1,8 @@
 // The wall: autographs taped like polaroids
 
 import React, { useMemo } from 'react';
-import {
-  Image,
-  Pressable,
-  type StyleProp,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { Image, Pressable, useUnit, View } from '@/components/design/native';
 import { useRouter } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import Svg, { Polygon } from 'react-native-svg';
@@ -19,7 +13,7 @@ import { useBarSpace } from '@/components/design/FloatingBar';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { Polaroid, Sticker } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Column, Screen, useStage } from '@/components/design/Screen';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { useStart } from '@/lib/navigation';
@@ -32,10 +26,12 @@ const SPOTS = [
   { width: 144, tilt: 4, tape: palette.indigoClair, top: 0 },
   { width: 156, tilt: -4, tape: palette.roseClair, top: 20 },
 ] as const;
+/** Room for one picture; a tablet has more than two in a row. */
+const PLACE_WIDTH = 195;
 
 export default function GalleryScreen() {
   return (
-    <Screen background="night">
+    <Screen background="night" isWide>
       <Spotlights />
       <Wall />
     </Screen>
@@ -45,40 +41,43 @@ export default function GalleryScreen() {
 const Wall = () => {
   const signatures = useActiveSignatures();
   if (signatures.length === 0) {
-    return <EmptyWall />;
+    return (
+      <Column>
+        <EmptyWall />
+      </Column>
+    );
   }
   const [only] = signatures;
   return signatures.length === 1 && only ? (
-    <OneAutograph signature={only} />
+    <Column>
+      <OneAutograph signature={only} />
+    </Column>
   ) : (
     <FullWall signatures={signatures} />
   );
 };
 
-const Spotlights = () => {
-  const { width, height } = useStage();
-  return (
-    <Svg
-      width={width}
-      height={height}
-      viewBox="0 0 390 844"
-      preserveAspectRatio="none"
-      style={StyleSheet.absoluteFill}
-      pointerEvents="none"
-    >
-      <Polygon
-        points="-19,-40 42,-40 389,860 93,860"
-        fill={palette.indigoClair}
-        opacity={0.2}
-      />
-      <Polygon
-        points="348,-40 409,-40 277,860 -19,860"
-        fill={palette.roseClair}
-        opacity={0.2}
-      />
-    </Svg>
-  );
-};
+const Spotlights = () => (
+  <Svg
+    width="100%"
+    height="100%"
+    viewBox="0 0 390 844"
+    preserveAspectRatio="none"
+    style={StyleSheet.absoluteFill}
+    pointerEvents="none"
+  >
+    <Polygon
+      points="-19,-40 42,-40 389,860 93,860"
+      fill={palette.indigoClair}
+      opacity={0.2}
+    />
+    <Polygon
+      points="348,-40 409,-40 277,860 -19,860"
+      fill={palette.roseClair}
+      opacity={0.2}
+    />
+  </Svg>
+);
 
 const Header = ({ onShare }: { onShare: () => void }) => {
   const { top } = useStage();
@@ -146,19 +145,23 @@ const Taped = ({
 
 const FullWall = ({ signatures }: { signatures: Signature[] }) => {
   const router = useRouter();
+  const unit = useUnit();
+  const { width } = useStage();
   const { height: barSpace } = useBarSpace();
+  const columns = Math.max(2, Math.floor(width / PLACE_WIDTH));
   const rows = useMemo(
     () =>
-      Array.from({ length: Math.ceil(signatures.length / 2) }, (_, index) =>
-        signatures.slice(index * 2, index * 2 + 2)
+      Array.from(
+        { length: Math.ceil(signatures.length / columns) },
+        (_, index) => signatures.slice(index * columns, (index + 1) * columns)
       ),
-    [signatures]
+    [columns, signatures]
   );
   return (
     <FlashList
       data={rows}
       keyExtractor={(row) => row[0]?.id ?? ''}
-      contentContainerStyle={{ paddingBottom: barSpace + 30 }}
+      contentContainerStyle={{ paddingBottom: (barSpace + 30) * unit }}
       ListHeaderComponent={
         <Header
           onShare={() =>
@@ -167,9 +170,9 @@ const FullWall = ({ signatures }: { signatures: Signature[] }) => {
         />
       }
       renderItem={({ item, index }) => (
-        <View style={styles.row}>
+        <View style={[styles.row, columns > 2 && styles.wideRow]}>
           {item.map((signature, column) => {
-            const spot = SPOTS[(index % 2) * 2 + column];
+            const spot = SPOTS[(index % 2) * 2 + (column % 2)];
             return (
               spot && (
                 <Taped
@@ -354,5 +357,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 26,
     paddingHorizontal: 18,
+  },
+  wideRow: {
+    justifyContent: 'space-evenly',
   },
 });

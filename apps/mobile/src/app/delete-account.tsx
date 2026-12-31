@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
+import { StyleSheet } from 'react-native';
 import {
   KeyboardAvoidingView,
   ScrollView,
-  StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/components/design/native';
 import { useRouter } from 'expo-router';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton, RoundButton } from '@/components/design/Buttons';

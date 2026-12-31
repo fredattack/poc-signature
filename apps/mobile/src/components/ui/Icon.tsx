@@ -46,6 +46,7 @@ import {
   X,
   XCircle,
 } from 'phosphor-react-native';
+import { useUnit } from '@/components/design/native';
 
 // Map des icônes avec leurs noms en kebab-case
 const ICON_MAP = {
@@ -133,6 +134,7 @@ export function Icon({
   weight = 'regular',
   style,
 }: IconComponentProps) {
+  const unit = useUnit();
   const IconComponent = ICON_MAP[name];
 
   if (!IconComponent) {
@@ -144,7 +146,7 @@ export function Icon({
 
   return (
     <IconComponent
-      size={resolvedSize}
+      size={resolvedSize * unit}
       color={color}
       weight={weight}
       style={style}

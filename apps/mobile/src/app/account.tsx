@@ -1,7 +1,8 @@
 // The account: why it is worth it, then create it, open it, or find it back
 
 import React, { useCallback, useState } from 'react';
-import { KeyboardAvoidingView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Text, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { fonts, palette } from '@signature/ui/theme';
 import { AccountForm } from '@/components/account/AccountForm';

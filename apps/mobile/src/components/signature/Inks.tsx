@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Pressable, View } from '@/components/design/native';
 import { SignatureColor } from '@signature/shared/types';
 import { palette } from '@signature/ui/theme';
 import { t } from '@/i18n';

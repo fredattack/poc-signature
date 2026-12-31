@@ -2,6 +2,7 @@ import React from 'react';
 import { G, Path, Polygon, Svg } from 'react-native-svg';
 import { palette } from '@signature/ui/theme';
 import { APP_NAME } from '@/constants/app';
+import { useUnit } from './native';
 
 // The drawn logo, from the vector files of the brand
 const SIGN = [
@@ -26,41 +27,44 @@ interface LogoProps {
   outlined?: boolean;
 }
 
-export const Logo = ({ height, outlined = false }: LogoProps) => (
-  <Svg
-    width={height * RATIO}
-    height={height}
-    viewBox="0 0 1273 430"
-    accessible
-    accessibilityRole="image"
-    accessibilityLabel={APP_NAME}
-  >
-    <G transform="translate(40, 310)">
-      {outlined && (
-        <G
-          fill={palette.ink}
-          stroke={palette.ink}
-          strokeWidth={34}
-          strokeLinejoin="round"
-        >
-          {[...SIGN, ...IDOL].map((d) => (
-            <Path key={d} d={d} />
-          ))}
-          <Star strokeWidth={116} />
+export const Logo = ({ height, outlined = false }: LogoProps) => {
+  const unit = useUnit();
+  return (
+    <Svg
+      width={height * RATIO * unit}
+      height={height * unit}
+      viewBox="0 0 1273 430"
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={APP_NAME}
+    >
+      <G transform="translate(40, 310)">
+        {outlined && (
+          <G
+            fill={palette.ink}
+            stroke={palette.ink}
+            strokeWidth={34}
+            strokeLinejoin="round"
+          >
+            {[...SIGN, ...IDOL].map((d) => (
+              <Path key={d} d={d} />
+            ))}
+            <Star strokeWidth={116} />
+          </G>
+        )}
+        {SIGN.map((d) => (
+          <Path key={d} d={d} fill={outlined ? palette.blanc : palette.ink} />
+        ))}
+        {IDOL.map((d) => (
+          <Path key={d} d={d} fill={outlined ? palette.jaune : palette.rose} />
+        ))}
+        <G fill={palette.jaune}>
+          <Star />
         </G>
-      )}
-      {SIGN.map((d) => (
-        <Path key={d} d={d} fill={outlined ? palette.blanc : palette.ink} />
-      ))}
-      {IDOL.map((d) => (
-        <Path key={d} d={d} fill={outlined ? palette.jaune : palette.rose} />
-      ))}
-      <G fill={palette.jaune}>
-        <Star />
       </G>
-    </G>
-  </Svg>
-);
+    </Svg>
+  );
+};
 
 const Star = ({ strokeWidth }: { strokeWidth?: number }) => (
   <G transform="translate(200.47, -220.5) rotate(-8) scale(0.294)">

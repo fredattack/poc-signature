@@ -9,8 +9,9 @@ import { Polaroid } from '@/components/design/Pieces';
 import type { WallpaperStyle } from '@/constants/wallpapers';
 import { formatDate } from '@/i18n';
 
-/** The drawing is made for this width, then enlarged to the real screen. */
+/** The drawing is made for this size, then enlarged to the real screen. */
 const DESIGN_WIDTH = 196;
+const DESIGN_HEIGHT = 400;
 
 interface WallpaperProps {
   signature: Signature;
@@ -29,7 +30,7 @@ export const Wallpaper = ({
   showName,
   showDate,
 }: WallpaperProps) => {
-  const unit = width / DESIGN_WIDTH;
+  const unit = Math.min(width / DESIGN_WIDTH, height / DESIGN_HEIGHT);
   return (
     <View style={[styles.wallpaper, { height, width }]}>
       <Backdrop name={background} center={0.52} width={width} height={height} />

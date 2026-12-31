@@ -1,12 +1,11 @@
 import React from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   type StyleProp,
   StyleSheet,
-  Text,
   type ViewStyle,
 } from 'react-native';
+import { Pressable, Text } from './native';
 import { fonts, palette } from '@signature/ui/theme';
 import { Icon, type IconName } from '@/components/ui/Icon';
 

@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
-import {
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, Text, View } from '@/components/design/native';
 import { useRouter } from 'expo-router';
 import * as Application from 'expo-application';
 import { fonts, palette } from '@signature/ui/theme';

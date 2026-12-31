@@ -4,10 +4,18 @@ import { useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '@signature/ui/theme';
 import { Backdrop, type BackdropName } from './Backdrop';
+import { Unit, useUnit } from './native';
 
 /** The screens are drawn for this size; a smaller phone shrinks them. */
 const DESIGN_WIDTH = 390;
 const MIN_HEIGHT = 800;
+/** On a tablet: when it starts, and how far the design grows. */
+const TABLET_SIDE = 600;
+const TABLET_WIDTH = 480;
+const TABLET_HEIGHT = 844;
+const MAX_UNIT = 1.7;
+/** The content stays together in the middle of a wide screen. */
+const COLUMN = 440;
 
 interface Stage {
   /** Size of the screen, in the units of the design. */
@@ -35,45 +43,95 @@ interface ScreenProps {
   background: BackdropName | (string & NonNullable<unknown>);
   /** Height of the centre of the rays, from 0 (top) to 1. */
   center?: number;
+  /** Use the whole width of a tablet. */
+  isWide?: boolean;
   children: React.ReactNode;
 }
 
-/** A full screen, in the units of the design whatever the phone. */
-export const Screen = ({ background, center, children }: ScreenProps) => {
-  const window = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  // Never above 1: a text drawn small then enlarged is blurred
-  const scale = Math.min(
-    1,
-    window.width / DESIGN_WIDTH,
-    window.height / MIN_HEIGHT
+/** How the design is brought to the size of the window. */
+export const useScale = () => {
+  const { width, height } = useWindowDimensions();
+  const isTablet = Math.min(width, height) >= TABLET_SIDE;
+  return {
+    width,
+    height,
+    // Never above 1: a text drawn small then enlarged is blurred
+    scale: Math.min(1, width / DESIGN_WIDTH, height / MIN_HEIGHT),
+    // The tablets draw everything larger instead
+    unit: isTablet
+      ? Math.min(
+          MAX_UNIT,
+          Math.max(1, Math.min(width / TABLET_WIDTH, height / TABLET_HEIGHT))
+        )
+      : 1,
+  };
+};
+
+/** Content in the middle of a wide screen; on a phone, the whole width. */
+export const Column = ({
+  width = COLUMN,
+  children,
+}: {
+  width?: number;
+  children: React.ReactNode;
+}) => {
+  const stage = useStage();
+  const narrow = useMemo(
+    () => ({ ...stage, width: Math.min(stage.width, width) }),
+    [stage, width]
   );
+  return (
+    <StageContext.Provider value={narrow}>
+      <View style={[styles.column, { width: narrow.width * useUnit() }]}>
+        {children}
+      </View>
+    </StageContext.Provider>
+  );
+};
+
+/** A full screen, in the units of the design whatever the phone. */
+export const Screen = ({
+  background,
+  center,
+  isWide = false,
+  children,
+}: ScreenProps) => {
+  const { width, height, scale, unit } = useScale();
+  const insets = useSafeAreaInsets();
+  const size = scale * unit;
   const stage = useMemo(
     () => ({
-      width: window.width / scale,
-      height: window.height / scale,
-      top: insets.top / scale + 7,
-      bottom: Math.max(insets.bottom / scale, 16) + 8,
+      width: width / size,
+      height: height / size,
+      top: insets.top / size + 7,
+      bottom: Math.max(insets.bottom / size, 16) + 8,
     }),
-    [insets.bottom, insets.top, scale, window.height, window.width]
+    [height, insets.bottom, insets.top, size, width]
   );
 
   useStatusBar(LIGHT_TEXT_ON.includes(background));
 
   return (
     <View style={styles.screen}>
-      <Backdrop name={background} center={center} {...window} />
+      <Backdrop
+        name={background}
+        center={center}
+        width={width}
+        height={height}
+      />
       <StageContext.Provider value={stage}>
-        <View
-          style={{
-            height: stage.height,
-            transform: [{ scale }],
-            transformOrigin: 'top left',
-            width: stage.width,
-          }}
-        >
-          {children}
-        </View>
+        <Unit value={unit}>
+          <View
+            style={{
+              height: height / scale,
+              transform: [{ scale }],
+              transformOrigin: 'top left',
+              width: width / scale,
+            }}
+          >
+            {isWide ? children : <Column>{children}</Column>}
+          </View>
+        </Unit>
       </StageContext.Provider>
     </View>
   );
@@ -88,6 +146,10 @@ const useStatusBar = (isLight: boolean) => {
 };
 
 const styles = StyleSheet.create({
+  column: {
+    alignSelf: 'center',
+    flex: 1,
+  },
   screen: {
     flex: 1,
     overflow: 'hidden',

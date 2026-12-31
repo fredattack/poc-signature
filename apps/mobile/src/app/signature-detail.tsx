@@ -1,7 +1,8 @@
 // One autograph: change its ink, take it out of the app, or take it down
 
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Pressable, Text, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Signature, SignatureColor } from '@signature/shared/types';
 import { fonts, palette } from '@signature/ui/theme';

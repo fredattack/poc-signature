@@ -1,7 +1,8 @@
 // First screen of a first visit: what the app does, in one picture
 
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { enlarge, useUnit, View } from '@/components/design/native';
 import { useRouter } from 'expo-router';
 import Animated, {
   Easing,
@@ -85,6 +86,7 @@ const Welcome = () => {
 
 /** The picture lands, then the signature writes itself. */
 const SignedPicture = () => {
+  const unit = useUnit();
   const scale = useSharedValue(0.8);
   const written = useSharedValue(0);
 
@@ -95,12 +97,12 @@ const SignedPicture = () => {
     );
     written.value = withDelay(
       500,
-      withTiming(SIGNATURE_WIDTH, {
+      withTiming(SIGNATURE_WIDTH * unit, {
         duration: 1500,
         easing: Easing.inOut(Easing.quad),
       })
     );
-  }, [scale, written]);
+  }, [scale, unit, written]);
 
   const land = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -108,10 +110,10 @@ const SignedPicture = () => {
   const write = useAnimatedStyle(() => ({ width: written.value }));
 
   return (
-    <Animated.View style={[styles.picture, land]}>
+    <Animated.View style={[enlarge(styles.picture, unit), land]}>
       <Polaroid imageWidth={PICTURE}>
         <DemoSelfie width={PICTURE} height={(PICTURE * 4) / 3} />
-        <Animated.View style={[styles.signature, write]}>
+        <Animated.View style={[enlarge(styles.signature, unit), write]}>
           <OutlinedText
             lines={[{ text: 'Léo Vasco', color: palette.encreSignature }]}
             width={SIGNATURE_WIDTH}

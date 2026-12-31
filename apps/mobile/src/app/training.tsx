@@ -1,7 +1,8 @@
 // Before the first try: what will happen, and why the camera is needed
 
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text, View } from '@/components/design/native';
 import { useRouter } from 'expo-router';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton } from '@/components/design/Buttons';

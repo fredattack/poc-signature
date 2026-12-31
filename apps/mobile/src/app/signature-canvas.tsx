@@ -1,7 +1,8 @@
 // The star signs here, on the selfie when there is one
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton, RoundButton, TextLink } from '@/components/design/Buttons';

@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  Pressable,
-  type StyleProp,
-  StyleSheet,
-  Text,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { Pressable, Text, View } from './native';
 import { fonts, palette } from '@signature/ui/theme';
 import { useStage } from './Screen';
 

@@ -1,12 +1,12 @@
 import React, { useRef, useState } from 'react';
+import { Dimensions, StyleSheet, type ViewInstance } from 'react-native';
 import {
-  Dimensions,
   Pressable,
-  StyleSheet,
   Text,
+  Unit,
+  useUnit,
   View,
-  type ViewInstance,
-} from 'react-native';
+} from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { captureRef } from 'react-native-view-shot';
 import type { Signature } from '@signature/shared/types';
@@ -24,10 +24,13 @@ import {
   type WallpaperStyle,
 } from '@/constants/wallpapers';
 import { useImageExport } from '@/hooks/useImageExport';
+import { fitInside } from '@/lib/strokes';
 import { formatDate, formatTime, t } from '@/i18n';
 import { useSignaturesStore } from '@/store/signatures-store';
 
 const PREVIEW_HEIGHT = 406;
+/** For a tablet held sideways. */
+const PREVIEW_MAX_WIDTH = 380;
 
 export default function WallpaperEditorScreen() {
   const { signatureId } = useLocalSearchParams<{ signatureId: string }>();
@@ -53,7 +56,13 @@ const Editor = ({ signature }: { signature: Signature }) => {
   const [now] = useState(() => new Date());
 
   const screen = Dimensions.get('screen');
-  const scale = PREVIEW_HEIGHT / screen.height;
+  const unit = useUnit();
+  const preview = fitInside(screen, {
+    width: PREVIEW_MAX_WIDTH,
+    height: PREVIEW_HEIGHT,
+  });
+  const clockScale = preview.height / PREVIEW_HEIGHT;
+  const scale = (preview.width * unit) / screen.width;
 
   return (
     <View style={[styles.page, { paddingBottom: bottom }]}>
@@ -74,31 +83,34 @@ const Editor = ({ signature }: { signature: Signature }) => {
       </TopBar>
 
       <View style={styles.middle}>
-        <View
-          style={[
-            styles.phone,
-            { height: PREVIEW_HEIGHT, width: screen.width * scale },
-          ]}
-        >
+        <View style={[styles.phone, preview]}>
           {/* Full size and only shown smaller: exported at the screen's size */}
-          <View style={[styles.scaled, { transform: [{ scale }] }]}>
-            <View
-              ref={wallpaper}
-              collapsable={false}
-              style={{ height: screen.height, width: screen.width }}
-            >
-              <Wallpaper
-                signature={signature}
-                look={look}
-                width={screen.width}
-                height={screen.height}
-                showName={showName}
-                showDate={showDate}
-              />
+          <Unit value={1}>
+            <View style={[styles.scaled, { transform: [{ scale }] }]}>
+              <View
+                ref={wallpaper}
+                collapsable={false}
+                style={{ height: screen.height, width: screen.width }}
+              >
+                <Wallpaper
+                  signature={signature}
+                  look={look}
+                  width={screen.width}
+                  height={screen.height}
+                  showName={showName}
+                  showDate={showDate}
+                />
+              </View>
             </View>
-          </View>
+          </Unit>
           <View
-            style={styles.clock}
+            style={[
+              styles.clock,
+              {
+                top: 26 * clockScale,
+                transform: [{ scale: clockScale }],
+              },
+            ]}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
@@ -198,7 +210,7 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     right: 0,
-    top: 26,
+    transformOrigin: 'top',
   },
   day: {
     fontFamily: fonts.semibold,

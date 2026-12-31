@@ -1,7 +1,8 @@
 // The wallpaper is in Photos: only the phone itself can set it
 
 import React from 'react';
-import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, StyleSheet } from 'react-native';
+import { Text, View } from '@/components/design/native';
 import { useRouter } from 'expo-router';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton } from '@/components/design/Buttons';

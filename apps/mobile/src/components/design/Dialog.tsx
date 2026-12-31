@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet } from 'react-native';
+import { Pressable, Text, useUnit, View } from './native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '@signature/ui/theme';
 import { PillButton, TextLink } from './Buttons';
@@ -33,6 +34,7 @@ export const Dialog = ({
   onClose,
 }: DialogProps) => {
   const insets = useSafeAreaInsets();
+  const unit = useUnit();
   return (
     <Modal
       visible={isOpen}
@@ -44,7 +46,11 @@ export const Dialog = ({
     >
       <Pressable style={styles.veil} onPress={onClose} accessible={false} />
       <View
-        style={[styles.card, { marginBottom: Math.max(insets.bottom, 16) }]}
+        style={[
+          styles.card,
+          unit > 1 && styles.cardOnTablet,
+          { marginBottom: Math.max(insets.bottom / unit, 16) },
+        ]}
         accessibilityViewIsModal
         accessibilityRole="alert"
       >
@@ -76,6 +82,10 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 12,
     paddingTop: 72,
+  },
+  cardOnTablet: {
+    alignSelf: 'center',
+    width: 400,
   },
   mascot: {
     alignSelf: 'center',

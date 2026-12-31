@@ -4,14 +4,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppState,
-  Image,
   Linking,
   StyleSheet,
-  Text,
   useWindowDimensions,
-  View,
   type ViewInstance,
 } from 'react-native';
+import { Image, Text, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type CameraType, CameraView, useCameraPermissions } from 'expo-camera';
 import Animated, { ZoomIn } from 'react-native-reanimated';
@@ -99,6 +97,9 @@ const useNavigation = () => {
 const Camera = () => {
   const haptics = useHaptics();
   const { width } = useStage();
+  const window = useWindowDimensions();
+  // A tablet held sideways takes a photo that is wider than high
+  const isSideways = window.width > window.height;
   const { isTrial, sign, close } = useNavigation();
   const camera = useRef<CameraView>(null);
   const frozen = useRef<ViewInstance | null>(null);
@@ -174,7 +175,12 @@ const Camera = () => {
         return;
       }
       captureRef(frozen, { format: 'jpg', quality: 0.92 }).then(
-        (uri) => sign({ uri, width: 3, height: 4 }),
+        (uri) =>
+          sign({
+            uri,
+            width: isSideways ? 4 : 3,
+            height: isSideways ? 3 : 4,
+          }),
         (error: unknown) => {
           console.error('Trial photo error:', error);
           sign(photo);
@@ -182,11 +188,11 @@ const Camera = () => {
       );
     }, FLASH);
     return () => clearTimeout(timer);
-  }, [isShown, isTrial, photo, sign]);
+  }, [isShown, isSideways, isTrial, photo, sign]);
 
   const mascot = isTrial && (
     <View style={styles.mascot} pointerEvents="none">
-      <Mascot size={width * MASCOT_RATIO} />
+      <Mascot size={width * MASCOT_RATIO * (isSideways ? 0.75 : 1)} />
     </View>
   );
 
@@ -214,7 +220,7 @@ const Camera = () => {
         />
       </TopBar>
 
-      <View style={styles.preview}>
+      <View style={[styles.preview, isSideways && styles.sideways]}>
         <CameraView
           ref={camera}
           style={StyleSheet.absoluteFill}
@@ -375,7 +381,10 @@ const Denied = () => {
             <Mascot size={isShort ? 120 : 156} />
           </View>
         </View>
-        <Text style={[text.title, styles.centered]} accessibilityRole="header">
+        <Text
+          style={[text.title, styles.centered, styles.deniedTitle]}
+          accessibilityRole="header"
+        >
           {t('selfie.deniedTitle')}
         </Text>
         <Text style={[text.body, styles.centered, { color: palette.ink }]}>
@@ -417,12 +426,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   deniedMascot: {
-    bottom: -30,
+    bottom: -14,
     position: 'absolute',
     right: -70,
   },
   deniedShort: {
     bottom: 0,
+  },
+  /** Two short lines: the feet of the star stand beside the first one. */
+  deniedTitle: {
+    maxWidth: 270,
   },
   flash: {
     ...StyleSheet.absoluteFill,
@@ -455,6 +468,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
+  },
+  sideways: {
+    aspectRatio: 4 / 3,
   },
   smile: {
     color: palette.blanc,

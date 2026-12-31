@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  type TextInputProps,
-  View,
-} from 'react-native';
+import { StyleSheet, type TextInputProps } from 'react-native';
+import { Text, TextInput, View } from './native';
 import { fonts, palette } from '@signature/ui/theme';
 import { t } from '@/i18n';
 import { RoundButton } from './Buttons';

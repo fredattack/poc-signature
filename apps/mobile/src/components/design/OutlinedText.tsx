@@ -1,5 +1,6 @@
 import React from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { type StyleProp, type ViewStyle } from 'react-native';
+import { useUnit, View } from './native';
 import Svg, { Text } from 'react-native-svg';
 import { fonts, palette } from '@signature/ui/theme';
 
@@ -36,6 +37,7 @@ export const OutlinedText = ({
   isHeader = true,
   style,
 }: OutlinedTextProps) => {
+  const unit = useUnit();
   const content = lines.map((line) =>
     typeof line === 'string' ? { text: line, color: palette.blanc } : line
   );
@@ -45,6 +47,7 @@ export const OutlinedText = ({
     (width - outline * 2) / (longest * LETTER_RATIO)
   );
   const step = fontSize * lineHeight;
+  const height = step * content.length + outline * 2;
   const isDisplay = fontFamily === fonts.displayBlack;
   const letterSpacing = isDisplay ? fontSize * -0.045 : 0;
   const wordSpacing = isDisplay ? fontSize * 0.09 : 0;
@@ -59,7 +62,11 @@ export const OutlinedText = ({
       accessibilityLabel={content.map(({ text }) => text).join(' ')}
       style={[{ transform: [{ rotate: `${tilt}deg` }], width }, style]}
     >
-      <Svg width={width} height={step * content.length + outline * 2}>
+      <Svg
+        width={width * unit}
+        height={height * unit}
+        viewBox={`0 0 ${width} ${height}`}
+      >
         {/* The outlines first: they must not cover the neighbouring line */}
         {[true, false].map((isOutline) =>
           content.map(({ text, color }, index) => (

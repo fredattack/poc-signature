@@ -1,14 +1,14 @@
 // Who signed, and where: right after the signature, or later to correct it
 
 import React, { useCallback, useState } from 'react';
+import { StyleSheet } from 'react-native';
 import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { PlaceType, Signature } from '@signature/shared/types';
 import { fonts, palette } from '@signature/ui/theme';

@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import { enlarge, Pressable, Text, Unit, useUnit, View } from './native';
+import { useScale } from './Screen';
 import { type Href, useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import Animated, {
@@ -34,24 +36,32 @@ const ROUTES: Record<string, Href> = {
 /** Where the bar sits, and the room it takes at the bottom of a page. */
 export const useBarSpace = () => {
   const insets = useSafeAreaInsets();
-  const bottom = Platform.OS === 'ios' ? 26 : insets.bottom + 12;
+  const unit = useUnit();
+  const bottom = Platform.OS === 'ios' ? 26 : insets.bottom / unit + 12;
   return { bottom, height: bottom + 70 + 14 };
 };
 
 /** Three pages; the pink circle slides to the current one. */
-export const FloatingBar = ({ state }: BottomTabBarProps) => {
+export const FloatingBar = ({ state }: BottomTabBarProps) => (
+  <Unit value={useScale().unit}>
+    <Bar state={state} />
+  </Unit>
+);
+
+const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
+  const unit = useUnit();
   const { bottom } = useBarSpace();
   const haptics = useHaptics();
   const router = useRouter();
   const start = useStart();
-  const position = useSharedValue(state.index * STEP);
+  const position = useSharedValue(state.index * STEP * unit);
 
   useEffect(() => {
-    position.value = withTiming(state.index * STEP, {
+    position.value = withTiming(state.index * STEP * unit, {
       duration: 420,
       easing: Easing.bezier(0.3, 0.7, 0.3, 1),
     });
-  }, [position, state.index]);
+  }, [position, state.index, unit]);
 
   const slide = useAnimatedStyle(() => ({
     transform: [{ translateX: position.value }],
@@ -106,7 +116,7 @@ export const FloatingBar = ({ state }: BottomTabBarProps) => {
         })}
       </View>
       {current && (
-        <Animated.View style={[styles.circlePlace, slide]}>
+        <Animated.View style={[enlarge(styles.circlePlace, unit), slide]}>
           <Pressable
             onPress={() => open(state.index)}
             style={({ pressed }) => [

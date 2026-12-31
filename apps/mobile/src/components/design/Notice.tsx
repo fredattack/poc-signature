@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { enlarge, Text, useUnit } from './native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { fonts, palette } from '@signature/ui/theme';
 import { useStage } from './Screen';
@@ -27,11 +28,12 @@ export const useNotice = () => {
 
 const Notice = ({ text }: { text: string }) => {
   const { top } = useStage();
+  const unit = useUnit();
   return (
     <Animated.View
       entering={FadeInUp}
       exiting={FadeOutUp}
-      style={[styles.notice, { top }]}
+      style={enlarge([styles.notice, { top }], unit)}
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       pointerEvents="none"

@@ -5,6 +5,7 @@ import {
   GestureStateManager,
   useManualGesture,
 } from 'react-native-gesture-handler';
+import { useUnit } from '@/components/design/native';
 import { useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import {
@@ -35,7 +36,7 @@ const NO_PATH = Skia.PathBuilder.Make().build();
 export interface SignatureCanvasProps {
   /** Coordinate space of the strokes. */
   canvasSize: CanvasSize;
-  /** Width on screen, in points. The height follows the canvas shape. */
+  /** Width on screen, in the units of the design. The height follows the canvas shape. */
   width: number;
   paths: CanvasPath[];
   color?: SignatureColor;
@@ -48,7 +49,7 @@ export interface SignatureCanvasProps {
 
 export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   canvasSize,
-  width,
+  width: designWidth,
   paths,
   color = SignatureColor.Black,
   photoUri,
@@ -56,6 +57,7 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   accessibilityLabel,
   onStrokeComplete,
 }) => {
+  const width = designWidth * useUnit();
   const scale = width / canvasSize.width;
   const height = canvasSize.height * scale;
 

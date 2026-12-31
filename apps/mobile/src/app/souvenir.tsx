@@ -1,7 +1,8 @@
 // The signed selfie, just after the signature
 
 import React, { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { palette } from '@signature/ui/theme';
 import { PillButton, RoundButton } from '@/components/design/Buttons';

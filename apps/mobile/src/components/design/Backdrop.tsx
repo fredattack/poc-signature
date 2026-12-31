@@ -9,6 +9,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { palette } from '@signature/ui/theme';
+import { useUnit } from './native';
 
 const RAYS = {
   sage: [palette.saugeRayon, palette.sauge500],
@@ -44,13 +45,19 @@ interface BackdropProps {
 export const Backdrop = memo(
   ({ name, width, height, center = 0.38 }: BackdropProps) => {
     const id = useId();
+    const unit = useUnit();
     const fill = isRays(name)
       ? RAYS[name][1]
       : name === 'night' || name === 'gradient'
         ? `url(#${id})`
         : name;
     return (
-      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+      <Svg
+        width={width * unit}
+        height={height * unit}
+        viewBox={`0 0 ${width} ${height}`}
+        style={StyleSheet.absoluteFill}
+      >
         <Defs>
           {name === 'night' && (
             <RadialGradient

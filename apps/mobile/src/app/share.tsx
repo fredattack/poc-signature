@@ -1,7 +1,8 @@
 // Show it to the others: one autograph, or the whole wall, as a story
 
 import React, { useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
+import { PixelRatio, StyleSheet, type ViewInstance } from 'react-native';
+import { Pressable, Unit, useUnit, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { captureRef } from 'react-native-view-shot';
 import { palette } from '@signature/ui/theme';
@@ -22,8 +23,8 @@ import { isCloudAvailable } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
 import { useActiveSignatures } from '@/store/signatures-store';
 
-/** Width of the real image, in points: 1080 pixels on most phones. */
-const IMAGE_WIDTH = 360;
+/** Width of the real image, in points: always 1080 pixels. */
+const IMAGE_WIDTH = 1080 / PixelRatio.get();
 const PREVIEW_WIDTH = 220;
 
 export default function ShareScreen() {
@@ -70,7 +71,7 @@ const Share = () => {
   useBackButton(leave);
 
   const isBusy = task !== null;
-  const scale = PREVIEW_WIDTH / IMAGE_WIDTH;
+  const scale = (PREVIEW_WIDTH * useUnit()) / IMAGE_WIDTH;
   return (
     <View
       style={[styles.page, { paddingBottom: bottom - 14, paddingTop: top }]}
@@ -83,16 +84,18 @@ const Share = () => {
       <View style={styles.middle}>
         <View style={styles.frame}>
           {/* Full size and only shown smaller, to export it at full size */}
-          <View style={[styles.scaled, { transform: [{ scale }] }]}>
-            <View ref={image} collapsable={false} style={styles.image}>
-              <StoryImage
-                signatures={shown}
-                isWall={isWall}
-                background={background}
-                width={IMAGE_WIDTH}
-              />
+          <Unit value={1}>
+            <View style={[styles.scaled, { transform: [{ scale }] }]}>
+              <View ref={image} collapsable={false} style={styles.image}>
+                <StoryImage
+                  signatures={shown}
+                  isWall={isWall}
+                  background={background}
+                  width={IMAGE_WIDTH}
+                />
+              </View>
             </View>
-          </View>
+          </Unit>
         </View>
         <View style={styles.backgrounds} accessibilityRole="radiogroup">
           {STORY_BACKGROUNDS.map((name, index) => (
