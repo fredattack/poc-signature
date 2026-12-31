@@ -67,6 +67,7 @@ export default function Wallpaper() {
             >
               {now.toLocaleTimeString(region, {
                 hour: '2-digit',
+                hourCycle: 'h23',
                 minute: '2-digit',
               })}
             </p>

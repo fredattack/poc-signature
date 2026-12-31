@@ -101,6 +101,7 @@ Le build statique est généré dans `dist/`.
 `.do/landing.yaml` décrit le site statique (App Platform). Variables à définir au moment du build :
 
 - `VITE_ROBOTS` : la page est en `noindex, nofollow` par défaut. Mettre `index, follow` au lancement.
+- `VITE_SITE_URL` : adresse publique du site, pour les liens entre langues. Par défaut, l'adresse de test.
 - `VITE_API_URL` : ouvre la liste d'attente. À laisser vide tant que la page de confidentialité n'existe pas.
 
 ### Optimisations
@@ -120,9 +121,14 @@ Modifiez `packages/ui/src/theme/foundations.ts` pour changer les couleurs brand.
 
 Changez `VITE_APP_NAME` dans `vite.config.ts` (ou dans l'environnement au moment du build). Le titre de l'onglet et les textes suivent. Le logo et l'icône sont des dessins à remplacer à part : `logo.svg`, `logo-sur-couleur.svg` et `icone.svg` dans `packages/ui/src/assets`.
 
-### Contenu
+### Textes et langues
 
-Éditez les composants dans `src/components/`, un fichier par section.
+Tous les textes sont dans `src/i18n`, un fichier par langue : `fr`, `en`, `nl`, `it`, `de`, `es`. TypeScript refuse un texte manquant.
+
+- Chaque langue a son adresse (`/fr/`, `/en/`...). Le build écrit un fichier HTML par langue, avec son titre, sa description et les liens `hreflang` (`pages.ts`).
+- `/` choisit la langue du visiteur : son dernier choix, sinon celle du navigateur, sinon l'anglais.
+- Ajouter une langue : un fichier de textes, trois écrans dans `src/assets/screens`, une ligne dans `src/i18n/locales.ts` et dans `src/screens.ts`.
+- Les traductions sont à relire par une personne de langue maternelle avant l'ouverture au public, surtout `faq.publish`, `waitlist.privacy`, `plans.perYear` et `plans.forLife`.
 
 ### Ajouter des Sections
 
