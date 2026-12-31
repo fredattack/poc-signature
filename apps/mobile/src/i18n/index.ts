@@ -53,8 +53,8 @@ export const formatDay = (date: Date): string =>
     date
   );
 
+/** As on a lock screen: no AM nor PM in English. */
 export const formatTime = (date: Date): string =>
-  new Intl.DateTimeFormat(language, {
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
+  new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' })
+    .format(date)
+    .replace(/\s?[AP]M$/, '');
