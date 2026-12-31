@@ -102,7 +102,7 @@ export const es: Messages = {
       text: 'La cuenta es gratis y se quedan en tu muro sin límite de tiempo.',
     },
     included: 'Con la firma con el dedo y compartir en tu historia.',
-    ads: 'Con anuncios discretos.',
+    ads: 'Con anuncios.',
     perYear: 'al año',
     forLife: 'para siempre',
     plus: {

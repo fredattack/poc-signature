@@ -102,7 +102,7 @@ export const en: Messages = {
       text: 'The account is free, and they stay on your wall with no time limit.',
     },
     included: 'With finger signing and story sharing.',
-    ads: 'With discreet ads.',
+    ads: 'With ads.',
     perYear: 'per year',
     forLife: 'lifetime',
     plus: {

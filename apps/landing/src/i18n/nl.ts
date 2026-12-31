@@ -102,7 +102,7 @@ export const nl: Messages = {
       text: 'Het account is gratis en ze blijven zonder tijdslimiet op je muur.',
     },
     included: 'Met signeren met de vinger en delen in je story.',
-    ads: 'Met discrete reclame.',
+    ads: 'Met reclame.',
     perYear: 'per jaar',
     forLife: 'voor altijd',
     plus: {
