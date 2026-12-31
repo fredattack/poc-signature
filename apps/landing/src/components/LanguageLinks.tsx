@@ -1,5 +1,6 @@
 import {
   addressOf,
+  currentPage,
   languages,
   locale,
   locales,
@@ -17,7 +18,7 @@ export default function LanguageLinks() {
         {locales.map((code) => (
           <li key={code}>
             <a
-              href={addressOf(code)}
+              href={addressOf(code, currentPage)}
               hrefLang={code}
               lang={code}
               aria-current={code === locale ? 'page' : undefined}

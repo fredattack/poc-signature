@@ -7,15 +7,18 @@ import {
 } from '@signature/ui/theme/web';
 import logo from '@signature/ui/assets/logo.svg';
 import { APP_NAME } from '../brand';
-import { t } from '../i18n';
+import { addressOf, currentPage, locale, t } from '../i18n';
 import { isWaitlistOpen } from '../waitlist';
 import LanguageMenu from './LanguageMenu';
 
+// The sections are on the landing page
+const home = currentPage ? addressOf(locale) : '';
+
 const links = [
-  { label: t.nav.steps, href: '#comment' },
-  { label: t.nav.wall, href: '#mur' },
-  { label: t.nav.wallpaper, href: '#fonds' },
-  { label: t.nav.plans, href: '#prix' },
+  { label: t.nav.steps, href: `${home}#comment` },
+  { label: t.nav.wall, href: `${home}#mur` },
+  { label: t.nav.wallpaper, href: `${home}#fonds` },
+  { label: t.nav.plans, href: `${home}#prix` },
 ];
 
 export default function Navigation() {
@@ -30,7 +33,7 @@ export default function Navigation() {
         boxShadow: shadows.card,
       }}
     >
-      <a href="#haut" style={{ display: 'flex' }}>
+      <a href={`${home}#haut`} style={{ display: 'flex' }}>
         <img
           src={logo}
           alt={APP_NAME}
@@ -49,7 +52,7 @@ export default function Navigation() {
       <div className="lp-nav-actions">
         <LanguageMenu />
         <a
-          href="#liste-attente"
+          href={`${home}#liste-attente`}
           className="sa-press lp-nav-cta"
           style={{
             ...typography.button,

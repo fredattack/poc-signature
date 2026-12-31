@@ -7,7 +7,8 @@ import {
   spacing,
   typography,
 } from '@signature/ui/theme/web';
-import { t } from '../i18n';
+import { addressOf, locale, t } from '../i18n';
+import { legalTitles } from '../legal';
 import { joinWaitlist } from '../waitlist';
 
 type Status = 'idle' | 'sending' | 'joined';
@@ -70,6 +71,17 @@ export default function WaitlistForm() {
             }}
           >
             {t.waitlist.privacy}
+            {legalTitles && (
+              <>
+                {' '}
+                <a
+                  href={addressOf(locale, 'privacy')}
+                  style={{ color: 'inherit' }}
+                >
+                  {legalTitles.privacy}
+                </a>
+              </>
+            )}
           </p>
         </form>
       )}

@@ -3,6 +3,7 @@ import logo from '@signature/ui/assets/logo-sur-couleur.svg';
 import { APP_NAME } from '../brand';
 import { t } from '../i18n';
 import AppName from './AppName';
+import LegalLinks from './LegalLinks';
 import LanguageLinks from './LanguageLinks';
 
 export default function Footer() {
@@ -25,6 +26,7 @@ export default function Footer() {
       />
       <p style={{ marginTop: 8 }}>{t.footer.tagline}</p>
       <LanguageLinks />
+      <LegalLinks />
       <p
         style={{
           ...typography.caption,

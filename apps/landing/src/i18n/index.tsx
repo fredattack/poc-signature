@@ -44,7 +44,13 @@ const preferredLocale = (): Locale =>
 export const locale: Locale = localeInAddress() ?? preferredLocale();
 export const { region, messages: t } = languages[locale];
 
-export const addressOf = (target: Locale) => `/${target}/`;
+export const addressOf = (target: Locale, page = '') =>
+  `/${target}/${page && `${page}/`}`;
+
+/** The page after the language: '', 'privacy' or 'terms'. */
+export const currentPage = localeInAddress()
+  ? (window.location.pathname.split('/')[2] ?? '')
+  : '';
 
 /** Gives the visitor of `/` the address of their language. */
 export const settleAddress = () => {

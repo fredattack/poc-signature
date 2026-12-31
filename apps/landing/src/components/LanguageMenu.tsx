@@ -1,6 +1,7 @@
 import { outline, radii } from '@signature/ui/theme/web';
 import {
   addressOf,
+  currentPage,
   languages,
   locale,
   locales,
@@ -11,7 +12,7 @@ import {
 
 const goTo = (target: Locale) => {
   rememberLocale(target);
-  window.location.assign(addressOf(target) + window.location.hash);
+  window.location.assign(addressOf(target, currentPage) + window.location.hash);
 };
 
 /** Shows the short code, and opens the list of the device. */

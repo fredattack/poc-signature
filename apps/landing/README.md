@@ -130,6 +130,18 @@ Tous les textes sont dans `src/i18n`, un fichier par langue : `fr`, `en`, `nl`, 
 - Ajouter une langue : un fichier de textes, trois écrans dans `src/assets/screens`, une ligne dans `src/i18n/locales.ts` et dans `src/screens.ts`.
 - Les traductions sont à relire par une personne de langue maternelle avant l'ouverture au public, surtout `faq.publish`, `waitlist.privacy`, `plans.perYear` et `plans.forLife`.
 
+### Confidentialité et conditions
+
+Les deux pages (`/fr/privacy/`, `/fr/terms/`, et de même dans chaque langue) sont éteintes par défaut : ni page, ni lien. Leurs textes ne sont pas dans ce dépôt. Pour les voir en local :
+
+```bash
+VITE_LEGAL_DIR=/chemin/des/textes pnpm dev
+```
+
+- `VITE_LEGAL_DIR` : dossier des textes, avec `<langue>/confidentialite.md` et `<langue>/conditions.md`.
+- `VITE_LEGAL_DATE` (comme `2027-01-31`) et `VITE_EMAIL_SERVICE` : remplissent les blancs. Avec `VITE_ROBOTS=index, follow`, le build échoue s'il en manque un.
+- `VITE_LEGAL_PARTS` : parties facultatives à montrer, `plus` et `code`. Aucune par défaut.
+
 ### Ajouter des Sections
 
 Créez de nouveaux composants dans `src/components/` et importez-les dans `App.tsx`.

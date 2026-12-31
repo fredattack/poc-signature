@@ -9,6 +9,8 @@ import StarWall from './components/StarWall';
 import Steps from './components/Steps';
 import Waitlist from './components/Waitlist';
 import Wallpaper from './components/Wallpaper';
+import Legal from './components/Legal';
+import { legalTitles } from './legal';
 import ComponentsShowcase from './pages/ComponentsShowcase';
 import './landing.css';
 
@@ -49,6 +51,12 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<LandingPage />} />
+        {legalTitles && (
+          <>
+            <Route path="/:locale/privacy" element={<Legal page="privacy" />} />
+            <Route path="/:locale/terms" element={<Legal page="terms" />} />
+          </>
+        )}
         <Route path="/components-showcase" element={<ComponentsShowcase />} />
       </Routes>
     </BrowserRouter>
