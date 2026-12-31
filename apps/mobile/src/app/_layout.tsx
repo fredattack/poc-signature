@@ -35,7 +35,6 @@ const NO_SWIPE = [
   'account',
   'plus',
   'ad-choice',
-  'opening-ad',
 ];
 
 function RootLayoutContent() {
@@ -60,6 +59,11 @@ function RootLayoutContent() {
                   options={{ gestureEnabled: false }}
                 />
               ))}
+              {/* It follows the picture of the start: it must not slide in */}
+              <Stack.Screen
+                name="opening-ad"
+                options={{ animation: 'fade', gestureEnabled: false }}
+              />
             </Stack>
           </AnalyticsProvider>
         </QueryClientProvider>

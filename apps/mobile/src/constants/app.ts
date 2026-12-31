@@ -16,10 +16,11 @@ export const HAS_PLUS_TRIAL = process.env.EXPO_PUBLIC_PLUS_TRIAL === '1';
 export const HAS_FREE_VERSION = process.env.EXPO_PUBLIC_FREE_VERSION === '1';
 
 /**
- * The ad in full page when the app opens. Both numbers can be changed freely:
- * how many autographs the fan has first, and the hours between two of them.
+ * The ad in full page when the app opens. These numbers can be changed freely:
+ * how many autographs the fan has first, the hours between two of them, and how
+ * long the app waits for one, in milliseconds, before it opens without it.
  */
-export const OPENING_AD = { autographs: 1, hours: 24 };
+export const OPENING_AD = { autographs: 1, hours: 24, wait: 2000 };
 
 /** Autographs kept for free with an account. */
 export const FREE_AUTOGRAPHS = 3;
