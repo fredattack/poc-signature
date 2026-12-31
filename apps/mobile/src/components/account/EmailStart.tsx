@@ -33,6 +33,8 @@ export const EmailStart = ({
         inputMode="email"
         onChangeText={onEmail}
         onSubmitEditing={onNext}
+        placeholder={t('account.emailExample')}
+        placeholderTextColor={palette.mousse}
         returnKeyType="next"
         style={styles.input}
         submitBehavior="submit"
@@ -46,6 +48,7 @@ export const EmailStart = ({
       ) : (
         <RoundButton
           icon="arrow-right"
+          iconSize={20}
           label={t('account.withEmail')}
           onPress={onNext}
           color={palette.blanc}
@@ -63,13 +66,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: palette.rose,
     borderRadius: 999,
-    height: 48,
     justifyContent: 'center',
-    width: 48,
   },
   block: {
     alignSelf: 'stretch',
     gap: 6,
+    marginTop: 4,
   },
   input: {
     backgroundColor: palette.blanc,
@@ -79,7 +81,7 @@ const styles = StyleSheet.create({
     color: palette.ink,
     fontFamily: fonts.regular,
     fontSize: 17,
-    height: 60,
+    height: 58,
     paddingLeft: 20,
     paddingRight: 64,
   },
@@ -93,8 +95,10 @@ const styles = StyleSheet.create({
   next: {
     borderColor: palette.ink,
     borderWidth: 3,
+    height: 46,
     position: 'absolute',
     right: 6,
     top: 6,
+    width: 46,
   },
 });

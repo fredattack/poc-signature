@@ -23,7 +23,7 @@ import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { SOCIAL_NAMES, type SocialLogin } from '@/constants/app';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
-import { accountErrorKey, isEmail } from '@/lib/account-errors';
+import { accountErrorKey, isEmail, socialErrorKey } from '@/lib/account-errors';
 import { type Next, useBackButton, useGoOn } from '@/lib/navigation';
 import { api, ApiError } from '@/services/cloud/api';
 import { askInBrowser } from '@/services/cloud/browser-login';
@@ -162,6 +162,9 @@ const loginWith = async (name: SocialLogin): Promise<boolean> => {
     }
     return identityToken !== null;
   }
+  if (!(await api.isLoginOpen(name))) {
+    throw new ApiError(404);
+  }
   const answer = await askInBrowser(name);
   if (answer) {
     await loginInBrowser(name, answer);
@@ -208,7 +211,7 @@ const Choice = ({
         console.warn(`Sign-in with ${name}:`, error);
       }
       show(
-        t(accountErrorKey(error, 'account.socialRefused'), {
+        t(socialErrorKey(error), {
           name: SOCIAL_NAMES[name],
         })
       );
@@ -235,8 +238,9 @@ const Choice = ({
   const texts = (
     <>
       <OutlinedText
-        width={isLying ? pictureWidth : width - 48}
+        width={isLying ? pictureWidth : width - 40}
         size={48}
+        style={!isLying && styles.title}
         lines={pitch.lines}
       />
       <Text style={[styles.pitch, isLying && { maxWidth: pictureWidth - 20 }]}>
@@ -296,7 +300,9 @@ const Choice = ({
         // The keyboard takes the bottom, where the address is typed
         onLayout={() => page.current?.scrollToEnd({ animated: false })}
       >
-        <Mascot size={236} />
+        <View style={styles.star}>
+          <Mascot size={236} />
+        </View>
         {texts}
         {choices}
       </ScrollView>
@@ -309,28 +315,36 @@ const styles = StyleSheet.create({
   choice: {
     alignItems: 'center',
     flexGrow: 1,
-    gap: 14,
+    gap: 16,
     justifyContent: 'flex-end',
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
   choices: {
-    gap: 14,
+    gap: 16,
   },
   page: {
     flex: 1,
   },
   pitch: {
     color: palette.ink,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.regular,
     fontSize: 17,
     lineHeight: 24,
+    maxWidth: 300,
     textAlign: 'center',
   },
   rules: {
     color: palette.ink,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 18,
     textAlign: 'center',
+  },
+  star: {
+    marginBottom: -22,
+  },
+  // The drawing of the title is taller than its letters
+  title: {
+    marginVertical: -7,
   },
 });

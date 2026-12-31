@@ -24,6 +24,7 @@ export const HAS_REAL_ADS = process.env.EXPO_PUBLIC_REAL_ADS === '1';
 /**
  * Builds to look at everything: each opening shows the ad in full page, then the
  * login page while there is no account, whatever was seen or answered before.
+ * Facebook and TikTok are there, even if the server has no key for them.
  * With the test ads only, and never set in the builds of the stores.
  */
 export const SHOWS_ALL =
@@ -56,11 +57,15 @@ export const SOCIAL_NAMES: Record<SocialLogin, string> = {
   tiktok: 'TikTok',
 };
 
-/** Facebook and TikTok stay out until they accept the app: our tests have them. */
+/** Facebook and TikTok stay out until they accept the app. */
 export const SOCIAL_LOGINS: SocialLogin[] = [
   'google',
-  ...(process.env.EXPO_PUBLIC_FACEBOOK === '1' ? ['facebook' as const] : []),
-  ...(process.env.EXPO_PUBLIC_TIKTOK === '1' ? ['tiktok' as const] : []),
+  ...(SHOWS_ALL || process.env.EXPO_PUBLIC_FACEBOOK === '1'
+    ? ['facebook' as const]
+    : []),
+  ...(SHOWS_ALL || process.env.EXPO_PUBLIC_TIKTOK === '1'
+    ? ['tiktok' as const]
+    : []),
 ];
 
 /** Public ids of the app at Google; the one for Android is never sent. */

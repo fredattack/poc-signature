@@ -120,6 +120,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'center',
+    marginTop: 4,
   },
   share: {
     flex: 1,

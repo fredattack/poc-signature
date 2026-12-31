@@ -275,6 +275,8 @@ export const fr = {
     continueWith: 'Continuer avec {name}',
     orEmail: 'Ou avec ton e-mail',
     withEmail: 'Continuer avec mon e-mail',
+    emailExample: 'lea@exemple.be',
+    socialClosed: '{name} arrive bientôt. En attendant, utilise ton e-mail.',
     socialRefused: '{name} n’a pas pu ouvrir ton compte. Utilise ton e-mail.',
     openedWith: 'Ouvert avec {name}',
     welcome: 'Bienvenue !',

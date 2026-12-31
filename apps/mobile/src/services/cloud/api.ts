@@ -216,6 +216,15 @@ export const api = {
     return { ...account, provider: 'google' };
   },
 
+  /**
+   * Whether the server has the keys of this provider. Asked before the browser
+   * opens, which would show an error page. Without a challenge, a provider that
+   * is open answers 400.
+   */
+  async isLoginOpen(name: BrowserLogin): Promise<boolean> {
+    return (await send(`/auth/oauth/${name}/start`, {})).status !== 404;
+  },
+
   async loginInBrowser(
     name: BrowserLogin,
     answer: BrowserAnswer

@@ -21,6 +21,12 @@ export const accountErrorKey = (
   }
 };
 
+/** The same for Google, Facebook and TikTok, which the server may not have. */
+export const socialErrorKey = (error: unknown): TranslationKey =>
+  error instanceof ApiError && error.status === 404
+    ? 'account.socialClosed'
+    : accountErrorKey(error, 'account.socialRefused');
+
 export const isEmail = (text: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.trim());
 

@@ -276,6 +276,8 @@ export const nl: Dictionary = {
     continueWith: 'Doorgaan met {name}',
     orEmail: 'Of met je e-mail',
     withEmail: 'Doorgaan met mijn e-mail',
+    emailExample: 'lea@voorbeeld.be',
+    socialClosed: '{name} komt er binnenkort aan. Gebruik nu je e-mailadres.',
     socialRefused: '{name} kon je account niet openen. Gebruik je e-mail.',
     openedWith: 'Geopend met {name}',
     welcome: 'Welkom!',

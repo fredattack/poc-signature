@@ -119,6 +119,7 @@ interface RoundButtonProps {
   onPress: () => void;
   color?: string;
   background?: string;
+  iconSize?: number;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }
@@ -130,6 +131,7 @@ export const RoundButton = ({
   onPress,
   color = palette.ink,
   background,
+  iconSize = 24,
   disabled = false,
   style,
 }: RoundButtonProps) => (
@@ -146,7 +148,7 @@ export const RoundButton = ({
       style,
     ]}
   >
-    <Icon name={icon} size={24} color={color} weight="bold" />
+    <Icon name={icon} size={iconSize} color={color} weight="bold" />
   </Pressable>
 );
 

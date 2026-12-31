@@ -275,6 +275,8 @@ export const es: Dictionary = {
     continueWith: 'Continuar con {name}',
     orEmail: 'O con tu correo',
     withEmail: 'Continuar con mi correo',
+    emailExample: 'lea@ejemplo.es',
+    socialClosed: '{name} llegará pronto. Mientras tanto, usa tu correo.',
     socialRefused: '{name} no pudo abrir tu cuenta. Usa tu correo.',
     openedWith: 'Abierta con {name}',
     welcome: '¡Hola!',
