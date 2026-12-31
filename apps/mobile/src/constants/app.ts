@@ -25,6 +25,9 @@ export const OPENING_AD = { autographs: 1, hours: 24, wait: 2000 };
 /** Autographs kept for free with an account. */
 export const FREE_AUTOGRAPHS = 3;
 
+/** The sentence about the meeting stays one sentence. */
+export const MEMORY_LENGTH = 140;
+
 /** Without an account, the only selfie allowed is erased after this delay. */
 export const GUEST_KEEP_DAYS = 7;
 

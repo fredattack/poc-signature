@@ -1,10 +1,10 @@
 # @signature/landing
 
-SignatureApp Landing Page - React + Vite
+signIdol Landing Page - React + Vite
 
 ## 🌟 Landing Page
 
-Page d'atterrissage marketing pour SignatureApp, construite avec React + Vite.
+Page d'atterrissage marketing pour signIdol, construite avec React + Vite.
 
 ## 🚀 Développement
 
@@ -62,60 +62,29 @@ import { colors, typography, spacing } from '@signature/ui/theme/web';
 ```
 apps/landing/
 ├── src/
-│   ├── components/       # Composants de la landing
-│   │   ├── Hero.tsx     # Hero section
-│   │   ├── Features.tsx # Features section
-│   │   ├── CTA.tsx      # Call-to-action
-│   │   └── Footer.tsx   # Footer
-│   ├── lib/             # Utilitaires (si nécessaire)
-│   ├── App.tsx          # Composant racine
-│   └── main.tsx         # Entry point
-├── public/              # Assets statiques
-├── index.html           # HTML template
-├── vite.config.ts       # Configuration Vite
-├── tsconfig.json        # Configuration TypeScript
-└── package.json
-```
-
-## 🎨 Design
-
-Utilise le design system de `@signature/ui` :
-
-```typescript
-import { colors, typography, spacing } from '@signature/ui/theme/web';
-
-<section style={{
-  padding: `${spacing.xxl * 2}px ${spacing.lg}px`,
-  backgroundColor: colors.brand.primary,
-  color: colors.text.inverse
-}}>
-  <h1 style={typography.displayL}>
-    SignatureApp
-  </h1>
-</section>
+│   ├── assets/          # Écrans de l'app (WebP)
+│   ├── components/      # Une section par fichier, plus Phone et Polaroid
+│   ├── pages/           # Vitrine des composants (/components-showcase)
+│   ├── brand.ts         # Nom affiché
+│   ├── landing.css      # Mise en page et animations
+│   ├── stars.ts         # Stars inventées, leurs selfies et signatures
+│   ├── styles.ts        # Fonds à rayons, titres détourés
+│   ├── waitlist.ts      # Inscription à la liste d'attente
+│   └── App.tsx
+├── index.html
+└── vite.config.ts       # Contient le nom de l'app
 ```
 
 ## 🎯 Sections de la Landing Page
 
-### 1. Hero
-- Titre principal
-- Description
-- Bouton « Découvrir l'app »
-- Rayons sauge et selfie signé
-
-### 2. Features
-- 3 fonctionnalités principales
-- Cartes au contour épais
-- Icônes Phosphor et descriptions
-
-### 3. CTA
-- Annonce de la sortie (« Bientôt ! »), à remplacer par le bouton de téléchargement une fois l'app publiée
-- Mascotte sur fond sauge clair
-
-### 4. Footer
-- Liens de navigation
-- Copyright
-- Mentions légales
+1. **Hero** : titre, gros bouton « Selfie ! » et essai du geste (3, 2, 1, « Clic ! », photo dessinée, signature au doigt). Pas de caméra, rien n'est envoyé.
+2. **Steps** : les trois gestes, avec les écrans de l'app.
+3. **StarWall** : le mur de stars. Stars inventées uniquement.
+4. **Wallpaper** : photo, signature ou les deux, sur cinq fonds.
+5. **Plans** : gratuit et signIdol+. Prix provisoires, à relire avant l'ouverture au public.
+6. **Faq** : six questions.
+7. **Waitlist** : inscription à la liste d'attente si `VITE_API_URL` est définie (adresse de l'API, sans `/api/v1`). Sans elle, la page affiche seulement « Bientôt ! » et ne demande aucun e-mail.
+8. **Footer**
 
 ## 🌍 Déploiement
 
@@ -125,12 +94,15 @@ import { colors, typography, spacing } from '@signature/ui/theme/web';
 pnpm build
 ```
 
-Le build statique est généré dans `dist/` et prêt pour:
-- **Netlify**
-- **Vercel**
-- **GitHub Pages**
-- **Cloudflare Pages**
-- N'importe quel hébergement statique
+Le build statique est généré dans `dist/`.
+
+### DigitalOcean
+
+`.do/landing.yaml` décrit le site statique (App Platform). Variables à définir au moment du build :
+
+- `VITE_ROBOTS` : la page est en `noindex, nofollow` par défaut. Mettre `index, follow` au lancement.
+- `VITE_SITE_URL` : adresse publique du site, pour les liens entre langues. Par défaut, l'adresse de test.
+- `VITE_API_URL` : ouvre la liste d'attente. À laisser vide tant que la page de confidentialité n'existe pas.
 
 ### Optimisations
 
@@ -145,13 +117,30 @@ Le build statique est généré dans `dist/` et prêt pour:
 
 Modifiez `packages/ui/src/theme/foundations.ts` pour changer les couleurs brand.
 
-### Contenu
+### Nom de l'app
 
-Éditez les composants dans `src/components/` :
-- `Hero.tsx` : Titre et description principale
-- `Features.tsx` : Liste des features
-- `CTA.tsx` : Appel à l'action
-- `Footer.tsx` : Liens et mentions
+Changez `VITE_APP_NAME` dans `vite.config.ts` (ou dans l'environnement au moment du build). Le titre de l'onglet et les textes suivent. Le logo et l'icône sont des dessins à remplacer à part : `logo.svg`, `logo-sur-couleur.svg` et `icone.svg` dans `packages/ui/src/assets`.
+
+### Textes et langues
+
+Tous les textes sont dans `src/i18n`, un fichier par langue : `fr`, `en`, `nl`, `it`, `de`, `es`. TypeScript refuse un texte manquant.
+
+- Chaque langue a son adresse (`/fr/`, `/en/`...). Le build écrit un fichier HTML par langue, avec son titre, sa description et les liens `hreflang` (`pages.ts`).
+- `/` choisit la langue du visiteur : son dernier choix, sinon celle du navigateur, sinon l'anglais.
+- Ajouter une langue : un fichier de textes, trois écrans dans `src/assets/screens`, une ligne dans `src/i18n/locales.ts` et dans `src/screens.ts`.
+- Les traductions sont à relire par une personne de langue maternelle avant l'ouverture au public, surtout `faq.publish`, `waitlist.privacy`, `plans.perYear` et `plans.forLife`.
+
+### Confidentialité et conditions
+
+Les deux pages (`/fr/privacy/`, `/fr/terms/`, et de même dans chaque langue) sont éteintes par défaut : ni page, ni lien. Leurs textes ne sont pas dans ce dépôt. Pour les voir en local :
+
+```bash
+VITE_LEGAL_DIR=/chemin/des/textes pnpm dev
+```
+
+- `VITE_LEGAL_DIR` : dossier des textes, avec `<langue>/confidentialite.md` et `<langue>/conditions.md`.
+- `VITE_LEGAL_DATE` (comme `2027-01-31`), `VITE_EMAIL_SERVICE` et `VITE_AD_PROVIDER` : remplissent les blancs. `{{AD_RETENTION}}` s'écrit dans chaque texte, car la durée se traduit. Avec `VITE_ROBOTS=index, follow`, le build échoue s'il en manque un.
+- `VITE_LEGAL_PARTS` : parties facultatives à montrer, `plus` et `code`. Aucune par défaut.
 
 ### Ajouter des Sections
 

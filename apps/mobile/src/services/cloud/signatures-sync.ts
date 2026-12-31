@@ -21,6 +21,7 @@ type Drawing = Pick<
   | 'edit'
   | 'location'
   | 'placeType'
+  | 'memory'
 >;
 
 interface CloudSignature {
@@ -61,6 +62,7 @@ const upload = async (id: string, accountId: string): Promise<void> => {
     edit: signature.edit,
     location: signature.location,
     placeType: signature.placeType,
+    memory: signature.memory,
   };
   form.append('client_id', signature.id);
   form.append('name', signature.celebrityName);
@@ -137,6 +139,7 @@ const receive = async (
     edit: cloud.drawing?.edit,
     location: cloud.drawing?.location,
     placeType: cloud.drawing?.placeType,
+    memory: cloud.drawing?.memory,
     signatureColor: cloud.drawing?.signatureColor ?? SignatureColor.Black,
     id,
     userId: accountId,

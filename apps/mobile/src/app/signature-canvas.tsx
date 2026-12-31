@@ -115,14 +115,14 @@ const Sign = () => {
         photoPath: photoUri,
         backgroundColor: signature.backgroundColor,
       });
-      router.replace({ pathname: '/souvenir', params: { mode: 'trial' } });
+      router.replace({ pathname: '/signed', params: { mode: 'trial' } });
       return;
     }
     const saved = await signature.save();
     if (saved) {
       haptics.triggerSuccess();
       router.replace({
-        pathname: '/souvenir',
+        pathname: '/signed',
         params: { signatureId: saved.id },
       });
     } else {

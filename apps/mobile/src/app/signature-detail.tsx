@@ -138,7 +138,7 @@ const Detail = ({ signature }: { signature: Signature }) => {
       onPress={() =>
         router.push({
           pathname: '/who',
-          params: { mode: 'edit', signatureId: signature.id },
+          params: { signatureId: signature.id },
         })
       }
     />
@@ -188,7 +188,7 @@ const Detail = ({ signature }: { signature: Signature }) => {
             variant === 'signed'
               ? router.push({
                   pathname: '/share',
-                  params: { origin: 'detail', signatureId: signature.id },
+                  params: { signatureId: signature.id },
                 })
               : void share(makeImage)
           }

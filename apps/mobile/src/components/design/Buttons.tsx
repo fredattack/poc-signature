@@ -18,6 +18,8 @@ interface PillButtonProps {
   icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
+  /** Alone under a picture: a long title takes a second line. */
+  isBig?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -29,6 +31,7 @@ export const PillButton = ({
   icon,
   disabled = false,
   loading = false,
+  isBig = false,
   style,
 }: PillButtonProps) => {
   const isOff = disabled || loading;
@@ -44,6 +47,7 @@ export const PillButton = ({
       style={({ pressed }) => [
         styles.button,
         styles[variant],
+        isBig && styles.big,
         isGrey && styles.grey,
         pressed && styles.pressed,
         style,
@@ -65,10 +69,11 @@ export const PillButton = ({
             style={[
               styles.title,
               variant === 'small' && styles.smallTitle,
+              isBig && styles.bigTitle,
               { color },
             ]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
+            numberOfLines={isBig ? 2 : 1}
+            adjustsFontSizeToFit={!isBig}
           >
             {title}
           </Text>
@@ -146,6 +151,14 @@ export const RoundButton = ({
 );
 
 const styles = StyleSheet.create({
+  big: {
+    minHeight: 66,
+  },
+  bigTitle: {
+    fontSize: 23,
+    lineHeight: 27,
+    textAlign: 'center',
+  },
   button: {
     alignItems: 'center',
     borderRadius: 999,

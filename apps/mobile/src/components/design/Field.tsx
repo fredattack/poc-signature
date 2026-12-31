@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
-import { StyleSheet, type TextInputProps } from 'react-native';
+import {
+  type StyleProp,
+  StyleSheet,
+  type TextInputProps,
+  type ViewStyle,
+} from 'react-native';
 import { Text, TextInput, View } from './native';
 import { fonts, palette } from '@signature/ui/theme';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { t } from '@/i18n';
 import { RoundButton } from './Buttons';
 
@@ -9,17 +15,43 @@ interface FieldProps extends TextInputProps {
   label: string;
   hint?: string;
   isBig?: boolean;
+  /** Only read aloud, when the placeholder says enough. */
+  isLabelHidden?: boolean;
+  /** Drawn in the field, which then has no label above it. */
+  icon?: IconName;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
-export const Field = ({ label, hint, isBig, style, ...props }: FieldProps) => (
-  <View style={styles.field}>
-    <Text style={[styles.label, isBig && styles.bigLabel]}>{label}</Text>
+export const Field = ({
+  label,
+  hint,
+  isBig,
+  icon,
+  isLabelHidden = icon !== undefined,
+  containerStyle,
+  style,
+  ...props
+}: FieldProps) => (
+  <View style={[styles.field, containerStyle]}>
+    {!isLabelHidden && (
+      <Text style={[styles.label, isBig && styles.bigLabel]}>{label}</Text>
+    )}
     <TextInput
       accessibilityLabel={label}
       placeholderTextColor={palette.gris}
-      style={[styles.input, isBig && styles.bigInput, style]}
+      style={[
+        styles.input,
+        isBig && styles.bigInput,
+        icon && styles.inputWithIcon,
+        style,
+      ]}
       {...props}
     />
+    {icon && (
+      <View style={styles.icon} pointerEvents="none">
+        <Icon name={icon} size={22} weight="bold" color={palette.ink} />
+      </View>
+    )}
     {hint && <Text style={styles.hint}>{hint}</Text>}
   </View>
 );
@@ -83,6 +115,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 14,
   },
+  icon: {
+    left: 14,
+    position: 'absolute',
+    top: 16,
+  },
   input: {
     backgroundColor: palette.blanc,
     borderColor: palette.ink,
@@ -93,6 +130,11 @@ const styles = StyleSheet.create({
     fontSize: 17,
     height: 54,
     paddingHorizontal: 16,
+  },
+  inputWithIcon: {
+    fontSize: 16,
+    paddingLeft: 43,
+    paddingRight: 8,
   },
   label: {
     color: palette.sauge800,

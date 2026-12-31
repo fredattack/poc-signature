@@ -1,42 +1,40 @@
-import { colors, outline, spacing, typography } from '@signature/ui/theme/web';
-
-const links = [
-  { label: 'À propos', href: '#' },
-  { label: 'Fonctionnalités', href: '#fonctionnalites' },
-  { label: 'Contact', href: '#' },
-  { label: 'Confidentialité', href: '#' },
-];
+import { colors, outline, typography } from '@signature/ui/theme/web';
+import logo from '@signature/ui/assets/logo-sur-couleur.svg';
+import { APP_NAME } from '../brand';
+import { t } from '../i18n';
+import AppName from './AppName';
+import LegalLinks from './LegalLinks';
+import LanguageLinks from './LanguageLinks';
 
 export default function Footer() {
   return (
     <footer
-      className="sa-on-dark"
       style={{
         backgroundColor: colors.brand.primaryShade,
         borderTop: outline.thick,
         color: colors.text.inverse,
-        padding: `${spacing.xl}px ${spacing.md}px`,
+        padding: '40px 24px',
         textAlign: 'center',
       }}
     >
-      <div
+      <img
+        src={logo}
+        alt={APP_NAME}
+        width={1683}
+        height={460}
+        style={{ height: 'auto', width: 220 }}
+      />
+      <p style={{ marginTop: 8 }}>{t.footer.tagline}</p>
+      <LanguageLinks />
+      <LegalLinks />
+      <p
         style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          fontWeight: 600,
-          gap: `${spacing.sm}px ${spacing.lg}px`,
-          justifyContent: 'center',
-          marginBottom: spacing.lg,
+          ...typography.caption,
+          color: colors.text.inverseSecondary,
+          marginTop: 16,
         }}
       >
-        {links.map(({ label, href }) => (
-          <a key={label} href={href} className="sa-link">
-            {label}
-          </a>
-        ))}
-      </div>
-      <p style={{ ...typography.caption, color: colors.text.inverseSecondary }}>
-        © 2025 SignatureApp. Tous droits réservés.
+        © {new Date().getFullYear()} <AppName />. {t.footer.invented}
       </p>
     </footer>
   );

@@ -49,6 +49,8 @@ export interface Signature {
   capturedAt: Date;
   location?: SignatureLocation;
   placeType?: PlaceType;
+  /** The meeting in one sentence, by the fan. */
+  memory?: string;
   /** Without an account, the signature is erased after this date. */
   keepUntil?: Date;
   syncStatus: SyncStatus;
