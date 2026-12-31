@@ -23,6 +23,7 @@ import {
 import { LANGUAGE_NAMES, t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { isCloudAvailable } from '@/services/cloud/api';
+import { useIsFree } from '@/lib/free-version';
 import { useAccountStore } from '@/store/account-store';
 import { useLanguageStore } from '@/store/language-store';
 import { usePlusStore } from '@/store/plus-store';
@@ -44,6 +45,7 @@ const Settings = () => {
   const account = useAccountStore((state) => state.account);
   const language = useLanguageStore((state) => state.language);
   const { isPlus, setTrial } = usePlusStore();
+  const isFree = useIsFree();
   const { show, notice } = useNotice();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -104,6 +106,13 @@ const Settings = () => {
           title={t('settings.terms')}
           onPress={() => open(TERMS_URL)}
         />
+        {isFree && (
+          <Row
+            icon="info"
+            title={t('ads.label')}
+            onPress={() => router.push('/ad-choice')}
+          />
+        )}
         {HAS_PLUS_TRIAL && (
           <Row
             icon="star"

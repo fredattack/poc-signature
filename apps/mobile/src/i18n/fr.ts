@@ -173,6 +173,36 @@ export const fr = {
     trialOn: 'signIdol+ : activé (essai)',
     trialOff: 'signIdol+ : désactivé (essai)',
   },
+  ads: {
+    label: 'Publicité',
+    sample: 'Ici, une petite publicité',
+    remove: 'Retirer la publicité',
+    title: 'Deux mots sur la pub',
+    text: 'signIdol est gratuit grâce à une seule petite publicité, en bas de ton mur. À toi de choisir laquelle.',
+    private:
+      'Tes selfies et tes signatures ne sont jamais donnés aux annonceurs.',
+    personal: 'Selon mes goûts',
+    plain: 'La même pour tous',
+    later: 'Tu peux changer d’avis dans les réglages.',
+  },
+  offer: {
+    full1: 'Ton mur est complet',
+    full2: 'Bravo !',
+    fullText:
+      '{count} autographes, c’est tout ce que garde le mur gratuit. Avec signIdol+, il ne s’arrête plus.',
+    limit1: 'Une star de plus ?',
+    limit2: 'Agrandis ton mur',
+    limitText:
+      'Le mur gratuit garde {count} autographes. Avec signIdol+, ta star peut signer tout de suite.',
+    ads1: 'Un mur',
+    ads2: 'sans publicité',
+    adsText: 'Avec signIdol+, il n’y a que toi et tes stars.',
+    wall: 'Autant d’autographes que tu veux',
+    retouch:
+      'La retouche : déplace la signature, change sa taille et sa couleur',
+    noAds: 'Zéro publicité',
+    take: 'Passer à signIdol+',
+  },
   photos: {
     deniedTitle: 'Photos est fermé à clé',
     deniedText:

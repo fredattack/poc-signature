@@ -1,0 +1,81 @@
+// The only ad of the app, at the bottom of the wall, with its way out
+
+import React, { useCallback } from 'react';
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { fonts, palette } from '@signature/ui/theme';
+import { TextLink } from '@/components/design/Buttons';
+import { Text, View } from '@/components/design/native';
+import { t } from '@/i18n';
+import { useIsFree } from '@/lib/free-version';
+import { useFreeStore } from '@/store/free-store';
+
+/** Size of a standard banner. */
+export const AD_WIDTH = 320;
+const AD_HEIGHT = 50;
+
+export const AdSlot = ({ style }: { style?: StyleProp<ViewStyle> }) => {
+  const router = useRouter();
+  const isFree = useIsFree();
+  const { adChoice, isLoaded } = useFreeStore();
+  const isAsking = isFree && isLoaded && adChoice === null;
+
+  // Asked in front of the wall, and before any ad
+  useFocusEffect(
+    useCallback(() => {
+      if (isAsking) {
+        router.push('/ad-choice');
+      }
+    }, [isAsking, router])
+  );
+
+  if (!isFree || adChoice === null) {
+    return null;
+  }
+  return (
+    <View style={[styles.slot, style]}>
+      <Text style={styles.label}>{t('ads.label')}</Text>
+      {/* Stands for the banner until an ad service is chosen */}
+      <View style={styles.banner}>
+        <Text style={styles.sample} numberOfLines={1} adjustsFontSizeToFit>
+          {t('ads.sample')}
+        </Text>
+      </View>
+      <TextLink
+        title={t('ads.remove')}
+        color={palette.blanc}
+        onPress={() =>
+          router.push({ pathname: '/plus', params: { reason: 'ads' } })
+        }
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  banner: {
+    alignItems: 'center',
+    backgroundColor: palette.creme,
+    borderRadius: 8,
+    height: AD_HEIGHT,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    width: AD_WIDTH,
+  },
+  label: {
+    color: palette.indigoClair,
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    marginBottom: 4,
+  },
+  sample: {
+    color: palette.mousse,
+    fontFamily: fonts.semibold,
+    fontSize: 15,
+  },
+  slot: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: AD_WIDTH,
+  },
+});

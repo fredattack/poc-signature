@@ -175,6 +175,35 @@ export const nl: Dictionary = {
     trialOn: 'signIdol+: aan (test)',
     trialOff: 'signIdol+: uit (test)',
   },
+  ads: {
+    label: 'Reclame',
+    sample: 'Hier komt een kleine reclame',
+    remove: 'Reclame verwijderen',
+    title: 'Even over reclame',
+    text: 'signIdol is gratis dankzij één kleine reclame, onderaan je muur. Jij kiest welke soort.',
+    private: 'Je selfies en handtekeningen gaan nooit naar adverteerders.',
+    personal: 'Op basis van mijn smaak',
+    plain: 'Dezelfde voor iedereen',
+    later: 'Je kunt dit later wijzigen in de instellingen.',
+  },
+  offer: {
+    full1: 'Je muur is vol',
+    full2: 'Goed gedaan!',
+    fullText:
+      'De gratis muur bewaart {count} handtekeningen. Met signIdol+ blijft hij groeien.',
+    limit1: 'Nog een idool?',
+    limit2: 'Vergroot je muur',
+    limitText:
+      'De gratis muur bewaart {count} handtekeningen. Met signIdol+ kan je idool meteen tekenen.',
+    ads1: 'Een muur',
+    ads2: 'zonder reclame',
+    adsText: 'Met signIdol+ zijn het alleen jij en je idolen.',
+    wall: 'Zoveel handtekeningen als je wilt',
+    retouch:
+      'Bewerken: verplaats de handtekening, wijzig de grootte en de kleur',
+    noAds: 'Helemaal geen reclame',
+    take: 'Neem signIdol+',
+  },
   photos: {
     deniedTitle: 'Foto’s zit op slot',
     deniedText:

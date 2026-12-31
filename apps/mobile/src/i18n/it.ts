@@ -175,6 +175,35 @@ export const it: Dictionary = {
     trialOn: 'signIdol+: attivo (prova)',
     trialOff: 'signIdol+: non attivo (prova)',
   },
+  ads: {
+    label: 'Pubblicità',
+    sample: 'Qui, una piccola pubblicità',
+    remove: 'Rimuovi la pubblicità',
+    title: 'Due parole sulla pubblicità',
+    text: 'signIdol è gratis grazie a una sola piccola pubblicità, in fondo al tuo muro. Scegli tu quale tipo.',
+    private:
+      'I tuoi selfie e le tue firme non vengono mai dati agli inserzionisti.',
+    personal: 'In base ai miei gusti',
+    plain: 'Uguale per tutti',
+    later: 'Puoi cambiare idea nelle impostazioni.',
+  },
+  offer: {
+    full1: 'Il tuo muro è pieno',
+    full2: 'Complimenti!',
+    fullText:
+      'Il muro gratuito conserva {count} autografi. Con signIdol+ non smette più di crescere.',
+    limit1: 'Un altro idolo?',
+    limit2: 'Ingrandisci il muro',
+    limitText:
+      'Il muro gratuito conserva {count} autografi. Con signIdol+ il tuo idolo può firmare subito.',
+    ads1: 'Un muro',
+    ads2: 'senza pubblicità',
+    adsText: 'Con signIdol+ ci siete solo tu e i tuoi idoli.',
+    wall: 'Tutti gli autografi che vuoi',
+    retouch: 'I ritocchi: sposta la firma, cambia dimensione e colore',
+    noAds: 'Zero pubblicità',
+    take: 'Passa a signIdol+',
+  },
   photos: {
     deniedTitle: 'Foto è chiuso a chiave',
     deniedText:

@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { BackHandler } from 'react-native';
 import { type Href, useNavigation, useRouter } from 'expo-router';
 import { isCloudAvailable } from '@/services/cloud/api';
+import { isWallFull } from '@/lib/free-version';
 import { useAccountStore } from '@/store/account-store';
 import { useOnboardingStore } from '@/store/onboarding-store';
 import { useSignaturesStore } from '@/store/signatures-store';
@@ -41,7 +42,12 @@ export const useGoOn = () => {
   return useCallback(
     (next: Next) => {
       if (next === 'star' || next === 'blank') {
-        router.replace(ROUTES[next]);
+        // The account just opened may already have a full wall
+        router.replace(
+          isWallFull()
+            ? { pathname: '/plus', params: { next, reason: 'limit' } }
+            : ROUTES[next]
+        );
       } else {
         goTo(next);
       }
@@ -69,6 +75,11 @@ export const useStart = () => {
         router.push({
           pathname: '/account',
           params: { reason: 'limit', next: start },
+        });
+      } else if (isWallFull()) {
+        router.push({
+          pathname: '/plus',
+          params: { next: start, reason: 'limit' },
         });
       } else {
         router.push(ROUTES[start]);

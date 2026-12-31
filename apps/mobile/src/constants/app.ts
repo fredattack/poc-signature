@@ -9,6 +9,15 @@ export const APP_NAME = appName.name;
  */
 export const HAS_PLUS_TRIAL = process.env.EXPO_PUBLIC_PLUS_TRIAL === '1';
 
+/**
+ * The ad on the wall, the offer of signIdol+ and the limit below go together.
+ * Off in the stores until signIdol+ can be bought there.
+ */
+export const HAS_FREE_VERSION = process.env.EXPO_PUBLIC_FREE_VERSION === '1';
+
+/** Autographs kept for free with an account. */
+export const FREE_AUTOGRAPHS = 3;
+
 /** Without an account, the only selfie allowed is erased after this delay. */
 export const GUEST_KEEP_DAYS = 7;
 

@@ -18,9 +18,11 @@ import {
 } from '@/components/share/StoryImage';
 import { useImageExport } from '@/hooks/useImageExport';
 import { t } from '@/i18n';
+import { isWallFull } from '@/lib/free-version';
 import { useBackButton, useGoTo } from '@/lib/navigation';
 import { isCloudAvailable } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
+import { useFreeStore } from '@/store/free-store';
 import { useActiveSignatures } from '@/store/signatures-store';
 
 /** Width of the real image, in points: always 1080 pixels. */
@@ -65,6 +67,8 @@ const Share = () => {
         pathname: '/account',
         params: { next: 'gallery', reason: 'save' },
       });
+    } else if (isWallFull() && !useFreeStore.getState().isPlusOffered) {
+      router.replace({ pathname: '/plus', params: { reason: 'full' } });
     } else {
       goTo('gallery');
     }

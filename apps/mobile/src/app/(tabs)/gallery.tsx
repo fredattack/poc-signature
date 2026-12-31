@@ -8,6 +8,7 @@ import { FlashList } from '@shopify/flash-list';
 import Svg, { Polygon } from 'react-native-svg';
 import type { Signature } from '@signature/shared/types';
 import { palette } from '@signature/ui/theme';
+import { AD_WIDTH, AdSlot } from '@/components/ads/AdSlot';
 import { PillButton } from '@/components/design/Buttons';
 import { useBarSpace, useSideBar } from '@/components/design/FloatingBar';
 import { Mascot } from '@/components/design/Mascot';
@@ -21,6 +22,7 @@ import {
 } from '@/components/design/Screen';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
+import { useIsFree } from '@/lib/free-version';
 import { useStart } from '@/lib/navigation';
 import { pictureSize } from '@/lib/strokes';
 import { useActiveSignatures } from '@/store/signatures-store';
@@ -206,6 +208,11 @@ const LongWall = ({ signatures }: { signatures: Signature[] }) => {
           />
         </View>
       }
+      ListFooterComponent={
+        <View style={[styles.longFooter, { height: room, marginTop: top }]}>
+          <AdSlot />
+        </View>
+      }
       renderItem={({ item, index }) => (
         <View style={[styles.hung, { height: room, marginTop: top }]}>
           {item.map((signature, row) => {
@@ -266,6 +273,7 @@ const FullWall = ({ signatures }: { signatures: Signature[] }) => {
           }
         />
       }
+      ListFooterComponent={<AdSlot />}
       renderItem={({ item, index }) => (
         <View style={[styles.row, columns > 2 && styles.wideRow]}>
           {item.map((signature, column) => {
@@ -302,7 +310,10 @@ const FreePlaces = () => (
 const OneAutograph = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
   const { height: barSpace } = useBarSpace();
-  const { isLying, pictureWidth, room } = useStage();
+  const { isLying, textWidth, pictureWidth, room } = useStage();
+  const isFree = useIsFree();
+  // The banner has a set width: the panel takes what it lacks from the picture
+  const panelWidth = isFree ? Math.max(textWidth, AD_WIDTH) : textWidth;
   const { keepUntil } = signature;
   const openShare = () =>
     router.push({
@@ -313,7 +324,7 @@ const OneAutograph = ({ signature }: { signature: Signature }) => {
     <View>
       <Taped
         signature={signature}
-        width={isLying ? pictureWidth - 30 : 220}
+        width={isLying ? pictureWidth - 30 - (panelWidth - textWidth) : 220}
         maxHeight={isLying ? polaroidRoom(room, 8) : undefined}
         tilt={-4}
         tape={palette.menthe}
@@ -345,9 +356,10 @@ const OneAutograph = ({ signature }: { signature: Signature }) => {
   );
   if (isLying) {
     return (
-      <SideBySide picture={picture}>
+      <SideBySide picture={picture} panelWidth={panelWidth}>
         <Header onShare={openShare} isStacked />
         {keep}
+        <AdSlot style={styles.sideAd} />
       </SideBySide>
     );
   }
@@ -357,6 +369,7 @@ const OneAutograph = ({ signature }: { signature: Signature }) => {
       <Header onShare={openShare} />
       <View style={styles.middle}>{picture}</View>
       {keep}
+      <AdSlot style={styles.ad} />
     </View>
   );
 };
@@ -414,6 +427,9 @@ const EmptyWall = () => {
 };
 
 const styles = StyleSheet.create({
+  ad: {
+    marginTop: 14,
+  },
   button: {
     marginHorizontal: 24,
   },
@@ -475,6 +491,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  longFooter: {
+    justifyContent: 'center',
+  },
   longHeader: {
     justifyContent: 'center',
     marginRight: 6,
@@ -493,6 +512,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 26,
     paddingHorizontal: 18,
+  },
+  sideAd: {
+    alignSelf: 'flex-start',
   },
   stacked: {
     alignItems: 'flex-start',

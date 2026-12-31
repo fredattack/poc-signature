@@ -8,6 +8,7 @@ import { ScreenTracker } from '@/components/analytics/ScreenTracker';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { fileSystem } from '@/services/storage/file-system';
 import { useCloudSync } from '@/hooks/useCloudSync';
+import { useFreeStore } from '@/store/free-store';
 import { useLanguageStore } from '@/store/language-store';
 import { useOnboardingStore } from '@/store/onboarding-store';
 import { usePlusStore } from '@/store/plus-store';
@@ -30,6 +31,8 @@ const NO_SWIPE = [
   'who',
   'share',
   'account',
+  'plus',
+  'ad-choice',
 ];
 
 function RootLayoutContent() {
@@ -72,6 +75,7 @@ export default function RootLayout() {
     void fileSystem.init();
     void useOnboardingStore.getState().load();
     void usePlusStore.getState().load();
+    void useFreeStore.getState().load();
   }, []);
 
   useCloudSync();
