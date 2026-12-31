@@ -20,13 +20,13 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 jest.mock('expo-file-system/legacy', () => ({}));
 jest.mock('@/services/cloud/api', () => ({
-  isCloudAvailable: true,
   api: { adSwitches: jest.fn() },
 }));
 jest.mock('@/constants/app', () => ({
   __esModule: true,
   ...jest.requireActual<object>('@/constants/app'),
   HAS_FREE_VERSION: true,
+  HAS_REAL_ADS: true,
 }));
 
 const sell = (isSold: boolean) =>
@@ -140,6 +140,12 @@ describe('free version', () => {
       ask.mockRejectedValueOnce(new Error('offline'));
       await useAdSwitchStore.getState().load();
       expect(isOpeningAdDue(now)).toBe(false);
+    });
+
+    it('shows nothing real until a build asks for it', () => {
+      expect(
+        jest.requireActual<typeof app>('@/constants/app').HAS_REAL_ADS
+      ).toBe(false);
     });
   });
 });

@@ -2,7 +2,8 @@
 
 import { create } from 'zustand';
 import { asyncStorage } from '@/services/storage/async-storage';
-import { api, isCloudAvailable } from '@/services/cloud/api';
+import { HAS_REAL_ADS } from '@/constants/app';
+import { api } from '@/services/cloud/api';
 
 const KEY = 'ad-switches';
 
@@ -20,12 +21,12 @@ interface SwitchState extends Switches {
 }
 
 export const useAdSwitchStore = create<SwitchState>((set) => ({
-  // Off until the server says yes; builds without a server are for our tests
-  wall: !isCloudAvailable,
-  opening: !isCloudAvailable,
+  // Real ads are off until the server says yes; test ads need no leave
+  wall: !HAS_REAL_ADS,
+  opening: !HAS_REAL_ADS,
   isLoaded: false,
   load: async () => {
-    if (!isCloudAvailable) {
+    if (!HAS_REAL_ADS) {
       set({ isLoaded: true });
       return;
     }
