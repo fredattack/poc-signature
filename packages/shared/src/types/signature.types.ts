@@ -25,11 +25,10 @@ export enum SignatureStatus {
   PermanentlyDeleted = 'permanently_deleted',
 }
 
+/** Never the exact position: only what is shown. */
 export interface SignatureLocation {
   city: string;
   country: string;
-  latitude: number;
-  longitude: number;
 }
 
 export interface Signature {

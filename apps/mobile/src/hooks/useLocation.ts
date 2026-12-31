@@ -35,10 +35,10 @@ export const useLocation = (): UseLocationResult => {
 
         // Get current position
         const position = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
+          accuracy: Location.Accuracy.Low,
         });
 
-        // Reverse geocode to get city and country
+        // The exact position stays here: only the city and country are kept
         const [geocode] = await Location.reverseGeocodeAsync({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
@@ -53,8 +53,6 @@ export const useLocation = (): UseLocationResult => {
         const signatureLocation: SignatureLocation = {
           city: geocode.city ?? geocode.subregion ?? 'Unknown City',
           country: geocode.country ?? 'Unknown Country',
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
         };
 
         setLocation(signatureLocation);

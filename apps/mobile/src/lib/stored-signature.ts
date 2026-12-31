@@ -17,6 +17,13 @@ const mapPaths = (
   ...signature,
   signatureImagePath: map(signature.signatureImagePath),
   ...(signature.photoPath && { photoPath: map(signature.photoPath) }),
+  // Older versions also kept the exact position
+  ...(signature.location && {
+    location: {
+      city: signature.location.city,
+      country: signature.location.country,
+    },
+  }),
 });
 
 /** From the app to the storage. */

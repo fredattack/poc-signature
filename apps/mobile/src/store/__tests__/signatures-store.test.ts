@@ -6,6 +6,7 @@ import {
   SignatureStatus,
   SyncStatus,
 } from '@signature/shared/types';
+import { STORAGE_KEYS } from '@signature/shared/utils';
 import { useSignaturesStore } from '../signatures-store';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -45,6 +46,23 @@ describe('signatures store', () => {
 
     const [restored] = useSignaturesStore.getState().getActiveSignatures();
     expect(restored?.paths).toEqual(signature.paths);
+  });
+
+  it('forgets the exact position kept by an older version', async () => {
+    const place = { city: 'Liège', country: 'Belgique' };
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.SIGNATURES,
+      JSON.stringify([
+        {
+          ...signature,
+          location: { ...place, latitude: 50.6, longitude: 5.5 },
+        },
+      ])
+    );
+    await useSignaturesStore.getState().loadSignatures();
+
+    const [restored] = useSignaturesStore.getState().getActiveSignatures();
+    expect(restored?.location).toEqual(place);
   });
 
   it('hides a deleted signature', async () => {
