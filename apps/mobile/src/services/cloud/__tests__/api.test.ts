@@ -70,3 +70,15 @@ describe('session', () => {
     expect(onLost).not.toHaveBeenCalled();
   });
 });
+
+describe('isKnown', () => {
+  it('says whether the address has an account', async () => {
+    mockFetch.mockResolvedValueOnce(answer(200, { data: { known: true } }));
+    await expect(api.isKnown('a@b.test')).resolves.toBe(true);
+  });
+
+  it('says nothing when the server is older than the app', async () => {
+    mockFetch.mockResolvedValueOnce(answer(404));
+    await expect(api.isKnown('a@b.test')).resolves.toBeNull();
+  });
+});

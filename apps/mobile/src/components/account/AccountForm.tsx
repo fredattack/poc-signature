@@ -1,4 +1,4 @@
-// The e-mail side of the account: create, log in, or change the password
+// After the address: the password, to choose or to type, or a new one by e-mail
 
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -19,13 +19,18 @@ import {
 import { api } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
 
-type FormStep = 'mail' | 'forgotten' | 'code';
+export type FormStep = 'password' | 'forgotten' | 'code';
 
 interface AccountFormProps {
   /** The button to leave, for a screen held sideways. */
   exit: React.ReactNode;
   step: FormStep;
-  isNew: boolean;
+  email: string;
+  onEmail: (email: string) => void;
+  /** Whether the address has an account; null when the server cannot tell. */
+  isKnown: boolean | null;
+  /** The person came to open an account that exists. */
+  isLogin: boolean;
   onStep: (step: FormStep) => void;
   onDone: () => void;
 }
@@ -33,12 +38,15 @@ interface AccountFormProps {
 export const AccountForm = ({
   exit,
   step,
-  isNew,
+  email,
+  onEmail,
+  isKnown,
+  isLogin,
   onStep,
   onDone,
 }: AccountFormProps) => {
   const { width, bottom, isLying, pictureWidth, room } = useStage();
-  const [email, setEmail] = useState('');
+  const [isNew, setIsNew] = useState(!(isKnown ?? isLogin));
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [message, setMessage] = useState<{
@@ -51,7 +59,7 @@ export const AccountForm = ({
 
   /** What stops the form before asking the server. */
   const problem = (): TranslationKey | null => {
-    const isChoosing = step === 'code' || (step === 'mail' && isNew);
+    const isChoosing = step === 'code' || (step === 'password' && isNew);
     if (step === 'code' && !code.trim()) {
       return 'account.codeMissing';
     }
@@ -61,13 +69,13 @@ export const AccountForm = ({
     if (isChoosing && password.length < MIN_PASSWORD_LENGTH) {
       return 'account.passwordTooShort';
     }
-    return step === 'mail' && !password ? 'account.passwordMissing' : null;
+    return step === 'password' && !password ? 'account.passwordMissing' : null;
   };
 
   const send = async () => {
     const address = email.trim();
     switch (step) {
-      case 'mail': {
+      case 'password': {
         const { login, register } = useAccountStore.getState();
         await (isNew ? register : login)(address, password);
         onDone();
@@ -84,7 +92,8 @@ export const AccountForm = ({
         setPassword('');
         setCode('');
         setMessage({ key: 'account.passwordChanged', isError: false });
-        onStep('mail');
+        setIsNew(false);
+        onStep('password');
         break;
     }
   };
@@ -100,13 +109,22 @@ export const AccountForm = ({
     try {
       await send();
     } catch (error) {
-      refuse(accountErrorKey(error, REFUSED[isNew ? 'register' : step]));
+      const isRegistering = step === 'password' && isNew;
+      const key = accountErrorKey(
+        error,
+        REFUSED[isRegistering ? 'register' : step]
+      );
+      refuse(key);
+      if (key === 'account.emailTaken') {
+        setIsNew(false);
+      }
     } finally {
       setIsSending(false);
     }
   };
 
   const { lines, text, action } = pageOf(step, isNew);
+  const isPassword = step === 'password';
   const fieldProps = {
     autoCapitalize: 'none',
     autoCorrect: false,
@@ -119,7 +137,9 @@ export const AccountForm = ({
         size={42}
         lines={lines}
       />
-      <Text style={[styles.text, isLying && styles.textLying]}>{t(text)}</Text>
+      <Text style={[styles.text, isLying && styles.textLying]}>
+        {text ? t(text) : email.trim()}
+      </Text>
     </>
   );
   const form = (
@@ -152,15 +172,17 @@ export const AccountForm = ({
           autoComplete="one-time-code"
         />
       ) : (
-        <Field
-          {...fieldProps}
-          label={t('account.email')}
-          value={email}
-          onChangeText={setEmail}
-          autoComplete="email"
-          inputMode="email"
-          textContentType="username"
-        />
+        step === 'forgotten' && (
+          <Field
+            {...fieldProps}
+            label={t('account.email')}
+            value={email}
+            onChangeText={onEmail}
+            autoComplete="email"
+            inputMode="email"
+            textContentType="username"
+          />
+        )
       )}
       {step !== 'forgotten' && (
         <PasswordField
@@ -184,7 +206,16 @@ export const AccountForm = ({
         loading={isSending}
         disabled={isSending}
       />
-      {step === 'mail' && !isNew && (
+      {isPassword && isKnown === null && (
+        <TextLink
+          title={t(isNew ? 'account.hasAccount' : 'account.register')}
+          onPress={() => {
+            setMessage(null);
+            setIsNew(!isNew);
+          }}
+        />
+      )}
+      {isPassword && !isNew && (
         <TextLink
           title={t('account.forgotten')}
           onPress={() => {
@@ -202,8 +233,8 @@ export const AccountForm = ({
         sheet={palette.blanc}
         picture={
           <>
-            {texts}
             <Mascot size={Math.min(200, room - 170)} />
+            {texts}
           </>
         }
       >
@@ -217,11 +248,9 @@ export const AccountForm = ({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
+      <Mascot size={170} />
       {texts}
       <OutlinedCard style={styles.card}>{form}</OutlinedCard>
-      <View style={styles.mascot}>
-        <Mascot size={150} />
-      </View>
     </ScrollView>
   );
 };
@@ -229,7 +258,7 @@ export const AccountForm = ({
 /** What a refusal of the server means, for each form. */
 const REFUSED = {
   register: 'account.emailTaken',
-  mail: 'account.wrongCredentials',
+  password: 'account.wrongPassword',
   forgotten: 'account.invalidEmail',
   code: 'account.wrongCode',
 } as const;
@@ -239,7 +268,8 @@ const pageOf = (
   isNew: boolean
 ): {
   lines: string[];
-  text: TranslationKey;
+  /** The address itself, when there is nothing else to say. */
+  text?: TranslationKey;
   action: TranslationKey;
 } => {
   switch (step) {
@@ -258,13 +288,11 @@ const pageOf = (
     default:
       return isNew
         ? {
-            lines: [t('account.create')],
-            text: 'account.createText',
+            lines: [t('account.welcome')],
             action: 'account.register',
           }
         : {
             lines: [t('account.back')],
-            text: 'account.backFormText',
             action: 'account.login',
           };
   }
@@ -272,18 +300,14 @@ const pageOf = (
 
 const styles = StyleSheet.create({
   card: {
+    alignSelf: 'stretch',
     gap: 14,
   },
   content: {
+    alignItems: 'center',
     alignSelf: 'center',
     flexGrow: 1,
     paddingHorizontal: 24,
-  },
-  mascot: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'flex-end',
-    marginTop: 16,
   },
   message: {
     borderRadius: 14,

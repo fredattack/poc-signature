@@ -18,12 +18,13 @@ import {
   GUEST_KEEP_DAYS,
   HAS_PLUS_TRIAL,
   HAS_REAL_ADS,
+  SOCIAL_NAMES,
   SUPPORT_EMAIL,
   TERMS_URL,
 } from '@/constants/app';
 import { LANGUAGE_NAMES, t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
-import { isCloudAvailable } from '@/services/cloud/api';
+import { type Account, isCloudAvailable } from '@/services/cloud/api';
 import { useIsFree } from '@/lib/free-version';
 import { changeConsent, useConsentStore } from '@/services/ads/consent';
 import { useAccountStore } from '@/store/account-store';
@@ -88,7 +89,7 @@ const Settings = () => {
   );
   const card =
     isCloudAvailable &&
-    (account ? <AccountCard email={account.email} /> : <GuestCard />);
+    (account ? <AccountCard {...account} /> : <GuestCard />);
   const rows = (
     <>
       <View style={styles.rows}>
@@ -241,15 +242,19 @@ const SYNC_TEXTS = {
   failed: 'account.syncFailed',
 } as const;
 
-const AccountCard = ({ email }: { email: string | null }) => {
+const AccountCard = ({ email, provider }: Account) => {
   const syncState = useAccountStore((state) => state.syncState);
   const hasFailed = syncState === 'failed';
   return (
     <OutlinedCard style={styles.card}>
       <Text style={styles.cardTitle}>{t('account.title')}</Text>
-      <Text style={text.body} numberOfLines={1}>
-        {email ?? t('account.withTiktok')}
-      </Text>
+      {(email ?? provider) && (
+        <Text style={text.body} numberOfLines={1}>
+          {email ??
+            (provider &&
+              t('account.openedWith', { name: SOCIAL_NAMES[provider] }))}
+        </Text>
+      )}
       <View style={styles.sync} accessibilityLiveRegion="polite">
         <Icon
           name={hasFailed ? 'offline' : 'cloud-check'}
