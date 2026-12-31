@@ -60,6 +60,7 @@ export const de: Messages = {
     private: 'Es bleibt nur für dich, solange du es nicht teilst.',
     done: 'Signiert!',
     city: 'Lüttich',
+    seeWall: 'Meine Wand ansehen',
   },
   wall: {
     title: 'Deine Wand **voller Stars**',

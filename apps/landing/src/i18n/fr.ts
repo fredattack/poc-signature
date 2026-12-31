@@ -63,6 +63,7 @@ export const fr = {
     private: 'Tu le gardes rien que pour toi, tant que tu ne le partages pas.',
     done: 'C’est signé !',
     city: 'Liège',
+    seeWall: 'Voir mon mur',
   },
   wall: {
     title: 'Ton mur **de stars**',

@@ -60,6 +60,7 @@ export const nl: Messages = {
     private: 'Alleen jij ziet hem, zolang je hem niet deelt.',
     done: 'Gesigneerd!',
     city: 'Luik',
+    seeWall: 'Mijn muur bekijken',
   },
   wall: {
     title: 'Je muur **vol idolen**',

@@ -381,7 +381,7 @@ h3 {
 }
 
 .lp-signed-phone {
-  aspect-ratio: 390 / 560;
+  aspect-ratio: 390 / 640;
   overflow: hidden;
 }
 
@@ -408,8 +408,10 @@ h3 {
 }
 
 .lp-signed-sheet {
+  align-content: flex-start;
   bottom: -2%;
   display: flex;
+  flex-wrap: wrap;
   left: -1%;
   position: absolute;
   right: -1%;

@@ -60,6 +60,7 @@ export const es: Messages = {
     private: 'Es solo para ti mientras no lo compartas.',
     done: '¡Firmado!',
     city: 'Lieja',
+    seeWall: 'Ver mi muro',
   },
   wall: {
     title: 'Tu muro **de ídolos**',

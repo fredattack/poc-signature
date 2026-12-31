@@ -60,6 +60,7 @@ export const it: Messages = {
     private: 'Resta solo tuo, finché non lo condividi.',
     done: 'Firmato!',
     city: 'Liegi',
+    seeWall: 'Vedi il mio muro',
   },
   wall: {
     title: 'Il tuo muro **di idoli**',

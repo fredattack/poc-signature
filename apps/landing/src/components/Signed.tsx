@@ -93,6 +93,20 @@ export default function Signed() {
               <MapPin size={px(22)} weight="bold" aria-hidden="true" />
               {t.signed.city}
             </span>
+            <span
+              style={{
+                backgroundColor: palette.rose,
+                borderRadius: 999,
+                color: colors.text.onDark,
+                flexBasis: '100%',
+                fontSize: px(20),
+                fontWeight: 700,
+                lineHeight: px(60),
+                textAlign: 'center',
+              }}
+            >
+              {t.signed.seeWall}
+            </span>
           </div>
         </Phone>
       </div>

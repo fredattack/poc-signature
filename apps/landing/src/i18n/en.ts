@@ -60,6 +60,7 @@ export const en: Messages = {
     private: 'It stays yours alone until you share it.',
     done: 'It’s signed!',
     city: 'Liège',
+    seeWall: 'See my wall',
   },
   wall: {
     title: 'Your wall **of stars**',
