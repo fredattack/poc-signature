@@ -54,6 +54,13 @@ export const nl: Messages = {
       alt: 'De selfie met de paarse handtekening ‘Maya Bell’ en vier penkleuren',
     },
   },
+  signed: {
+    title: 'Hangt al op je muur',
+    lead: 'Zodra je idool heeft gesigneerd, wordt je selfie vanzelf bewaard. Noteer wie er signeerde en waar, en klaar.',
+    private: 'Alleen jij ziet hem, zolang je hem niet deelt.',
+    done: 'Gesigneerd!',
+    city: 'Luik',
+  },
   wall: {
     title: 'Je muur **vol idolen**',
     lead: 'Concert, stadion, conventie: elke ontmoeting krijgt er een plek, met naam en datum. En om iedereen jaloers te maken, deel je ze in je story.',
@@ -137,10 +144,10 @@ export const nl: Messages = {
       answer:
         'Ze blijven op je muur, ook als je niet betaalt. Voor meer komt er {app}+, per jaar of voor altijd. Geen maandformule.',
     },
-    publish: {
-      question: 'Mag ik mijn gesigneerde selfie publiceren?',
+    share: {
+      question: 'Mag ik mijn gesigneerde selfie delen?',
       answer:
-        'Ja, als je idool akkoord gaat: vraag het eerst. Door te publiceren bevestig je dat je toestemming hebt en ben je verantwoordelijk voor wat je publiceert.',
+        'Ja, als je idool akkoord gaat: vraag het eerst. Door hem te delen bevestig je dat je toestemming hebt en ben je verantwoordelijk voor wat je deelt.',
     },
     release: {
       question: 'Wanneer komt de app?',

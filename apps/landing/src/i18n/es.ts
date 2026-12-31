@@ -54,6 +54,13 @@ export const es: Messages = {
       alt: 'El selfie firmado «Maya Bell» en morado, con cuatro colores de rotulador',
     },
   },
+  signed: {
+    title: 'Ya está en tu muro',
+    lead: 'En cuanto tu ídolo firma, tu selfie se guarda solo. Anota quién firmó y dónde, y listo.',
+    private: 'Es solo para ti mientras no lo compartas.',
+    done: '¡Firmado!',
+    city: 'Lieja',
+  },
   wall: {
     title: 'Tu muro **de ídolos**',
     lead: 'Concierto, estadio, convención: cada encuentro tiene su sitio, con nombre y fecha. Y para dar envidia, compártelo en tu historia.',
@@ -136,10 +143,10 @@ export const es: Messages = {
       answer:
         'Se quedan en tu muro, aunque no pagues. Para añadir más habrá {app}+, al año o para siempre. Sin plan mensual.',
     },
-    publish: {
-      question: '¿Puedo publicar mi selfie firmado?',
+    share: {
+      question: '¿Puedo compartir mi selfie firmado?',
       answer:
-        'Sí, si tu ídolo está de acuerdo: pregúntale antes. Al publicar, confirmas que tienes su permiso y eres responsable de lo que publicas.',
+        'Sí, si tu ídolo está de acuerdo: pregúntale antes. Al compartirlo, confirmas que tienes su permiso y eres responsable de lo que compartes.',
     },
     release: {
       question: '¿Cuándo sale?',

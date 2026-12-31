@@ -365,6 +365,57 @@ h3 {
   text-align: center;
 }
 
+/* Once it is signed: the phone rises from the star wall */
+.lp-signed {
+  align-items: center;
+  display: grid;
+  gap: clamp(40px, 8vw, 112px);
+  grid-template-columns: minmax(0, 460px) minmax(260px, 340px);
+  justify-content: center;
+  padding-bottom: 0;
+  padding-top: 0;
+}
+
+.lp-signed-text .lp-lead {
+  margin: 24px 0 12px;
+}
+
+.lp-signed-phone {
+  aspect-ratio: 390 / 560;
+  overflow: hidden;
+}
+
+.lp-signed-title {
+  left: 0;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: 7.4%;
+  transform: rotate(-2deg);
+  white-space: nowrap;
+}
+
+.lp-signed-kept {
+  align-items: center;
+  border-radius: 999px;
+  display: flex;
+  font-weight: 700;
+  left: 50%;
+  position: absolute;
+  top: 48%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.lp-signed-sheet {
+  bottom: -2%;
+  display: flex;
+  left: -1%;
+  position: absolute;
+  right: -1%;
+  top: 54.5%;
+}
+
 /* Star wall */
 .lp-wall {
   overflow: hidden;
@@ -743,6 +794,7 @@ h3 {
   .lp-steps,
   .lp-plans,
   .lp-faq,
+  .lp-signed,
   .lp-wallpaper {
     grid-template-columns: 1fr;
   }
@@ -784,6 +836,15 @@ h3 {
 
   .lp-wall-photos li:nth-child(even) {
     top: 0;
+  }
+
+  .lp-signed-text {
+    text-align: center;
+  }
+
+  .lp-signed-phone {
+    margin: 0 auto;
+    width: min(100%, 300px);
   }
 
   .lp-wallpaper-phone {

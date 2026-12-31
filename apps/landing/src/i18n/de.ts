@@ -54,6 +54,13 @@ export const de: Messages = {
       alt: 'Das Selfie mit dem lila Autogramm „Maya Bell“ und vier Stiftfarben',
     },
   },
+  signed: {
+    title: 'Hängt schon an deiner Wand',
+    lead: 'Sobald dein Star signiert hat, wird dein Selfie von selbst gespeichert. Notier, wer signiert hat und wo, und fertig.',
+    private: 'Es bleibt nur für dich, solange du es nicht teilst.',
+    done: 'Signiert!',
+    city: 'Lüttich',
+  },
   wall: {
     title: 'Deine Wand **voller Stars**',
     lead: 'Konzert, Stadion, Convention: Jede Begegnung bekommt ihren Platz, mit Name und Datum. Und um alle neidisch zu machen, teilst du sie in deiner Story.',
@@ -137,10 +144,10 @@ export const de: Messages = {
       answer:
         'Sie bleiben an deiner Wand, auch wenn du nichts zahlst. Für mehr gibt es dann {app}+, pro Jahr oder für immer. Kein Monatsabo.',
     },
-    publish: {
-      question: 'Darf ich mein signiertes Selfie veröffentlichen?',
+    share: {
+      question: 'Darf ich mein signiertes Selfie teilen?',
       answer:
-        'Ja, wenn dein Star einverstanden ist: Frag vorher. Mit dem Veröffentlichen bestätigst du, dass du die Erlaubnis hast, und bist für deine Veröffentlichung verantwortlich.',
+        'Ja, wenn dein Star einverstanden ist: Frag vorher. Mit dem Teilen bestätigst du, dass du die Erlaubnis hast, und bist für das verantwortlich, was du teilst.',
     },
     release: {
       question: 'Wann kommt die App?',

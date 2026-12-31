@@ -54,6 +54,13 @@ export const en: Messages = {
       alt: 'The selfie signed “Maya Bell” in purple, with four pen colors',
     },
   },
+  signed: {
+    title: 'Already on your wall',
+    lead: 'As soon as your star has signed, your selfie is kept for you. Note who signed and where, and you’re done.',
+    private: 'It stays yours alone until you share it.',
+    done: 'It’s signed!',
+    city: 'Liège',
+  },
   wall: {
     title: 'Your wall **of stars**',
     lead: 'Concert, stadium, convention: every encounter has its place, with a name and a date. And to make your friends jealous, share it in your story.',
@@ -137,10 +144,10 @@ export const en: Messages = {
       answer:
         'They stay on your wall, even if you don’t pay. To add more, there will be {app}+, yearly or lifetime. No monthly plan.',
     },
-    publish: {
-      question: 'Can I post my signed selfie?',
+    share: {
+      question: 'Can I share my signed selfie?',
       answer:
-        'Yes, if your star agrees: ask first. By posting, you confirm that you have their permission and you are responsible for what you post.',
+        'Yes, if your star agrees: ask first. By sharing it, you confirm that you have their permission and you are responsible for what you share.',
     },
     release: {
       question: 'When is it coming?',

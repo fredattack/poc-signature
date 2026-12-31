@@ -56,6 +56,14 @@ export const fr = {
       alt: 'Le selfie signé « Maya Bell » en violet, avec quatre couleurs de stylo',
     },
   },
+  /** Once the star has signed. */
+  signed: {
+    title: 'Déjà sur ton mur',
+    lead: 'Dès que ta star a signé, ton selfie se range tout seul. Note qui a signé et où, et c’est fini.',
+    private: 'Tu le gardes rien que pour toi, tant que tu ne le partages pas.',
+    done: 'C’est signé !',
+    city: 'Liège',
+  },
   wall: {
     title: 'Ton mur **de stars**',
     lead: 'Concert, stade, convention : chaque rencontre y trouve sa place, avec son nom et sa date. Et pour faire des jaloux, tu la partages en story.',
@@ -139,10 +147,10 @@ export const fr = {
       answer:
         'Ils restent sur ton mur, même sans payer. Pour en ajouter d’autres, il y aura {app}+, par an ou à vie. Pas de formule au mois.',
     },
-    publish: {
-      question: 'Je peux publier mon selfie signé ?',
+    share: {
+      question: 'Je peux partager mon selfie signé ?',
       answer:
-        'Oui, si ta star est d’accord : demande-lui avant. En publiant, tu certifies avoir son accord et tu es responsable de ce que tu publies.',
+        'Oui, si ta star est d’accord : demande-lui avant. En le partageant, tu certifies avoir son accord et tu es responsable de ce que tu partages.',
     },
     release: {
       question: 'C’est pour quand ?',
