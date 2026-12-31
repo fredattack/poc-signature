@@ -1,4 +1,4 @@
-// The only ad of the app, at the bottom of the wall, with its way out
+// The ad at the bottom of the wall, with its way out
 
 import React, { useCallback } from 'react';
 import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
@@ -8,6 +8,7 @@ import { TextLink } from '@/components/design/Buttons';
 import { Text, View } from '@/components/design/native';
 import { t } from '@/i18n';
 import { useHasAd, useIsFree } from '@/lib/free-version';
+import { useAdSwitchStore } from '@/store/ad-switch-store';
 import { useFreeStore } from '@/store/free-store';
 
 /** Size of a standard banner. */
@@ -19,7 +20,8 @@ export const AdSlot = ({ style }: { style?: StyleProp<ViewStyle> }) => {
   const isFree = useIsFree();
   const hasAd = useHasAd();
   const { isAdAllowed, isLoaded } = useFreeStore();
-  const isAsking = isFree && isLoaded && isAdAllowed === null;
+  const isAnyOn = useAdSwitchStore(({ wall, opening }) => wall || opening);
+  const isAsking = isFree && isAnyOn && isLoaded && isAdAllowed === null;
 
   // Asked in front of the wall, and before any ad
   useFocusEffect(

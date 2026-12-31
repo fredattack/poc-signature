@@ -6,8 +6,10 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { ScreenTracker } from '@/components/analytics/ScreenTracker';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
+import { HAS_FREE_VERSION } from '@/constants/app';
 import { fileSystem } from '@/services/storage/file-system';
 import { useCloudSync } from '@/hooks/useCloudSync';
+import { useAdSwitchStore } from '@/store/ad-switch-store';
 import { useFreeStore } from '@/store/free-store';
 import { useLanguageStore } from '@/store/language-store';
 import { useOnboardingStore } from '@/store/onboarding-store';
@@ -33,6 +35,7 @@ const NO_SWIPE = [
   'account',
   'plus',
   'ad-choice',
+  'opening-ad',
 ];
 
 function RootLayoutContent() {
@@ -76,6 +79,9 @@ export default function RootLayout() {
     void useOnboardingStore.getState().load();
     void usePlusStore.getState().load();
     void useFreeStore.getState().load();
+    if (HAS_FREE_VERSION) {
+      void useAdSwitchStore.getState().load();
+    }
   }, []);
 
   useCloudSync();

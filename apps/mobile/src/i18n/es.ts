@@ -178,11 +178,13 @@ export const es: Dictionary = {
   ads: {
     label: 'Publicidad',
     sample: 'Aquí, un pequeño anuncio',
+    openingSample: 'Aquí, un anuncio a página completa',
+    goOn: 'Continuar a la app',
     remove: 'Quitar la publicidad',
     title: 'Dos palabras sobre la publicidad',
-    text: 'signIdol es gratis gracias a un solo anuncio pequeño, al final de tu muro. Para mostrarlo y contarlo hacen falta datos técnicos de tu teléfono. ¿Estás de acuerdo?',
+    text: 'signIdol es gratis gracias a la publicidad, en tu muro y a veces al abrir la app. Para mostrarla necesitamos tu consentimiento para usar datos técnicos de tu teléfono.',
     private:
-      'Nunca se elige según tu edad, tus gustos o tus ídolos. Tus selfies y tus firmas nunca se transmiten.',
+      'Nunca se elige según tu perfil. Tus selfies, tus firmas y los nombres de tus ídolos nunca se transmiten.',
     accept: 'Acepto',
     refuse: 'No acepto',
     later:

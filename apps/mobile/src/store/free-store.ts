@@ -13,6 +13,8 @@ interface Answers {
   isAdAllowed: boolean | null;
   /** signIdol+ was offered once, when the wall got full. */
   isPlusOffered: boolean;
+  /** When the ad in full page was last shown, in milliseconds. */
+  openingAdAt: number | null;
 }
 
 interface FreeState extends Answers {
@@ -20,18 +22,23 @@ interface FreeState extends Answers {
   load: () => Promise<void>;
   allowAd: (isAdAllowed: boolean) => void;
   markPlusOffered: () => void;
+  markOpeningAd: (at: number) => void;
 }
 
 export const useFreeStore = create<FreeState>((set, get) => {
   const save = (changes: Partial<Answers>) => {
-    const { isAdAllowed, isPlusOffered } = { ...get(), ...changes };
+    const { isAdAllowed, isPlusOffered, openingAdAt } = {
+      ...get(),
+      ...changes,
+    };
     set(changes);
-    void asyncStorage.set(KEY, { isAdAllowed, isPlusOffered });
+    void asyncStorage.set(KEY, { isAdAllowed, isPlusOffered, openingAdAt });
   };
 
   return {
     isAdAllowed: null,
     isPlusOffered: false,
+    openingAdAt: null,
     isLoaded: false,
     load: async () =>
       set({
@@ -40,5 +47,6 @@ export const useFreeStore = create<FreeState>((set, get) => {
       }),
     allowAd: (isAdAllowed) => save({ isAdAllowed }),
     markPlusOffered: () => save({ isPlusOffered: true }),
+    markOpeningAd: (openingAdAt) => save({ openingAdAt }),
   };
 });

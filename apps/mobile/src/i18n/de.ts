@@ -179,11 +179,13 @@ export const de: Dictionary = {
   ads: {
     label: 'Werbung',
     sample: 'Hier steht eine kleine Werbung',
+    openingSample: 'Hier steht eine ganzseitige Werbung',
+    goOn: 'Weiter zur App',
     remove: 'Werbung entfernen',
     title: 'Kurz zur Werbung',
-    text: 'signIdol ist kostenlos dank einer einzigen kleinen Anzeige unten an deiner Wand. Um sie zu zeigen und zu zählen, braucht es technische Daten deines Handys. Bist du einverstanden?',
+    text: 'signIdol ist kostenlos dank Werbung, an deiner Wand und manchmal beim Öffnen. Um sie zu zeigen, brauchen wir deine Einwilligung, technische Daten deines Handys zu nutzen.',
     private:
-      'Sie wird nie nach deinem Alter, deinem Geschmack oder deinen Stars ausgewählt. Deine Selfies und Autogramme werden nie weitergegeben.',
+      'Sie wird nie nach deinem Profil ausgewählt. Deine Selfies, deine Autogramme und die Namen deiner Stars werden nie weitergegeben.',
     accept: 'Ich stimme zu',
     refuse: 'Ich lehne ab',
     later:

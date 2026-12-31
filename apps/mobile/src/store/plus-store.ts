@@ -9,16 +9,19 @@ const KEY = 'plus-trial';
 
 interface PlusState {
   isPlus: boolean;
+  isLoaded: boolean;
   load: () => Promise<void>;
   setTrial: (isOn: boolean) => void;
 }
 
 export const usePlusStore = create<PlusState>((set) => ({
   isPlus: false,
+  isLoaded: false,
   load: async () => {
     if (HAS_PLUS_TRIAL) {
       set({ isPlus: (await asyncStorage.get<boolean>(KEY)) ?? false });
     }
+    set({ isLoaded: true });
   },
   setTrial: (isOn) => {
     if (HAS_PLUS_TRIAL) {

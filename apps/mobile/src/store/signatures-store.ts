@@ -26,6 +26,8 @@ import { STORAGE_KEYS } from '@signature/shared/utils';
 interface SignaturesState {
   signatures: Signature[];
   isLoading: boolean;
+  /** Read once from the phone, whatever came out of it. */
+  isLoaded: boolean;
   error: string | null;
 
   // Actions
@@ -91,6 +93,7 @@ const deleteFiles = async (signature: Signature): Promise<void> => {
 export const useSignaturesStore = create<SignaturesState>((set, get) => ({
   signatures: [],
   isLoading: false,
+  isLoaded: false,
   error: null,
 
   loadSignatures: async () => {
@@ -108,9 +111,13 @@ export const useSignaturesStore = create<SignaturesState>((set, get) => ({
         (sig) => sig.status !== SignatureStatus.PermanentlyDeleted
       );
 
-      set({ signatures: activeSignatures, isLoading: false });
+      set({ signatures: activeSignatures, isLoading: false, isLoaded: true });
     } catch (error) {
-      set({ error: 'Failed to load signatures', isLoading: false });
+      set({
+        error: 'Failed to load signatures',
+        isLoading: false,
+        isLoaded: true,
+      });
       console.error('Load signatures error:', error);
     }
   },

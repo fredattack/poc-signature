@@ -166,6 +166,12 @@ export const api = {
     return session !== null;
   },
 
+  /** Asked without an account: which ads may be shown. */
+  async adSwitches(): Promise<{ wall?: unknown; opening?: unknown }> {
+    const { data } = await read<{ data: object }>(await send('/ads', {}));
+    return data;
+  },
+
   login: (email: string, password: string) =>
     openSession('/auth/login', { email, password }),
 
