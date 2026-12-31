@@ -6,32 +6,66 @@ import { Image, Pressable, Text, View } from '@/components/design/native';
 import { useRouter } from 'expo-router';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton } from '@/components/design/Buttons';
-import { useBarSpace } from '@/components/design/FloatingBar';
+import { useBarSpace, useSideBar } from '@/components/design/FloatingBar';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t } from '@/i18n';
 import { useStart } from '@/lib/navigation';
 import { useActiveSignatures } from '@/store/signatures-store';
 
 const RECENT = 4;
+const RECENT_LYING = 3;
+const BUZZER = { width: 314, height: 412 };
 const PRESS_TIME = 220;
 
 export default function HomeScreen() {
+  const side = useSideBar();
   return (
-    <Screen background="yellow" center={0.56}>
+    <Screen background="yellow" center={0.56} side={side}>
       <Home />
     </Screen>
   );
 }
 
 const Home = () => {
-  const { width, top } = useStage();
+  const { width, top, isLying, textWidth, room } = useStage();
   const { height: barSpace } = useBarSpace();
   const start = useStart();
   const signatures = useActiveSignatures();
   const isEmpty = signatures.length === 0;
+
+  const blank = (
+    <PillButton
+      title={t('home.withoutPhoto')}
+      onPress={() => start('blank')}
+      variant="small"
+      icon="signature"
+      style={styles.blank}
+    />
+  );
+  if (isLying) {
+    return (
+      <SideBySide
+        picture={
+          <Buzzer
+            onPress={() => start('star')}
+            scale={Math.min(1, room / BUZZER.height)}
+          />
+        }
+      >
+        <OutlinedText
+          width={textWidth}
+          lines={
+            isEmpty ? [t('home.first1'), t('home.first2')] : [t('home.title')]
+          }
+        />
+        {!isEmpty && <Recent count={RECENT_LYING} />}
+        {blank}
+      </SideBySide>
+    );
+  }
 
   return (
     <View
@@ -55,21 +89,15 @@ const Home = () => {
       <View style={styles.middle}>
         <Buzzer onPress={() => start('star')} />
       </View>
-      <PillButton
-        title={t('home.withoutPhoto')}
-        onPress={() => start('blank')}
-        variant="small"
-        icon="signature"
-        style={styles.blank}
-      />
+      {blank}
     </View>
   );
 };
 
 /** The latest autographs, in round frames. */
-const Recent = () => {
+const Recent = ({ count = RECENT }: { count?: number }) => {
   const router = useRouter();
-  const recent = useActiveSignatures().slice(0, RECENT);
+  const recent = useActiveSignatures().slice(0, count);
   return (
     <View
       style={[
@@ -109,7 +137,13 @@ const Recent = () => {
 };
 
 /** The button goes down under the finger, then the camera opens. */
-const Buzzer = ({ onPress }: { onPress: () => void }) => {
+const Buzzer = ({
+  onPress,
+  scale = 1,
+}: {
+  onPress: () => void;
+  scale?: number;
+}) => {
   const haptics = useHaptics();
   const [isDown, setIsDown] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -129,26 +163,30 @@ const Buzzer = ({ onPress }: { onPress: () => void }) => {
 
   const drop = { transform: [{ translateY: isDown ? 20 : 0 }] };
   return (
-    <View style={styles.buzzer}>
-      <View style={styles.base} />
-      <View style={styles.side} />
-      <Pressable
-        onPress={press}
-        style={[styles.top, drop]}
-        accessibilityRole="button"
-        accessibilityLabel={`${t('home.selfie')} ${t('home.press')}`}
-      >
-        <OutlinedText
-          width={250}
-          size={64}
-          lines={[t('home.selfie')]}
-          tilt={0}
-          isHeader={false}
-        />
-        <Text style={styles.press}>{t('home.press')}</Text>
-      </Pressable>
-      <View style={[styles.mascot, drop]} pointerEvents="none">
-        <Mascot size={176} />
+    <View
+      style={{ height: BUZZER.height * scale, width: BUZZER.width * scale }}
+    >
+      <View style={[styles.buzzer, { transform: [{ scale }] }]}>
+        <View style={styles.base} />
+        <View style={styles.side} />
+        <Pressable
+          onPress={press}
+          style={[styles.top, drop]}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('home.selfie')} ${t('home.press')}`}
+        >
+          <OutlinedText
+            width={250}
+            size={64}
+            lines={[t('home.selfie')]}
+            tilt={0}
+            isHeader={false}
+          />
+          <Text style={styles.press}>{t('home.press')}</Text>
+        </Pressable>
+        <View style={[styles.mascot, drop]} pointerEvents="none">
+          <Mascot size={176} />
+        </View>
       </View>
     </View>
   );
@@ -174,9 +212,9 @@ const styles = StyleSheet.create({
     width: 84,
   },
   buzzer: {
+    ...BUZZER,
     alignItems: 'center',
-    height: 412,
-    width: 314,
+    transformOrigin: 'top left',
   },
   firstTitle: {
     marginTop: 8,

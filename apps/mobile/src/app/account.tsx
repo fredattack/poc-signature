@@ -11,7 +11,7 @@ import { Mascot } from '@/components/design/Mascot';
 import { useNotice } from '@/components/design/Notice';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { OutlinedCard, TopBar } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { SOCIAL_LOGINS } from '@/constants/app';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
@@ -153,34 +153,65 @@ const Choice = ({
   onSwitch: () => void;
   onMail: () => void;
 }) => {
-  const { width, bottom } = useStage();
+  const { width, bottom, isLying, textWidth } = useStage();
   const { show, notice } = useNotice();
   const pitch = usePitch(isNew, reason, isBlank);
+  const texts = (
+    <>
+      <OutlinedText
+        width={isLying ? textWidth : width - 48}
+        size={isLying ? 36 : 42}
+        lines={pitch.lines}
+      />
+      <Text style={styles.pitch}>{pitch.text}</Text>
+    </>
+  );
+  const card = (
+    <OutlinedCard style={styles.card}>
+      {SOCIAL_LOGINS.map((name) => (
+        <PillButton
+          key={name}
+          title={t(`account.${name}`)}
+          icon={LOGOS[name]}
+          variant="white"
+          onPress={() => show(t('account.socialSoon'))}
+        />
+      ))}
+      <TextLink title={t('account.useEmail')} onPress={onMail} />
+      <View style={styles.line} />
+      <TextLink
+        title={t(isNew ? 'account.hasAccount' : 'account.register')}
+        onPress={onSwitch}
+      />
+      {isNew && <Text style={styles.rules}>{t('account.rules')}</Text>}
+    </OutlinedCard>
+  );
+  if (isLying) {
+    return (
+      <>
+        <SideBySide
+          top={0}
+          isPictureFirst
+          picture={
+            <>
+              {texts}
+              <Mascot size={110} />
+            </>
+          }
+        >
+          {card}
+        </SideBySide>
+        {notice}
+      </>
+    );
+  }
   return (
     <View style={[styles.choice, { paddingBottom: bottom - 8 }]}>
-      <OutlinedText width={width - 48} size={42} lines={pitch.lines} />
-      <Text style={styles.pitch}>{pitch.text}</Text>
+      {texts}
       <View style={styles.mascot}>
         <Mascot size={isNew ? 176 : 230} />
       </View>
-      <OutlinedCard style={styles.card}>
-        {SOCIAL_LOGINS.map((name) => (
-          <PillButton
-            key={name}
-            title={t(`account.${name}`)}
-            icon={LOGOS[name]}
-            variant="white"
-            onPress={() => show(t('account.socialSoon'))}
-          />
-        ))}
-        <TextLink title={t('account.useEmail')} onPress={onMail} />
-        <View style={styles.line} />
-        <TextLink
-          title={t(isNew ? 'account.hasAccount' : 'account.register')}
-          onPress={onSwitch}
-        />
-        {isNew && <Text style={styles.rules}>{t('account.rules')}</Text>}
-      </OutlinedCard>
+      {card}
       {notice}
     </View>
   );

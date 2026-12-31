@@ -16,6 +16,12 @@ export const BLANK_CANVAS: CanvasSize = {
   height: (CANVAS_UNITS * 4) / 3,
 };
 
+/** The same page, for a phone held sideways. */
+export const LYING_CANVAS: CanvasSize = {
+  width: CANVAS_UNITS,
+  height: (CANVAS_UNITS * 3) / 4,
+};
+
 const STROKE_RATIO = 0.0146;
 const HALO_RATIO = 0.032;
 export const HALO_OPACITY = 0.8;
@@ -53,6 +59,20 @@ export const fitInside = (content: CanvasSize, box: CanvasSize): CanvasSize => {
   );
   return { width: content.width * scale, height: content.height * scale };
 };
+
+/** A picture taller than 3 by 4 may go a little above it. */
+const TALLEST = 1.5;
+
+/** Size of an autograph in a frame made for a 3 by 4 picture of this width. */
+export const pictureSize = (
+  { canvasSize = BLANK_CANVAS }: { canvasSize?: CanvasSize },
+  width: number,
+  maxHeight = Infinity
+): CanvasSize =>
+  fitInside(canvasSize, {
+    width,
+    height: Math.min(width * TALLEST, maxHeight),
+  });
 
 /**
  * SVG path through the points, curved: each point is the control point of a

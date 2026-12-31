@@ -7,6 +7,7 @@ import { fonts } from '@signature/ui/theme';
 import { Backdrop } from '@/components/design/Backdrop';
 import { Polaroid } from '@/components/design/Pieces';
 import type { WallpaperStyle } from '@/constants/wallpapers';
+import { pictureSize } from '@/lib/strokes';
 import { formatDate } from '@/i18n';
 
 /** The drawing is made for this size, then enlarged to the real screen. */
@@ -31,12 +32,18 @@ export const Wallpaper = ({
   showDate,
 }: WallpaperProps) => {
   const unit = Math.min(width / DESIGN_WIDTH, height / DESIGN_HEIGHT);
+  const size = pictureSize(signature, 124 * unit);
   return (
     <View style={[styles.wallpaper, { height, width }]}>
       <Backdrop name={background} center={0.52} width={width} height={height} />
       {/* The clock takes the top of the lock screen */}
       <View style={[styles.content, { gap: 14 * unit, top: height * 0.3 }]}>
-        <Polaroid imageWidth={124 * unit} frame={8 * unit} tilt={-4}>
+        <Polaroid
+          imageWidth={size.width}
+          imageHeight={size.height}
+          frame={8 * unit}
+          tilt={-4}
+        >
           <Image
             source={{ uri: signature.signatureImagePath }}
             style={StyleSheet.absoluteFill}

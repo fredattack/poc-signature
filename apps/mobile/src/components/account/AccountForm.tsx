@@ -8,7 +8,7 @@ import { Field, PasswordField } from '@/components/design/Field';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { OutlinedCard } from '@/components/design/Pieces';
-import { useStage } from '@/components/design/Screen';
+import { COLUMN, useStage } from '@/components/design/Screen';
 import { t, type TranslationKey } from '@/i18n';
 import {
   accountErrorKey,
@@ -33,7 +33,8 @@ export const AccountForm = ({
   onStep,
   onDone,
 }: AccountFormProps) => {
-  const { width, bottom } = useStage();
+  const { width: stageWidth, bottom } = useStage();
+  const width = Math.min(stageWidth, COLUMN);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -110,7 +111,7 @@ export const AccountForm = ({
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: bottom }]}
+      contentContainerStyle={[styles.content, { paddingBottom: bottom, width }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
@@ -243,6 +244,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   content: {
+    alignSelf: 'center',
     flexGrow: 1,
     paddingHorizontal: 24,
   },

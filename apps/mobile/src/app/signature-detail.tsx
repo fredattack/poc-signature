@@ -9,8 +9,13 @@ import { fonts, palette } from '@signature/ui/theme';
 import { RoundButton, TextLink } from '@/components/design/Buttons';
 import { Dialog } from '@/components/design/Dialog';
 import { useNotice } from '@/components/design/Notice';
-import { Polaroid, Segments, TopBar } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import {
+  Polaroid,
+  polaroidRoom,
+  Segments,
+  TopBar,
+} from '@/components/design/Pieces';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { Autograph } from '@/components/signature/Autograph';
 import { Inks } from '@/components/signature/Inks';
@@ -24,6 +29,7 @@ import {
   renderSignature,
 } from '@/services/export/signature-image';
 import { fileSystem } from '@/services/storage/file-system';
+import { pictureSize } from '@/lib/strokes';
 import { useSignaturesStore } from '@/store/signatures-store';
 
 export default function SignatureDetailScreen() {
@@ -56,7 +62,7 @@ const NotFound = () => {
 
 const Detail = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
-  const { bottom } = useStage();
+  const { bottom, isLying, textWidth, room } = useStage();
   const { trackSignatureEvent } = useAnalytics();
   const { show, notice } = useNotice();
   const { task, share, save, photosDialog } = useImageExport(show);
@@ -116,96 +122,109 @@ const Detail = ({ signature }: { signature: Signature }) => {
     .filter(Boolean)
     .join(', ');
 
-  return (
-    <View style={styles.page}>
-      <TopBar>
-        <RoundButton
-          icon="chevron-left"
-          label={t('common.back')}
-          onPress={() => router.back()}
+  const size = pictureSize(
+    signature,
+    isLying ? textWidth - 110 : 236,
+    isLying ? polaroidRoom(room) : undefined
+  );
+  const bar = (
+    <TopBar>
+      <RoundButton
+        icon="chevron-left"
+        label={t('common.back')}
+        onPress={() => router.back()}
+      />
+      <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>
+        {signature.celebrityName || t('common.unnamed')}
+      </Text>
+      <RoundButton
+        icon="pencil"
+        label={t('detail.edit')}
+        onPress={() =>
+          router.push({
+            pathname: '/who',
+            params: { mode: 'edit', signatureId: signature.id },
+          })
+        }
+      />
+    </TopBar>
+  );
+  const picture = (
+    <View style={styles.stage}>
+      <Polaroid imageWidth={size.width} imageHeight={size.height} tilt={-3}>
+        <Autograph drawing={signature} variant={variant} size={size} />
+      </Polaroid>
+      {hasStrokes && variant !== 'photo' && (
+        <Inks
+          value={signature.signatureColor}
+          onChange={(ink) => void changeInk(ink)}
+          disabled={isBusy}
+          isColumn
         />
-        <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>
-          {signature.celebrityName || t('common.unnamed')}
-        </Text>
-        <RoundButton
-          icon="pencil"
-          label={t('detail.edit')}
+      )}
+    </View>
+  );
+  const sheet = (
+    <View
+      style={[
+        styles.sheet,
+        isLying ? styles.sheetLying : { paddingBottom: bottom - 10 },
+      ]}
+    >
+      {signature.photoPath && hasStrokes && (
+        <Segments
+          options={variantOptions()}
+          value={variant}
+          onChange={setVariant}
+          background={palette.sauge100}
+        />
+      )}
+      <View style={styles.tiles}>
+        <Tile
+          icon="export"
+          title={t('detail.share')}
+          disabled={isBusy}
+          onPress={() =>
+            variant === 'signed'
+              ? router.push({
+                  pathname: '/share',
+                  params: { origin: 'detail', signatureId: signature.id },
+                })
+              : void share(makeImage)
+          }
+        />
+        <Tile
+          icon="phone"
+          title={t('detail.wallpaper')}
+          disabled={isBusy}
           onPress={() =>
             router.push({
-              pathname: '/who',
-              params: { mode: 'edit', signatureId: signature.id },
+              pathname: '/wallpaper-editor',
+              params: { signatureId: signature.id },
             })
           }
         />
-      </TopBar>
-
-      <View style={styles.stage}>
-        <Polaroid imageWidth={236} tilt={-3}>
-          <Autograph drawing={signature} variant={variant} width={236} />
-        </Polaroid>
-        {hasStrokes && variant !== 'photo' && (
-          <Inks
-            value={signature.signatureColor}
-            onChange={(ink) => void changeInk(ink)}
-            disabled={isBusy}
-            isColumn
-          />
-        )}
+        <Tile
+          icon="download"
+          title={t('detail.save')}
+          disabled={isBusy}
+          onPress={() => void save(makeImage)}
+        />
       </View>
-
-      <View style={[styles.sheet, { paddingBottom: bottom - 10 }]}>
-        {signature.photoPath && hasStrokes && (
-          <Segments
-            options={variantOptions()}
-            value={variant}
-            onChange={setVariant}
-            background={palette.sauge100}
-          />
-        )}
-        <View style={styles.tiles}>
-          <Tile
-            icon="export"
-            title={t('detail.share')}
-            disabled={isBusy}
-            onPress={() =>
-              variant === 'signed'
-                ? router.push({
-                    pathname: '/share',
-                    params: { origin: 'detail', signatureId: signature.id },
-                  })
-                : void share(makeImage)
-            }
-          />
-          <Tile
-            icon="phone"
-            title={t('detail.wallpaper')}
-            disabled={isBusy}
-            onPress={() =>
-              router.push({
-                pathname: '/wallpaper-editor',
-                params: { signatureId: signature.id },
-              })
-            }
-          />
-          <Tile
-            icon="download"
-            title={t('detail.save')}
-            disabled={isBusy}
-            onPress={() => void save(makeImage)}
-          />
-        </View>
-        <View style={styles.foot}>
-          <Text style={[text.body, styles.place]} numberOfLines={2}>
-            {place}
-          </Text>
-          <TextLink
-            title={t('common.delete')}
-            color={palette.brique}
-            onPress={() => setIsDeleting(true)}
-          />
-        </View>
+      <View style={styles.foot}>
+        <Text style={[text.body, styles.place]} numberOfLines={2}>
+          {place}
+        </Text>
+        <TextLink
+          title={t('common.delete')}
+          color={palette.brique}
+          onPress={() => setIsDeleting(true)}
+        />
       </View>
-
+    </View>
+  );
+  const over = (
+    <>
       {notice}
       {photosDialog}
       <Dialog
@@ -218,6 +237,25 @@ const Detail = ({ signature }: { signature: Signature }) => {
         onLeave={takeDown}
         onClose={() => setIsDeleting(false)}
       />
+    </>
+  );
+  if (isLying) {
+    return (
+      <>
+        <SideBySide bar={bar} picture={picture}>
+          {sheet}
+        </SideBySide>
+        {over}
+      </>
+    );
+  }
+
+  return (
+    <View style={styles.page}>
+      {bar}
+      {picture}
+      {sheet}
+      {over}
     </View>
   );
 };
@@ -282,6 +320,13 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: 24,
     paddingTop: 22,
+  },
+  sheetLying: {
+    borderRadius: 28,
+    marginHorizontal: 12,
+    paddingBottom: 10,
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
   stage: {
     alignItems: 'center',

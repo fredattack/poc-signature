@@ -9,14 +9,20 @@ import Svg, { Polygon } from 'react-native-svg';
 import type { Signature } from '@signature/shared/types';
 import { palette } from '@signature/ui/theme';
 import { PillButton } from '@/components/design/Buttons';
-import { useBarSpace } from '@/components/design/FloatingBar';
+import { useBarSpace, useSideBar } from '@/components/design/FloatingBar';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
-import { Polaroid, Sticker } from '@/components/design/Pieces';
-import { Column, Screen, useStage } from '@/components/design/Screen';
+import { Polaroid, polaroidRoom, Sticker } from '@/components/design/Pieces';
+import {
+  Column,
+  Screen,
+  SideBySide,
+  useStage,
+} from '@/components/design/Screen';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { useStart } from '@/lib/navigation';
+import { pictureSize } from '@/lib/strokes';
 import { useActiveSignatures } from '@/store/signatures-store';
 
 /** Place of the four pictures of a group; the next group does the same. */
@@ -30,8 +36,9 @@ const SPOTS = [
 const PLACE_WIDTH = 195;
 
 export default function GalleryScreen() {
+  const side = useSideBar();
   return (
-    <Screen background="night" isWide>
+    <Screen background="night" isWide side={side}>
       <Spotlights />
       <Wall />
     </Screen>
@@ -79,10 +86,18 @@ const Spotlights = () => (
   </Svg>
 );
 
-const Header = ({ onShare }: { onShare: () => void }) => {
+const Header = ({
+  onShare,
+  isStacked = false,
+}: {
+  onShare: () => void;
+  isStacked?: boolean;
+}) => {
   const { top } = useStage();
   return (
-    <View style={[styles.header, { paddingTop: top }]}>
+    <View
+      style={[styles.header, isStacked ? styles.stacked : { paddingTop: top }]}
+    >
       <OutlinedText
         width={226}
         size={44}
@@ -107,17 +122,20 @@ const Header = ({ onShare }: { onShare: () => void }) => {
 const Taped = ({
   signature,
   width,
+  maxHeight,
   tilt,
   tape,
   style,
 }: {
   signature: Signature;
   width: number;
+  maxHeight?: number;
   tilt: number;
   tape: string;
   style?: StyleProp<ViewStyle>;
 }) => {
   const router = useRouter();
+  const size = pictureSize(signature, width, maxHeight);
   return (
     <Pressable
       onPress={() =>
@@ -132,7 +150,13 @@ const Taped = ({
       })}
       style={style}
     >
-      <Polaroid imageWidth={width} frame={8} tilt={tilt} tape={tape}>
+      <Polaroid
+        imageWidth={size.width}
+        imageHeight={size.height}
+        frame={8}
+        tilt={tilt}
+        tape={tape}
+      >
         <Image
           source={{ uri: signature.signatureImagePath }}
           style={StyleSheet.absoluteFill}
@@ -146,9 +170,9 @@ const Taped = ({
 const FullWall = ({ signatures }: { signatures: Signature[] }) => {
   const router = useRouter();
   const unit = useUnit();
-  const { width } = useStage();
+  const { width, left, right } = useStage();
   const { height: barSpace } = useBarSpace();
-  const columns = Math.max(2, Math.floor(width / PLACE_WIDTH));
+  const columns = Math.max(2, Math.floor((width - left - right) / PLACE_WIDTH));
   const rows = useMemo(
     () =>
       Array.from(
@@ -161,7 +185,11 @@ const FullWall = ({ signatures }: { signatures: Signature[] }) => {
     <FlashList
       data={rows}
       keyExtractor={(row) => row[0]?.id ?? ''}
-      contentContainerStyle={{ paddingBottom: (barSpace + 30) * unit }}
+      contentContainerStyle={{
+        paddingBottom: (barSpace + 30) * unit,
+        paddingLeft: left,
+        paddingRight: right,
+      }}
       ListHeaderComponent={
         <Header
           onShare={() =>
@@ -205,85 +233,112 @@ const FreePlaces = () => (
 const OneAutograph = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
   const { height: barSpace } = useBarSpace();
+  const { isLying, textWidth, room } = useStage();
   const { keepUntil } = signature;
+  const openShare = () =>
+    router.push({
+      pathname: '/share',
+      params: { origin: 'gallery', signatureId: signature.id },
+    });
+  const picture = (
+    <View>
+      <Taped
+        signature={signature}
+        width={isLying ? textWidth - 60 : 220}
+        maxHeight={isLying ? polaroidRoom(room, 8) : undefined}
+        tilt={-4}
+        tape={palette.menthe}
+      />
+      <Sticker
+        style={styles.count}
+        size={keepUntil ? 24 : 26}
+        tilt={5}
+        background={keepUntil ? palette.jaune : palette.rose}
+        color={keepUntil ? palette.ink : palette.blanc}
+      >
+        {keepUntil
+          ? tCount('gallery.days', daysLeft(keepUntil, new Date()))
+          : t('gallery.first')}
+      </Sticker>
+    </View>
+  );
+  const keep = keepUntil && (
+    <PillButton
+      title={t('gallery.keep')}
+      onPress={() =>
+        router.push({
+          pathname: '/account',
+          params: { next: 'gallery', reason: 'save' },
+        })
+      }
+      style={styles.button}
+    />
+  );
+  if (isLying) {
+    return (
+      <SideBySide picture={picture}>
+        <Header onShare={openShare} isStacked />
+        {keep}
+      </SideBySide>
+    );
+  }
   return (
     <View style={[styles.page, { paddingBottom: barSpace + 20 }]}>
       <FreePlaces />
-      <Header
-        onShare={() =>
-          router.push({
-            pathname: '/share',
-            params: { origin: 'gallery', signatureId: signature.id },
-          })
-        }
-      />
-      <View style={styles.middle}>
-        <View>
-          <Taped
-            signature={signature}
-            width={220}
-            tilt={-4}
-            tape={palette.menthe}
-          />
-          <Sticker
-            style={styles.count}
-            size={keepUntil ? 24 : 26}
-            tilt={5}
-            background={keepUntil ? palette.jaune : palette.rose}
-            color={keepUntil ? palette.ink : palette.blanc}
-          >
-            {keepUntil
-              ? tCount('gallery.days', daysLeft(keepUntil, new Date()))
-              : t('gallery.first')}
-          </Sticker>
-        </View>
-      </View>
-      {keepUntil && (
-        <PillButton
-          title={t('gallery.keep')}
-          onPress={() =>
-            router.push({
-              pathname: '/account',
-              params: { next: 'gallery', reason: 'save' },
-            })
-          }
-          style={styles.button}
-        />
-      )}
+      <Header onShare={openShare} />
+      <View style={styles.middle}>{picture}</View>
+      {keep}
     </View>
   );
 };
 
 const EmptyWall = () => {
-  const { width, top } = useStage();
+  const { width, top, isLying, textWidth, room } = useStage();
   const { height: barSpace } = useBarSpace();
   const start = useStart();
+  const title = (
+    <OutlinedText
+      width={isLying ? textWidth : width}
+      size={44}
+      tilt={-3}
+      lines={[
+        t('gallery.title1'),
+        { text: t('gallery.empty2'), color: palette.jaune },
+      ]}
+    />
+  );
+  const star = (size: number) => (
+    <>
+      <Mascot size={size} />
+      <Sticker size={22} tilt={-3} style={styles.first}>
+        {t('gallery.emptySticker')}
+      </Sticker>
+    </>
+  );
+  const selfie = (
+    <PillButton
+      title={t('gallery.selfie')}
+      onPress={() => start('star')}
+      icon="camera"
+      style={styles.button}
+    />
+  );
+  if (isLying) {
+    return (
+      <SideBySide picture={star(Math.min(260, room - 70))}>
+        {title}
+        {selfie}
+      </SideBySide>
+    );
+  }
   return (
     <View
       style={[styles.page, { paddingBottom: barSpace + 20, paddingTop: top }]}
     >
       <FreePlaces />
-      <OutlinedText
-        width={width}
-        size={44}
-        tilt={-3}
-        lines={[
-          t('gallery.title1'),
-          { text: t('gallery.empty2'), color: palette.jaune },
-        ]}
-      />
-      <View style={styles.middle}>
-        <Mascot size={260} />
-        <Sticker size={22} tilt={-3} style={styles.first}>
-          {t('gallery.emptySticker')}
-        </Sticker>
-      </View>
-      <PillButton
-        title={t('gallery.selfie')}
-        onPress={() => start('star')}
-        icon="camera"
-        style={styles.button}
-      />
+      {title}
+      <View style={styles.middle}>{star(260)}</View>
+      {selfie}
     </View>
   );
 };
@@ -357,6 +412,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 26,
     paddingHorizontal: 18,
+  },
+  stacked: {
+    flexDirection: 'column',
+    gap: 16,
+    marginBottom: 0,
   },
   wideRow: {
     justifyContent: 'space-evenly',

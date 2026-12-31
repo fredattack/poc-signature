@@ -39,7 +39,12 @@ import {
   TopBar,
   TrialBadge,
 } from '@/components/design/Pieces';
-import { Column, Screen, useStage } from '@/components/design/Screen';
+import {
+  Column,
+  Screen,
+  SideBySide,
+  useStage,
+} from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t } from '@/i18n';
@@ -52,8 +57,10 @@ const HOLD = 1200;
 const MASCOT_RATIO = 0.56;
 /** The mascot steps over the edge of the screen a little. */
 const MASCOT_OUT = 0.06;
-/** The wide lower side of the frame. */
+/** The frame: thin sides, and a wide foot. */
+const FRAME_SIDE = 16;
 const FRAME_FOOT = 72;
+const FRAME_FOOT_LYING = 44;
 
 interface Photo {
   uri: string;
@@ -113,10 +120,8 @@ const useNavigation = () => {
 
 const Camera = () => {
   const haptics = useHaptics();
-  const { width, height, bottom } = useStage();
-  const window = useWindowDimensions();
-  // A tablet held sideways takes a photo that is wider than high
-  const isSideways = window.width > window.height;
+  const { width, height } = useStage();
+  const foot = useFoot();
   const { isTrial, sign, close } = useNavigation();
   const camera = useRef<CameraView>(null);
   const frozen = useRef<ViewInstance | null>(null);
@@ -125,6 +130,7 @@ const Camera = () => {
   const [phase, setPhase] = useState<Phase>(isTrial ? 'framing' : 'counting');
   const [count, setCount] = useState(COUNT_FROM);
   const [photo, setPhoto] = useState<Photo | null>(null);
+  const [isShown, setIsShown] = useState(false);
 
   // iOS may ask to save the new password on top of the camera: wait behind it
   const [isInFront, setIsInFront] = useState(
@@ -140,6 +146,7 @@ const Camera = () => {
 
   const start = () => {
     setPhoto(null);
+    setIsShown(false);
     setCount(COUNT_FROM);
     setPhase('counting');
   };
@@ -181,7 +188,6 @@ const Camera = () => {
   }, [haptics, phase]);
 
   /** The photo is on screen: leave it a moment, with the mascot if needed. */
-  const [isShown, setIsShown] = useState(false);
   useEffect(() => {
     if (!photo || !isShown) {
       return undefined;
@@ -192,12 +198,7 @@ const Camera = () => {
         return;
       }
       captureRef(frozen, { format: 'jpg', quality: 0.92 }).then(
-        (uri) =>
-          sign({
-            uri,
-            width: isSideways ? 4 : 3,
-            height: isSideways ? 3 : 4,
-          }),
+        (uri) => sign({ uri, width: photo.width, height: photo.height }),
         (error: unknown) => {
           console.error('Trial photo error:', error);
           sign(photo);
@@ -205,11 +206,11 @@ const Camera = () => {
       );
     }, HOLD);
     return () => clearTimeout(timer);
-  }, [isShown, isSideways, isTrial, photo, sign]);
+  }, [isShown, isTrial, photo, sign]);
 
-  // The photo has the shape of the sensor. It covers the screen, as the live
-  // view does, so what is seen does not move when the photo replaces it.
-  const ratio = isSideways ? 4 / 3 : 3 / 4;
+  // iOS cuts the photo to the shape of the screen, Android keeps the one of the
+  // sensor. It first covers the screen, as the live view does.
+  const ratio = photo ? photo.width / photo.height : width / height;
   const boxWidth = Math.max(width, height * ratio);
   const boxHeight = boxWidth / ratio;
   const hidden = {
@@ -238,38 +239,38 @@ const Camera = () => {
         onCameraReady={() => setIsReady(true)}
         onMountError={() => setPhase('failed')}
       />
-      <View
-        ref={frozen}
-        collapsable={false}
-        style={[styles.box, box]}
-        pointerEvents="none"
-      >
-        {photo && (
-          <Image
-            source={{ uri: photo.uri }}
-            style={[
-              StyleSheet.absoluteFill,
-              // The live view of the front camera is a mirror, the photo is not
-              !isTrial && facing === 'front' && styles.mirrored,
-            ]}
-            onLoad={() => setIsShown(true)}
-            onError={() => setPhase('failed')}
-          />
-        )}
-        {isTrial && (
-          <View
-            style={[
-              styles.mascot,
-              {
-                bottom: hidden.y + bottom + FRAME_FOOT,
-                right: hidden.x - mascotSize * MASCOT_OUT,
-              },
-            ]}
-          >
-            <Mascot size={mascotSize} />
-          </View>
-        )}
-      </View>
+      {isShown && <View style={styles.paper} />}
+      <IntoFrame box={box} isFramed={isShown}>
+        <View
+          ref={frozen}
+          collapsable={false}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        >
+          {photo && (
+            // As it is saved: not in a mirror, unlike the live view
+            <Image
+              source={{ uri: photo.uri }}
+              style={StyleSheet.absoluteFill}
+              onLoad={() => setIsShown(true)}
+              onError={() => setPhase('failed')}
+            />
+          )}
+          {isTrial && (
+            <View
+              style={[
+                styles.mascot,
+                {
+                  bottom: hidden.y + foot,
+                  right: hidden.x - mascotSize * MASCOT_OUT,
+                },
+              ]}
+            >
+              <Mascot size={mascotSize} />
+            </View>
+          )}
+        </View>
+      </IntoFrame>
 
       {phase === 'shot' ? (
         <Frame />
@@ -310,9 +311,57 @@ const Camera = () => {
   );
 };
 
+const useFoot = () => {
+  const { bottom, isLying } = useStage();
+  return bottom + (isLying ? FRAME_FOOT_LYING : FRAME_FOOT);
+};
+
+/** Once taken, the photo steps back until all of it is inside the frame. */
+const IntoFrame = ({
+  box,
+  isFramed,
+  children,
+}: {
+  box: { width: number; height: number; left: number; top: number };
+  isFramed: boolean;
+  children: React.ReactNode;
+}) => {
+  const { width, height } = useStage();
+  const foot = useFoot();
+  const unit = useUnit();
+  const isStill = useReducedMotion();
+  const scale = Math.min(
+    (width - FRAME_SIDE * 2) / box.width,
+    (height - FRAME_SIDE - foot) / box.height
+  );
+  const up = ((foot - FRAME_SIDE) / 2) * unit;
+  const step = useSharedValue(0);
+  useEffect(() => {
+    step.value = withTiming(isFramed ? 1 : 0, {
+      duration: isFramed && !isStill ? 280 : 0,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [isFramed, isStill, step]);
+  const stepBack = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: -up * step.value },
+      { scale: 1 + (scale - 1) * step.value },
+    ],
+  }));
+  return (
+    <Animated.View
+      style={[enlarge([styles.box, box], unit), stepBack]}
+      pointerEvents="none"
+    >
+      {children}
+    </Animated.View>
+  );
+};
+
 /** The frame of an instant photo, that closes in from outside the screen. */
 const Frame = () => {
-  const { bottom } = useStage();
+  const { isLying } = useStage();
+  const foot = useFoot();
   const unit = useUnit();
   const isStill = useReducedMotion();
   const scale = useSharedValue(isStill ? 1 : 1.35);
@@ -328,17 +377,14 @@ const Frame = () => {
   return (
     <Animated.View
       style={[
-        enlarge(
-          [styles.frame, { borderBottomWidth: bottom + FRAME_FOOT }],
-          unit
-        ),
+        enlarge([styles.frame, { borderBottomWidth: foot }], unit),
         closeIn,
       ]}
       pointerEvents="none"
     >
-      <View style={[styles.click, { bottom: 12 - bottom - FRAME_FOOT }]}>
+      <View style={[styles.click, { bottom: (isLying ? 8 : 12) - foot }]}>
         <Sticker
-          size={30}
+          size={isLying ? 24 : 30}
           tilt={-4}
           background={palette.rose}
           color={palette.blanc}
@@ -364,17 +410,20 @@ const Controls = ({
   onStart: () => void;
   onWait: () => void;
 }) => {
-  const { bottom } = useStage();
+  const { bottom, isLying } = useStage();
+  const isAside = isTrial || isLying;
   if (phase !== 'counting') {
     return (
       <View style={[styles.controls, { paddingBottom: bottom }]}>
         <Text style={[text.body, styles.hint]}>
           {t(phase === 'failed' ? 'selfie.failed' : 'selfie.hint')}
         </Text>
-        <PillButton
-          title={t(phase === 'failed' ? 'selfie.retry' : 'selfie.launch')}
-          onPress={onStart}
-        />
+        <View style={isLying && styles.launchLying}>
+          <PillButton
+            title={t(phase === 'failed' ? 'selfie.retry' : 'selfie.launch')}
+            onPress={onStart}
+          />
+        </View>
       </View>
     );
   }
@@ -383,7 +432,7 @@ const Controls = ({
     <View
       style={[
         styles.controls,
-        isTrial ? styles.countLeft : styles.countCentered,
+        isAside ? styles.countLeft : styles.countCentered,
         { paddingBottom: bottom },
       ]}
     >
@@ -398,7 +447,7 @@ const Controls = ({
           <OutlinedText
             lines={[String(count)]}
             width={150}
-            size={170}
+            size={isLying ? 120 : 170}
             outline={14}
             lineHeight={1}
             tilt={0}
@@ -408,8 +457,8 @@ const Controls = ({
       )}
       <OutlinedText
         lines={[t('selfie.smile')]}
-        width={isTrial ? 150 : 240}
-        size={36}
+        width={isAside ? 150 : 240}
+        size={isLying ? 30 : 36}
         tilt={0}
         isHeader={false}
       />
@@ -424,49 +473,71 @@ const Controls = ({
 const Denied = () => {
   const { height } = useWindowDimensions();
   const isShort = height < 740;
-  const { top, bottom } = useStage();
+  const { top, bottom, isLying } = useStage();
   const { sign, close } = useNavigation();
+  const bar = (
+    <TopBar>
+      <RoundButton icon="x" label={t('common.close')} onPress={close} />
+    </TopBar>
+  );
+  const picture = (
+    <View>
+      <Polaroid imageWidth={isShort ? 160 : 210}>
+        <OutlinedText
+          lines={[{ text: 'Léo Vasco', color: palette.encreSignature }]}
+          width={isShort ? 160 : 210}
+          size={isShort ? 36 : 48}
+          outline={0}
+          fontFamily={fonts.handwriting}
+          lineHeight={1.3}
+          tilt={-8}
+          isHeader={false}
+        />
+      </Polaroid>
+      <View style={[styles.deniedMascot, isShort && styles.deniedShort]}>
+        <Mascot size={isShort ? 120 : 156} />
+      </View>
+    </View>
+  );
+  const texts = (
+    <>
+      <Text
+        style={[text.title, styles.centered, styles.deniedTitle]}
+        accessibilityRole="header"
+      >
+        {t('selfie.deniedTitle')}
+      </Text>
+      <Text style={[text.body, styles.centered, { color: palette.ink }]}>
+        {t('selfie.deniedText')}
+      </Text>
+    </>
+  );
+  const buttons = (
+    <>
+      <PillButton title={t('home.withoutPhoto')} onPress={() => sign()} />
+      <PillButton
+        title={t('common.openSettings')}
+        onPress={() => void Linking.openSettings()}
+        variant="white"
+      />
+    </>
+  );
+  if (isLying) {
+    return (
+      <SideBySide bar={bar} picture={picture}>
+        {texts}
+        {buttons}
+      </SideBySide>
+    );
+  }
   return (
     <View style={[styles.page, { paddingBottom: bottom }]}>
-      <TopBar>
-        <RoundButton icon="x" label={t('common.close')} onPress={close} />
-      </TopBar>
+      {bar}
       <View style={[styles.denied, { marginTop: -top / 4 }]}>
-        <View>
-          <Polaroid imageWidth={isShort ? 160 : 210}>
-            <OutlinedText
-              lines={[{ text: 'Léo Vasco', color: palette.encreSignature }]}
-              width={isShort ? 160 : 210}
-              size={isShort ? 36 : 48}
-              outline={0}
-              fontFamily={fonts.handwriting}
-              lineHeight={1.3}
-              tilt={-8}
-              isHeader={false}
-            />
-          </Polaroid>
-          <View style={[styles.deniedMascot, isShort && styles.deniedShort]}>
-            <Mascot size={isShort ? 120 : 156} />
-          </View>
-        </View>
-        <Text
-          style={[text.title, styles.centered, styles.deniedTitle]}
-          accessibilityRole="header"
-        >
-          {t('selfie.deniedTitle')}
-        </Text>
-        <Text style={[text.body, styles.centered, { color: palette.ink }]}>
-          {t('selfie.deniedText')}
-        </Text>
+        {picture}
+        {texts}
       </View>
-      <View style={styles.deniedButtons}>
-        <PillButton title={t('home.withoutPhoto')} onPress={() => sign()} />
-        <PillButton
-          title={t('common.openSettings')}
-          onPress={() => void Linking.openSettings()}
-          variant="white"
-        />
-      </View>
+      <View style={styles.deniedButtons}>{buttons}</View>
     </View>
   );
 };
@@ -523,7 +594,7 @@ const styles = StyleSheet.create({
   frame: {
     ...StyleSheet.absoluteFill,
     borderColor: palette.blanc,
-    borderWidth: 16,
+    borderWidth: FRAME_SIDE,
   },
   hint: {
     alignSelf: 'center',
@@ -535,14 +606,19 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     textAlign: 'center',
   },
+  launchLying: {
+    alignSelf: 'center',
+    width: 440,
+  },
   mascot: {
     position: 'absolute',
   },
-  mirrored: {
-    transform: [{ scaleX: -1 }],
-  },
   page: {
     flex: 1,
+  },
+  paper: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: palette.blanc,
   },
   row: {
     alignItems: 'center',

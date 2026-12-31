@@ -17,8 +17,8 @@ import { PillButton, TextLink } from '@/components/design/Buttons';
 import { DemoSelfie } from '@/components/design/DemoSelfie';
 import { Logo } from '@/components/design/Logo';
 import { OutlinedText } from '@/components/design/OutlinedText';
-import { Polaroid, Sticker } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Polaroid, polaroidRoom, Sticker } from '@/components/design/Pieces';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { t } from '@/i18n';
 import { useStart } from '@/lib/navigation';
 import { isCloudAvailable } from '@/services/cloud/api';
@@ -36,8 +36,63 @@ export default function WelcomeScreen() {
 
 const Welcome = () => {
   const router = useRouter();
-  const { width, top, bottom } = useStage();
+  const { width, top, bottom, isLying, textWidth, room } = useStage();
   const start = useStart();
+
+  const title = (titleWidth: number, size: number) => (
+    <OutlinedText
+      width={titleWidth}
+      size={size}
+      style={styles.title}
+      lines={[
+        t('welcome.line1'),
+        { text: t('welcome.line2'), color: palette.jaune },
+        t('welcome.line3'),
+      ]}
+    />
+  );
+  const buttons = (
+    <>
+      <PillButton
+        title={t('welcome.start')}
+        onPress={() => router.push('/training')}
+      />
+      <PillButton
+        title={t('welcome.star')}
+        onPress={() => start('star')}
+        variant="white"
+        icon="camera"
+      />
+      {isCloudAvailable && (
+        <TextLink
+          title={t('welcome.login')}
+          onPress={() =>
+            router.push({
+              pathname: '/account',
+              params: { mode: 'login', next: 'home' },
+            })
+          }
+        />
+      )}
+    </>
+  );
+  if (isLying) {
+    return (
+      <SideBySide
+        picture={
+          <SignedPicture
+            width={Math.min(PICTURE, (polaroidRoom(room) * 3) / 4)}
+          />
+        }
+      >
+        <View style={styles.logoLying}>
+          <Logo height={38} outlined />
+        </View>
+        {title(textWidth, 32)}
+        {buttons}
+      </SideBySide>
+    );
+  }
 
   return (
     <View
@@ -46,46 +101,17 @@ const Welcome = () => {
       <View style={styles.logo}>
         <Logo height={48} outlined />
       </View>
-      <SignedPicture />
+      <SignedPicture width={PICTURE} />
       <View style={styles.bottom}>
-        <OutlinedText
-          width={width - 16}
-          size={45}
-          style={styles.title}
-          lines={[
-            t('welcome.line1'),
-            { text: t('welcome.line2'), color: palette.jaune },
-            t('welcome.line3'),
-          ]}
-        />
-        <PillButton
-          title={t('welcome.start')}
-          onPress={() => router.push('/training')}
-        />
-        <PillButton
-          title={t('welcome.star')}
-          onPress={() => start('star')}
-          variant="white"
-          icon="camera"
-        />
-        {isCloudAvailable && (
-          <TextLink
-            title={t('welcome.login')}
-            onPress={() =>
-              router.push({
-                pathname: '/account',
-                params: { mode: 'login', next: 'home' },
-              })
-            }
-          />
-        )}
+        {title(width - 16, 45)}
+        {buttons}
       </View>
     </View>
   );
 };
 
 /** The picture lands, then the signature writes itself. */
-const SignedPicture = () => {
+const SignedPicture = ({ width }: { width: number }) => {
   const unit = useUnit();
   const scale = useSharedValue(0.8);
   const written = useSharedValue(0);
@@ -111,8 +137,8 @@ const SignedPicture = () => {
 
   return (
     <Animated.View style={[enlarge(styles.picture, unit), land]}>
-      <Polaroid imageWidth={PICTURE}>
-        <DemoSelfie width={PICTURE} height={(PICTURE * 4) / 3} />
+      <Polaroid imageWidth={width}>
+        <DemoSelfie width={width} height={(width * 4) / 3} />
         <Animated.View style={[enlarge(styles.signature, unit), write]}>
           <OutlinedText
             lines={[{ text: 'Léo Vasco', color: palette.encreSignature }]}
@@ -151,6 +177,10 @@ const styles = StyleSheet.create({
     // The drawing has air around the letters
     marginBottom: -12,
     marginTop: -10,
+  },
+  logoLying: {
+    alignItems: 'center',
+    marginVertical: -10,
   },
   page: {
     flex: 1,

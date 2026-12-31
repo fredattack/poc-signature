@@ -10,7 +10,7 @@ import { Backdrop } from '@/components/design/Backdrop';
 import { PillButton, TextLink } from '@/components/design/Buttons';
 import { useNotice } from '@/components/design/Notice';
 import { OutlinedText } from '@/components/design/OutlinedText';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import {
   STORY_BACKGROUNDS,
   STORY_RATIO,
@@ -38,7 +38,7 @@ export default function ShareScreen() {
 const Share = () => {
   const router = useRouter();
   const goTo = useGoTo();
-  const { width, top, bottom } = useStage();
+  const { width, top, bottom, isLying, textWidth, room } = useStage();
   const { signatureId, origin } = useLocalSearchParams<{
     signatureId?: string;
     origin?: string;
@@ -71,95 +71,125 @@ const Share = () => {
   useBackButton(leave);
 
   const isBusy = task !== null;
-  const scale = (PREVIEW_WIDTH * useUnit()) / IMAGE_WIDTH;
+  const previewWidth = isLying
+    ? Math.min(PREVIEW_WIDTH, (room - 8) / STORY_RATIO)
+    : PREVIEW_WIDTH;
+  const scale = (previewWidth * useUnit()) / IMAGE_WIDTH;
+  const title = (
+    <OutlinedText
+      width={isLying ? textWidth : width}
+      size={isLying ? 36 : 42}
+      lines={[t(isWall ? 'share.wallTitle' : 'share.title')]}
+    />
+  );
+  const preview = (
+    <View
+      style={[
+        styles.frame,
+        { height: previewWidth * STORY_RATIO, width: previewWidth },
+      ]}
+    >
+      {/* Full size and only shown smaller, to export it at full size */}
+      <Unit value={1}>
+        <View style={[styles.scaled, { transform: [{ scale }] }]}>
+          <View ref={image} collapsable={false} style={styles.image}>
+            <StoryImage
+              signatures={shown}
+              isWall={isWall}
+              background={background}
+              width={IMAGE_WIDTH}
+            />
+          </View>
+        </View>
+      </Unit>
+    </View>
+  );
+  const backgrounds = (
+    <View style={styles.backgrounds} accessibilityRole="radiogroup">
+      {STORY_BACKGROUNDS.map((name, index) => (
+        <Pressable
+          key={name}
+          onPress={() => setBackground(name)}
+          style={styles.target}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: name === background }}
+          accessibilityLabel={t('share.background', { number: index + 1 })}
+        >
+          <View
+            style={[styles.ring, name === background && styles.ringSelected]}
+          >
+            <View style={styles.dot}>
+              <Backdrop name={name} center={0.5} width={32} height={32} />
+            </View>
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
+  const buttons = (
+    <View style={styles.buttons}>
+      <PillButton
+        title={t('share.story')}
+        onPress={() => void share(makeStory)}
+        icon="instagram-logo"
+        disabled={isBusy}
+        loading={task === 'share'}
+      />
+      <View style={styles.pair}>
+        <PillButton
+          title={t('share.send')}
+          onPress={() =>
+            void share(() => {
+              const [first] = shown;
+              return isWall || !first
+                ? makeStory()
+                : Promise.resolve(first.signatureImagePath);
+            })
+          }
+          variant="small"
+          icon="send"
+          disabled={isBusy}
+          style={styles.half}
+        />
+        <PillButton
+          title={t('share.save')}
+          onPress={() => void save(makeStory)}
+          variant="small"
+          icon="download"
+          disabled={isBusy}
+          style={styles.half}
+        />
+      </View>
+      <TextLink
+        title={t(origin ? 'common.back' : 'common.later')}
+        onPress={leave}
+        color={palette.blanc}
+      />
+    </View>
+  );
+  if (isLying) {
+    return (
+      <>
+        <SideBySide picture={preview}>
+          {title}
+          <View style={styles.backgroundsLying}>{backgrounds}</View>
+          {buttons}
+        </SideBySide>
+        {notice}
+        {photosDialog}
+      </>
+    );
+  }
   return (
     <View
       style={[styles.page, { paddingBottom: bottom - 14, paddingTop: top }]}
     >
-      <OutlinedText
-        width={width}
-        size={42}
-        lines={[t(isWall ? 'share.wallTitle' : 'share.title')]}
-      />
+      {title}
       <View style={styles.middle}>
-        <View style={styles.frame}>
-          {/* Full size and only shown smaller, to export it at full size */}
-          <Unit value={1}>
-            <View style={[styles.scaled, { transform: [{ scale }] }]}>
-              <View ref={image} collapsable={false} style={styles.image}>
-                <StoryImage
-                  signatures={shown}
-                  isWall={isWall}
-                  background={background}
-                  width={IMAGE_WIDTH}
-                />
-              </View>
-            </View>
-          </Unit>
-        </View>
-        <View style={styles.backgrounds} accessibilityRole="radiogroup">
-          {STORY_BACKGROUNDS.map((name, index) => (
-            <Pressable
-              key={name}
-              onPress={() => setBackground(name)}
-              style={styles.target}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: name === background }}
-              accessibilityLabel={t('share.background', { number: index + 1 })}
-            >
-              <View
-                style={[
-                  styles.ring,
-                  name === background && styles.ringSelected,
-                ]}
-              >
-                <View style={styles.dot}>
-                  <Backdrop name={name} center={0.5} width={32} height={32} />
-                </View>
-              </View>
-            </Pressable>
-          ))}
-        </View>
+        {preview}
+        {backgrounds}
       </View>
-      <View style={styles.buttons}>
-        <PillButton
-          title={t('share.story')}
-          onPress={() => void share(makeStory)}
-          icon="instagram-logo"
-          disabled={isBusy}
-          loading={task === 'share'}
-        />
-        <View style={styles.pair}>
-          <PillButton
-            title={t('share.send')}
-            onPress={() =>
-              void share(() => {
-                const [first] = shown;
-                return isWall || !first
-                  ? makeStory()
-                  : Promise.resolve(first.signatureImagePath);
-              })
-            }
-            variant="small"
-            icon="send"
-            disabled={isBusy}
-            style={styles.half}
-          />
-          <PillButton
-            title={t('share.save')}
-            onPress={() => void save(makeStory)}
-            variant="small"
-            icon="download"
-            disabled={isBusy}
-            style={styles.half}
-          />
-        </View>
-        <TextLink
-          title={t(origin ? 'common.back' : 'common.later')}
-          onPress={leave}
-          color={palette.blanc}
-        />
-      </View>
+      {buttons}
       {notice}
       {photosDialog}
     </View>
@@ -170,6 +200,9 @@ const styles = StyleSheet.create({
   backgrounds: {
     flexDirection: 'row',
     gap: 4,
+  },
+  backgroundsLying: {
+    alignItems: 'center',
   },
   buttons: {
     gap: 12,
@@ -186,9 +219,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 4,
     boxSizing: 'content-box',
-    height: PREVIEW_WIDTH * STORY_RATIO,
     overflow: 'hidden',
-    width: PREVIEW_WIDTH,
   },
   half: {
     flex: 1,

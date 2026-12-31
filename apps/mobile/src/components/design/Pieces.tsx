@@ -60,9 +60,14 @@ export const TrialBadge = ({
   </View>
 );
 
+/** Height left for the picture of a tilted polaroid. */
+export const polaroidRoom = (room: number, frame = 12): number =>
+  room - frame * 3.8 - 18;
+
 interface PolaroidProps {
-  /** Width of the picture; its height is 4/3 of it. */
   imageWidth: number;
+  /** 4/3 of the width, unless told otherwise. */
+  imageHeight?: number;
   tilt?: number;
   frame?: number;
   tape?: string;
@@ -73,6 +78,7 @@ interface PolaroidProps {
 /** A picture in its white frame, slightly tilted. */
 export const Polaroid = ({
   imageWidth,
+  imageHeight = (imageWidth * 4) / 3,
   tilt = -4,
   frame = 12,
   tape,
@@ -92,12 +98,7 @@ export const Polaroid = ({
       style,
     ]}
   >
-    <View
-      style={[
-        styles.picture,
-        { height: (imageWidth * 4) / 3, width: imageWidth },
-      ]}
-    >
+    <View style={[styles.picture, { height: imageHeight, width: imageWidth }]}>
       {children}
     </View>
     {tape && <View style={[styles.tape, { backgroundColor: tape }]} />}

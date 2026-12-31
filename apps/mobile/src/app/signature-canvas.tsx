@@ -9,7 +9,7 @@ import { PillButton, RoundButton, TextLink } from '@/components/design/Buttons';
 import { Dialog } from '@/components/design/Dialog';
 import { useNotice } from '@/components/design/Notice';
 import { TopBar, TrialBadge } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { DEFAULT_INK, Inks } from '@/components/signature/Inks';
 import { SignatureCanvas } from '@/components/signature/SignatureCanvas';
@@ -19,7 +19,12 @@ import { useSignature } from '@/hooks/useSignature';
 import { useTrialEnd } from '@/hooks/useTrialEnd';
 import { t } from '@/i18n';
 import { useBackButton } from '@/lib/navigation';
-import { BLANK_CANVAS, canvasForPhoto, fitInside } from '@/lib/strokes';
+import {
+  BLANK_CANVAS,
+  canvasForPhoto,
+  fitInside,
+  LYING_CANVAS,
+} from '@/lib/strokes';
 import { useTrialStore } from '@/store/trial-store';
 
 type Params = {
@@ -44,7 +49,7 @@ const Sign = () => {
   const { mode, photoUri, photoWidth, photoHeight } =
     useLocalSearchParams<Params>();
   const isTrial = mode === 'trial';
-  const { bottom } = useStage();
+  const { bottom, isLying, textWidth, room } = useStage();
   const haptics = useHaptics();
   const { show, notice } = useNotice();
   const { trackSignatureEvent } = useAnalytics();
@@ -52,12 +57,17 @@ const Sign = () => {
   const setTrial = useTrialStore((state) => state.setDrawing);
   const [isLeaving, setIsLeaving] = useState(false);
 
-  const canvasSize = photoUri
-    ? canvasForPhoto({
-        width: Number(photoWidth),
-        height: Number(photoHeight),
-      })
-    : BLANK_CANVAS;
+  // The page keeps its shape if the phone turns: the strokes are on it
+  const [canvasSize] = useState(() =>
+    photoUri
+      ? canvasForPhoto({
+          width: Number(photoWidth),
+          height: Number(photoHeight),
+        })
+      : isLying
+        ? LYING_CANVAS
+        : BLANK_CANVAS
+  );
   const signature = useSignature({
     canvasSize,
     photoUri,
@@ -111,107 +121,120 @@ const Sign = () => {
     }
   };
 
-  const area = fitInside(canvasSize, {
-    width: AREA_WIDTH,
-    height: (AREA_WIDTH * 4) / 3,
-  });
+  const area = fitInside(
+    canvasSize,
+    isLying
+      ? { width: textWidth, height: room }
+      : { width: AREA_WIDTH, height: (AREA_WIDTH * 4) / 3 }
+  );
 
-  return (
-    <View style={[styles.page, { paddingBottom: bottom }]}>
-      <TopBar>
-        {isTrial ? (
-          <View style={styles.badge}>
-            <TrialBadge
-              title={t('training.badge')}
-              background={palette.sauge100}
-            />
-          </View>
-        ) : (
-          <RoundButton
-            icon="x"
-            label={t('common.close')}
-            onPress={askToLeave}
-          />
-        )}
-        {isTrial ? (
-          <TextLink title={t('training.skip')} onPress={endTrial} />
-        ) : (
-          photoUri && (
-            <TextLink
-              title={t('sign.retake')}
-              onPress={() => router.replace('/selfie')}
-            />
-          )
-        )}
-      </TopBar>
+  // The invitation must fit in a narrow photo too
+  const hereSize = Math.min(54, (area.width - 66) / 4.2);
 
-      <View style={styles.texts}>
-        <Text
-          style={[text.title, styles.title]}
-          accessibilityRole="header"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {t(isTrial ? 'sign.trialTitle' : 'sign.title')}
-        </Text>
-        <Text style={text.body}>
-          {t(isTrial ? 'sign.trialText' : 'sign.text')}
-        </Text>
-      </View>
-
-      <View style={styles.stage}>
-        <View style={styles.area}>
-          <SignatureCanvas
-            canvasSize={canvasSize}
-            width={area.width}
-            paths={signature.paths}
-            color={signature.color}
-            photoUri={photoUri}
-            backgroundColor={signature.backgroundColor}
-            accessibilityLabel={t('sign.canvas')}
-            onStrokeComplete={signature.addPath}
-          />
-          {isEmpty && (
-            <View style={styles.here} pointerEvents="none">
-              <Text style={styles.hereText}>{t('sign.here')}</Text>
-            </View>
-          )}
-        </View>
-      </View>
-
-      <View style={styles.tools}>
-        <Inks value={signature.color} onChange={signature.changeColor} />
-        <View style={styles.pair}>
-          <RoundButton
-            icon="undo"
-            label={t('sign.undo')}
+  const bar = (
+    <TopBar>
+      {isTrial ? (
+        <View style={styles.badge}>
+          <TrialBadge
+            title={t('training.badge')}
             background={palette.sauge100}
-            disabled={isEmpty}
-            onPress={() => {
-              haptics.triggerLight();
-              signature.undo();
-            }}
-          />
-          <RoundButton
-            icon="trash"
-            label={t('sign.clear')}
-            background={palette.sauge100}
-            disabled={isEmpty}
-            onPress={() => {
-              haptics.triggerMedium();
-              signature.clear();
-            }}
           />
         </View>
-      </View>
-      <PillButton
-        title={t('sign.done')}
-        onPress={() => void finish()}
-        disabled={isEmpty}
-        loading={signature.isSaving}
-        style={styles.done}
+      ) : (
+        <RoundButton icon="x" label={t('common.close')} onPress={askToLeave} />
+      )}
+      {isTrial ? (
+        <TextLink title={t('training.skip')} onPress={endTrial} />
+      ) : (
+        photoUri && (
+          <TextLink
+            title={t('sign.retake')}
+            onPress={() => router.replace('/selfie')}
+          />
+        )
+      )}
+    </TopBar>
+  );
+  const texts = (
+    <View style={styles.texts}>
+      <Text
+        style={[text.title, styles.title]}
+        accessibilityRole="header"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
+        {t(isTrial ? 'sign.trialTitle' : 'sign.title')}
+      </Text>
+      <Text style={text.body}>
+        {t(isTrial ? 'sign.trialText' : 'sign.text')}
+      </Text>
+    </View>
+  );
+  const canvas = (
+    <View style={styles.area}>
+      <SignatureCanvas
+        canvasSize={canvasSize}
+        width={area.width}
+        paths={signature.paths}
+        color={signature.color}
+        photoUri={photoUri}
+        backgroundColor={signature.backgroundColor}
+        accessibilityLabel={t('sign.canvas')}
+        onStrokeComplete={signature.addPath}
       />
-
+      {isEmpty && (
+        <View style={styles.here} pointerEvents="none">
+          <Text
+            style={[
+              styles.hereText,
+              { fontSize: hereSize, lineHeight: hereSize * 1.37 },
+            ]}
+            numberOfLines={1}
+          >
+            {t('sign.here')}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+  const tools = (
+    <View style={[styles.tools, isLying && styles.toolsLying]}>
+      <Inks value={signature.color} onChange={signature.changeColor} />
+      <View style={styles.pair}>
+        <RoundButton
+          icon="undo"
+          label={t('sign.undo')}
+          background={palette.sauge100}
+          disabled={isEmpty}
+          onPress={() => {
+            haptics.triggerLight();
+            signature.undo();
+          }}
+        />
+        <RoundButton
+          icon="trash"
+          label={t('sign.clear')}
+          background={palette.sauge100}
+          disabled={isEmpty}
+          onPress={() => {
+            haptics.triggerMedium();
+            signature.clear();
+          }}
+        />
+      </View>
+    </View>
+  );
+  const done = (
+    <PillButton
+      title={t('sign.done')}
+      onPress={() => void finish()}
+      disabled={isEmpty}
+      loading={signature.isSaving}
+      style={styles.done}
+    />
+  );
+  const over = (
+    <>
       {notice}
       <Dialog
         isOpen={isLeaving}
@@ -223,6 +246,29 @@ const Sign = () => {
         onLeave={leave}
         onClose={() => setIsLeaving(false)}
       />
+    </>
+  );
+  if (isLying) {
+    return (
+      <>
+        <SideBySide bar={bar} picture={canvas}>
+          {texts}
+          {tools}
+          {done}
+        </SideBySide>
+        {over}
+      </>
+    );
+  }
+
+  return (
+    <View style={[styles.page, { paddingBottom: bottom }]}>
+      {bar}
+      {texts}
+      <View style={styles.stage}>{canvas}</View>
+      {tools}
+      {done}
+      {over}
     </View>
   );
 };
@@ -257,8 +303,6 @@ const styles = StyleSheet.create({
   hereText: {
     color: palette.blanc,
     fontFamily: fonts.handwriting,
-    fontSize: 54,
-    lineHeight: 74,
     paddingHorizontal: 10,
     transform: [{ rotate: '-6deg' }],
   },
@@ -287,5 +331,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 14,
     marginHorizontal: 20,
+  },
+  toolsLying: {
+    flexWrap: 'wrap',
+    marginBottom: 0,
+    rowGap: 6,
   },
 });

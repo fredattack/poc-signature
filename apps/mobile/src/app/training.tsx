@@ -8,7 +8,7 @@ import { fonts, palette } from '@signature/ui/theme';
 import { PillButton } from '@/components/design/Buttons';
 import { Mascot } from '@/components/design/Mascot';
 import { Sticker } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { Icon } from '@/components/ui/Icon';
 import { t } from '@/i18n';
@@ -23,31 +23,51 @@ export default function TrainingScreen() {
 
 const Training = () => {
   const router = useRouter();
-  const { top, bottom } = useStage();
+  const { top, bottom, isLying, room } = useStage();
+  const picture = (size: number) => (
+    <View style={[styles.circle, { height: size + 20, width: size + 20 }]}>
+      <Mascot size={size} />
+      <Sticker style={styles.sticker}>{t('training.sticker')}</Sticker>
+    </View>
+  );
+  const texts = (
+    <View style={styles.texts}>
+      <Text
+        style={[text.title, styles.title, isLying && styles.titleLying]}
+        accessibilityRole="header"
+      >
+        {t('training.title')}
+      </Text>
+      <Text style={[text.body, styles.body]}>{t('training.text')}</Text>
+      <View style={styles.camera}>
+        <Icon name="camera" size={26} weight="bold" color={palette.ink} />
+        <Text style={styles.cameraText}>{t('training.camera')}</Text>
+      </View>
+    </View>
+  );
+  const next = (
+    <PillButton
+      title={t('training.next')}
+      onPress={() =>
+        router.push({ pathname: '/selfie', params: { mode: 'trial' } })
+      }
+    />
+  );
+  if (isLying) {
+    return (
+      <SideBySide picture={picture(Math.min(300, room - 40))}>
+        {texts}
+        {next}
+      </SideBySide>
+    );
+  }
   return (
     <View
       style={[styles.page, { paddingBottom: bottom, paddingTop: top + 38 }]}
     >
-      <View style={styles.circle}>
-        <Mascot size={300} />
-        <Sticker style={styles.sticker}>{t('training.sticker')}</Sticker>
-      </View>
-      <View style={styles.texts}>
-        <Text style={[text.title, styles.title]} accessibilityRole="header">
-          {t('training.title')}
-        </Text>
-        <Text style={[text.body, styles.body]}>{t('training.text')}</Text>
-        <View style={styles.camera}>
-          <Icon name="camera" size={26} weight="bold" color={palette.ink} />
-          <Text style={styles.cameraText}>{t('training.camera')}</Text>
-        </View>
-      </View>
-      <PillButton
-        title={t('training.next')}
-        onPress={() =>
-          router.push({ pathname: '/selfie', params: { mode: 'trial' } })
-        }
-      />
+      {picture(300)}
+      {texts}
+      {next}
     </View>
   );
 };
@@ -76,9 +96,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: palette.creme,
     borderRadius: 999,
-    height: 320,
     justifyContent: 'center',
-    width: 320,
   },
   page: {
     flex: 1,
@@ -96,5 +114,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 36,
     lineHeight: 37,
+  },
+  titleLying: {
+    fontSize: 28,
+    lineHeight: 30,
   },
 });

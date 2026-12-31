@@ -10,7 +10,7 @@ import { Mascot } from '@/components/design/Mascot';
 import { useNotice } from '@/components/design/Notice';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { OutlinedCard } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { t } from '@/i18n';
 
@@ -29,25 +29,22 @@ export default function WallpaperReadyScreen() {
 
 const Ready = () => {
   const router = useRouter();
-  const { width, top, bottom } = useStage();
+  const { width, top, bottom, isLying, textWidth, room } = useStage();
   const { show, notice } = useNotice();
   const steps = [
     t('wallpaper.step1'),
     t(Platform.OS === 'ios' ? 'wallpaper.step2' : 'wallpaper.step2Android'),
     t('wallpaper.step3'),
   ];
-  return (
-    <View
-      style={[styles.page, { paddingBottom: bottom, paddingTop: top + 14 }]}
-    >
-      <OutlinedText
-        width={width - 48}
-        size={44}
-        lines={[t('wallpaper.ready1'), t('wallpaper.ready2')]}
-      />
-      <View style={styles.middle}>
-        <Mascot size={210} />
-      </View>
+  const title = (
+    <OutlinedText
+      width={isLying ? textWidth : width - 48}
+      size={44}
+      lines={[t('wallpaper.ready1'), t('wallpaper.ready2')]}
+    />
+  );
+  const actions = (
+    <>
       <OutlinedCard style={styles.card}>
         {steps.map((step, index) => (
           <View key={step} style={styles.step}>
@@ -69,6 +66,34 @@ const Ready = () => {
         onPress={() => router.back()}
         variant="white"
       />
+    </>
+  );
+  if (isLying) {
+    return (
+      <>
+        <SideBySide
+          picture={
+            <>
+              {title}
+              <Mascot size={Math.min(210, room - 110)} />
+            </>
+          }
+        >
+          {actions}
+        </SideBySide>
+        {notice}
+      </>
+    );
+  }
+  return (
+    <View
+      style={[styles.page, { paddingBottom: bottom, paddingTop: top + 14 }]}
+    >
+      {title}
+      <View style={styles.middle}>
+        <Mascot size={210} />
+      </View>
+      {actions}
       {notice}
     </View>
   );

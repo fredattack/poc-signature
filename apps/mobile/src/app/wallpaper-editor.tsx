@@ -16,7 +16,7 @@ import { PillButton, RoundButton } from '@/components/design/Buttons';
 import { useNotice } from '@/components/design/Notice';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { TopBar } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { Wallpaper } from '@/components/wallpaper/Wallpaper';
 import {
   wallpaperName,
@@ -46,7 +46,7 @@ export default function WallpaperEditorScreen() {
 
 const Editor = ({ signature }: { signature: Signature }) => {
   const router = useRouter();
-  const { bottom } = useStage();
+  const { bottom, isLying, room } = useStage();
   const { show, notice } = useNotice();
   const { task, save, photosDialog } = useImageExport(show);
   const wallpaper = useRef<ViewInstance | null>(null);
@@ -55,75 +55,79 @@ const Editor = ({ signature }: { signature: Signature }) => {
   const [showDate, setShowDate] = useState(true);
   const [now] = useState(() => new Date());
 
-  const screen = Dimensions.get('screen');
   const unit = useUnit();
+  const { width, height } = Dimensions.get('screen');
+  // The lock screen of a phone stays upright, however the phone is held
+  const screen = isLying ? { width: height, height: width } : { width, height };
   const preview = fitInside(screen, {
     width: PREVIEW_MAX_WIDTH,
-    height: PREVIEW_HEIGHT,
+    height: isLying ? Math.min(PREVIEW_HEIGHT, room - 20) : PREVIEW_HEIGHT,
   });
   const clockScale = preview.height / PREVIEW_HEIGHT;
   const scale = (preview.width * unit) / screen.width;
 
-  return (
-    <View style={[styles.page, { paddingBottom: bottom }]}>
-      <TopBar>
-        <RoundButton
-          icon="chevron-left"
-          label={t('common.back')}
-          color={palette.blanc}
-          onPress={() => router.back()}
-        />
-        <OutlinedText
-          width={260}
-          size={34}
-          outline={7}
-          lines={[t('wallpaper.title')]}
-        />
-        <View style={styles.spacer} />
-      </TopBar>
-
-      <View style={styles.middle}>
-        <View style={[styles.phone, preview]}>
-          {/* Full size and only shown smaller: exported at the screen's size */}
-          <Unit value={1}>
-            <View style={[styles.scaled, { transform: [{ scale }] }]}>
-              <View
-                ref={wallpaper}
-                collapsable={false}
-                style={{ height: screen.height, width: screen.width }}
-              >
-                <Wallpaper
-                  signature={signature}
-                  look={look}
-                  width={screen.width}
-                  height={screen.height}
-                  showName={showName}
-                  showDate={showDate}
-                />
-              </View>
+  const bar = (
+    <TopBar>
+      <RoundButton
+        icon="chevron-left"
+        label={t('common.back')}
+        color={palette.blanc}
+        onPress={() => router.back()}
+      />
+      <OutlinedText
+        width={isLying ? 230 : 260}
+        size={34}
+        outline={7}
+        lines={[t('wallpaper.title')]}
+      />
+      {!isLying && <View style={styles.spacer} />}
+    </TopBar>
+  );
+  const picture = (
+    <View style={styles.middle}>
+      <View style={[styles.phone, preview]}>
+        {/* Full size and only shown smaller: exported at the screen's size */}
+        <Unit value={1}>
+          <View style={[styles.scaled, { transform: [{ scale }] }]}>
+            <View
+              ref={wallpaper}
+              collapsable={false}
+              style={{ height: screen.height, width: screen.width }}
+            >
+              <Wallpaper
+                signature={signature}
+                look={look}
+                width={screen.width}
+                height={screen.height}
+                showName={showName}
+                showDate={showDate}
+              />
             </View>
-          </Unit>
-          <View
-            style={[
-              styles.clock,
-              {
-                top: 26 * clockScale,
-                transform: [{ scale: clockScale }],
-              },
-            ]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            <Text style={[styles.day, { color: look.color }]}>
-              {formatDate(now)}
-            </Text>
-            <Text style={[styles.time, { color: look.color }]}>
-              {formatTime(now)}
-            </Text>
           </View>
+        </Unit>
+        <View
+          style={[
+            styles.clock,
+            {
+              top: 26 * clockScale,
+              transform: [{ scale: clockScale }],
+            },
+          ]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Text style={[styles.day, { color: look.color }]}>
+            {formatDate(now)}
+          </Text>
+          <Text style={[styles.time, { color: look.color }]}>
+            {formatTime(now)}
+          </Text>
         </View>
       </View>
-
+    </View>
+  );
+  const choices = (
+    <>
       <View style={styles.looks} accessibilityRole="radiogroup">
         {WALLPAPERS.map((option) => {
           const isSelected = option.id === look.id;
@@ -177,6 +181,25 @@ const Editor = ({ signature }: { signature: Signature }) => {
         }
         style={styles.save}
       />
+    </>
+  );
+  if (isLying) {
+    return (
+      <>
+        <SideBySide bar={bar} picture={picture}>
+          {choices}
+        </SideBySide>
+        {notice}
+        {photosDialog}
+      </>
+    );
+  }
+
+  return (
+    <View style={[styles.page, { paddingBottom: bottom }]}>
+      {bar}
+      {picture}
+      {choices}
       {notice}
       {photosDialog}
     </View>

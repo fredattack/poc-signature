@@ -8,6 +8,7 @@ import { Logo } from '@/components/design/Logo';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { Polaroid } from '@/components/design/Pieces';
+import { pictureSize } from '@/lib/strokes';
 import { t } from '@/i18n';
 
 /** The image is drawn for this width, then enlarged to the size asked. */
@@ -129,20 +130,24 @@ const Picture = ({
   tilt: number;
   left: number;
   top: number;
-}) => (
-  <Polaroid
-    imageWidth={width}
-    frame={frame}
-    tilt={tilt}
-    style={[styles.place, { left, top }]}
-  >
-    <Image
-      source={{ uri: signature.signatureImagePath }}
-      style={StyleSheet.absoluteFill}
-      resizeMode={signature.photoPath ? 'cover' : 'contain'}
-    />
-  </Polaroid>
-);
+}) => {
+  const size = pictureSize(signature, width);
+  return (
+    <Polaroid
+      imageWidth={size.width}
+      imageHeight={size.height}
+      frame={frame}
+      tilt={tilt}
+      style={[styles.place, { left: left + (width - size.width) / 2, top }]}
+    >
+      <Image
+        source={{ uri: signature.signatureImagePath }}
+        style={StyleSheet.absoluteFill}
+        resizeMode={signature.photoPath ? 'cover' : 'contain'}
+      />
+    </Polaroid>
+  );
+};
 
 const styles = StyleSheet.create({
   name: {

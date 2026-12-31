@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { Image, View } from '@/components/design/native';
 import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
-import type { Signature } from '@signature/shared/types';
+import type { CanvasSize, Signature } from '@signature/shared/types';
 import { palette } from '@signature/ui/theme';
 import { fitInside } from '@/lib/strokes';
 import type { ExportVariant } from '@/services/export/signature-image';
@@ -14,25 +14,23 @@ interface AutographProps {
     'canvasSize' | 'paths' | 'photoPath' | 'backgroundColor'
   > & { signatureImagePath?: string };
   variant?: ExportVariant;
-  /** Width of the frame; its height is 4/3 of it. */
-  width: number;
+  size: CanvasSize;
 }
 
-/** An autograph in a 3 by 4 frame: photo, strokes, or both. */
+/** An autograph: photo, strokes, or both. */
 export const Autograph = ({
   drawing,
   variant = 'signed',
-  width,
+  size,
 }: AutographProps) => {
   const { canvasSize, paths, photoPath, backgroundColor } = drawing;
-  const box = { width, height: (width * 4) / 3 };
 
   // Without its strokes, only the image made at the time is left
   if (!canvasSize || !paths?.length) {
     return (
       <Image
         source={{ uri: drawing.signatureImagePath }}
-        style={box}
+        style={size}
         resizeMode="contain"
       />
     );
@@ -41,14 +39,14 @@ export const Autograph = ({
     <View
       style={[
         styles.frame,
-        box,
+        size,
         !photoPath && { backgroundColor: backgroundColor ?? palette.blanc },
       ]}
     >
       {photoPath && variant === 'signature' && <Checkerboard />}
       <SignatureCanvas
         canvasSize={canvasSize}
-        width={fitInside(canvasSize, box).width}
+        width={fitInside(canvasSize, size).width}
         paths={variant === 'photo' ? [] : paths}
         photoUri={variant === 'signature' ? undefined : photoPath}
       />

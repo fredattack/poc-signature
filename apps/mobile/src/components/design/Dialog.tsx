@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '@signature/ui/theme';
 import { PillButton, TextLink } from './Buttons';
 import { Mascot } from './Mascot';
+import { useStage } from './Screen';
 import { text } from './text';
 
 interface DialogProps {
@@ -35,10 +36,12 @@ export const Dialog = ({
 }: DialogProps) => {
   const insets = useSafeAreaInsets();
   const unit = useUnit();
+  const { isLying } = useStage();
   return (
     <Modal
       visible={isOpen}
       transparent
+      supportedOrientations={['portrait', 'landscape']}
       animationType="fade"
       statusBarTranslucent
       navigationBarTranslucent
@@ -49,14 +52,17 @@ export const Dialog = ({
         style={[
           styles.card,
           unit > 1 && styles.cardOnTablet,
+          isLying && styles.cardLying,
           { marginBottom: Math.max(insets.bottom / unit, 16) },
         ]}
         accessibilityViewIsModal
         accessibilityRole="alert"
       >
-        <View style={styles.mascot} pointerEvents="none">
-          <Mascot size={164} />
-        </View>
+        {!isLying && (
+          <View style={styles.mascot} pointerEvents="none">
+            <Mascot size={164} />
+          </View>
+        )}
         <Text style={[text.title, styles.title]}>{title}</Text>
         <Text style={[text.body, styles.message]}>{message}</Text>
         <PillButton title={keep} onPress={onKeep} variant="green" />
@@ -82,6 +88,11 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 12,
     paddingTop: 72,
+  },
+  cardLying: {
+    alignSelf: 'center',
+    paddingTop: 20,
+    width: 460,
   },
   cardOnTablet: {
     alignSelf: 'center',

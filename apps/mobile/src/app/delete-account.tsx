@@ -12,7 +12,7 @@ import { PillButton, RoundButton } from '@/components/design/Buttons';
 import { PasswordField } from '@/components/design/Field';
 import { Mascot } from '@/components/design/Mascot';
 import { TopBar } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { COLUMN, Screen, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { t, type TranslationKey } from '@/i18n';
 import { accountErrorKey } from '@/lib/account-errors';
@@ -30,7 +30,7 @@ export default function DeleteAccountScreen() {
 const DeleteAccount = () => {
   const router = useRouter();
   const goTo = useGoTo();
-  const { bottom } = useStage();
+  const { width, bottom } = useStage();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<TranslationKey | null>(null);
   const [isSending, setIsSending] = useState(false);
@@ -61,7 +61,10 @@ const DeleteAccount = () => {
         />
       </TopBar>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: bottom }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: bottom, width: Math.min(width, COLUMN) },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -113,6 +116,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   content: {
+    alignSelf: 'center',
     flexGrow: 1,
     gap: 16,
     paddingHorizontal: 24,

@@ -20,6 +20,11 @@ import { useStart } from '@/lib/navigation';
 const WIDTH = 348;
 const STEP = 132;
 const CIRCLE = 96;
+/** On a phone held sideways, the bar stands on the right. */
+const SIDE_WIDTH = 82;
+const SIDE_HEIGHT = 292;
+const SIDE_STEP = (SIDE_HEIGHT - 8) / 3;
+const SIDE_MARGIN = 14;
 
 const TABS: Record<string, { icon: IconName; label: TranslationKey }> = {
   gallery: { icon: 'images', label: 'tabs.gallery' },
@@ -37,9 +42,17 @@ const ROUTES: Record<string, Href> = {
 export const useBarSpace = () => {
   const insets = useSafeAreaInsets();
   const unit = useUnit();
+  const { isLying } = useScale();
+  if (isLying) {
+    return { bottom: 0, height: Math.max(insets.bottom, 12) };
+  }
   const bottom = Platform.OS === 'ios' ? 26 : insets.bottom / unit + 12;
   return { bottom, height: bottom + 70 + 14 };
 };
+
+/** Width the standing bar takes on the right; 0 when it is at the bottom. */
+export const useSideBar = () =>
+  useScale().isLying ? SIDE_WIDTH + SIDE_MARGIN * 2 : 0;
 
 /** Three pages; the pink circle slides to the current one. */
 export const FloatingBar = ({ state }: BottomTabBarProps) => (
@@ -51,20 +64,25 @@ export const FloatingBar = ({ state }: BottomTabBarProps) => (
 const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
   const unit = useUnit();
   const { bottom } = useBarSpace();
+  const { isLying } = useScale();
+  const insets = useSafeAreaInsets();
+  const step = (isLying ? SIDE_STEP : STEP) * unit;
   const haptics = useHaptics();
   const router = useRouter();
   const start = useStart();
-  const position = useSharedValue(state.index * STEP * unit);
+  const position = useSharedValue(state.index * step);
 
   useEffect(() => {
-    position.value = withTiming(state.index * STEP * unit, {
+    position.value = withTiming(state.index * step, {
       duration: 420,
       easing: Easing.bezier(0.3, 0.7, 0.3, 1),
     });
-  }, [position, state.index, unit]);
+  }, [position, state.index, step]);
 
   const slide = useAnimatedStyle(() => ({
-    transform: [{ translateX: position.value }],
+    transform: [
+      isLying ? { translateY: position.value } : { translateX: position.value },
+    ],
   }));
 
   const open = (index: number) => {
@@ -84,8 +102,18 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
   const current = TABS[state.routes[state.index]?.name ?? 'index'];
 
   return (
-    <View style={[styles.place, { bottom }]} pointerEvents="box-none">
-      <View style={styles.bar} accessibilityRole="tablist">
+    <View
+      style={
+        isLying
+          ? [styles.sidePlace, { right: insets.right + SIDE_MARGIN }]
+          : [styles.place, { bottom }]
+      }
+      pointerEvents="box-none"
+    >
+      <View
+        style={[styles.bar, isLying && styles.sideBar]}
+        accessibilityRole="tablist"
+      >
         {state.routes.map((route, index) => {
           const tab = TABS[route.name];
           const isCurrent = index === state.index;
@@ -94,7 +122,7 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
               <Pressable
                 key={route.key}
                 onPress={() => open(index)}
-                style={styles.tab}
+                style={[styles.tab, isLying && styles.sideTab]}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isCurrent }}
                 accessibilityLabel={t(tab.label)}
@@ -116,7 +144,12 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
         })}
       </View>
       {current && (
-        <Animated.View style={[enlarge(styles.circlePlace, unit), slide]}>
+        <Animated.View
+          style={[
+            enlarge(isLying ? styles.sideCircle : styles.circlePlace, unit),
+            slide,
+          ]}
+        >
           <Pressable
             onPress={() => open(state.index)}
             style={({ pressed }) => [
@@ -184,6 +217,27 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     position: 'absolute',
     width: WIDTH,
+  },
+  sideBar: {
+    flexDirection: 'column',
+    height: SIDE_HEIGHT,
+    width: SIDE_WIDTH,
+  },
+  sideCircle: {
+    left: (SIDE_WIDTH - CIRCLE) / 2,
+    position: 'absolute',
+    top: 4 + (SIDE_STEP - CIRCLE) / 2,
+  },
+  sidePlace: {
+    height: SIDE_HEIGHT,
+    marginTop: -SIDE_HEIGHT / 2,
+    position: 'absolute',
+    top: '50%',
+    width: SIDE_WIDTH,
+  },
+  sideTab: {
+    height: SIDE_STEP,
+    width: '100%',
   },
   tab: {
     alignItems: 'center',

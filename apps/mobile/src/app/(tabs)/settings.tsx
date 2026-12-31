@@ -6,12 +6,12 @@ import * as Application from 'expo-application';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton, TextLink } from '@/components/design/Buttons';
 import { Dialog } from '@/components/design/Dialog';
-import { useBarSpace } from '@/components/design/FloatingBar';
+import { useBarSpace, useSideBar } from '@/components/design/FloatingBar';
 import { Mascot } from '@/components/design/Mascot';
 import { useNotice } from '@/components/design/Notice';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { OutlinedCard } from '@/components/design/Pieces';
-import { Screen, useStage } from '@/components/design/Screen';
+import { COLUMN, Screen, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { GUEST_KEEP_DAYS, SUPPORT_EMAIL, TERMS_URL } from '@/constants/app';
@@ -22,8 +22,9 @@ import { useAccountStore } from '@/store/account-store';
 import { useActiveSignatures } from '@/store/signatures-store';
 
 export default function SettingsScreen() {
+  const side = useSideBar();
   return (
-    <Screen background={palette.sauge200}>
+    <Screen background={palette.sauge200} side={side}>
       <Settings />
     </Screen>
   );
@@ -31,7 +32,8 @@ export default function SettingsScreen() {
 
 const Settings = () => {
   const router = useRouter();
-  const { width, top } = useStage();
+  const { width: stageWidth, top } = useStage();
+  const width = Math.min(stageWidth, COLUMN);
   const { height: barSpace } = useBarSpace();
   const account = useAccountStore((state) => state.account);
   const { show, notice } = useNotice();
@@ -64,6 +66,7 @@ const Settings = () => {
       <ScrollView
         contentContainerStyle={[
           styles.content,
+          { width },
           { paddingBottom: barSpace + 20, paddingTop: top },
         ]}
         showsVerticalScrollIndicator={false}
@@ -245,6 +248,7 @@ const styles = StyleSheet.create({
     lineHeight: 27,
   },
   content: {
+    alignSelf: 'center',
     gap: 14,
     paddingHorizontal: 24,
   },
