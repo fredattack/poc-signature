@@ -77,13 +77,14 @@ apps/landing/
 
 ## 🎯 Sections de la Landing Page
 
-1. **Hero** : titre, gros bouton « Selfie ! » et essai du geste (1, 2, 3, photo dessinée, signature au doigt). Pas de caméra, rien n'est envoyé.
+1. **Hero** : titre, gros bouton « Selfie ! » et essai du geste (3, 2, 1, « Clic ! », photo dessinée, signature au doigt). Pas de caméra, rien n'est envoyé.
 2. **Steps** : les trois gestes, avec les écrans de l'app.
 3. **StarWall** : le mur de stars. Stars inventées uniquement.
 4. **Wallpaper** : photo, signature ou les deux, sur cinq fonds.
-5. **Faq** : quatre questions.
-6. **Waitlist** : inscription à la liste d'attente si `VITE_API_URL` est définie (adresse de l'API, sans `/api/v1`). Sans elle, la page affiche seulement « Bientôt ! » et ne demande aucun e-mail.
-7. **Footer**
+5. **Plans** : gratuit et signIdol+. Prix provisoires, à relire avant l'ouverture au public.
+6. **Faq** : six questions.
+7. **Waitlist** : inscription à la liste d'attente si `VITE_API_URL` est définie (adresse de l'API, sans `/api/v1`). Sans elle, la page affiche seulement « Bientôt ! » et ne demande aucun e-mail.
+8. **Footer**
 
 ## 🌍 Déploiement
 

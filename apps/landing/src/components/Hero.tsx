@@ -21,8 +21,8 @@ export default function Hero() {
             Ta star signe ton selfie.
           </h1>
           <p className="lp-lead" style={{ fontWeight: 600 }}>
-            Tu la croises enfin ? Un gros bouton, un sourire au 1, 2, 3, et ta
-            star signe au doigt, directement sur la photo.
+            Tu la croises enfin ? Un gros bouton, 3, 2, 1, clic ! Et ta star
+            signe au doigt, directement sur la photo.
           </p>
           <a
             href="#comment"
@@ -42,7 +42,7 @@ export default function Hero() {
           >
             Comment ça marche
           </a>
-          <p style={{ fontWeight: 600 }}>Bientôt sur iOS et Android</p>
+          <p style={{ fontWeight: 600 }}>Bientôt sur iPhone, iPad et Android</p>
         </div>
         <div className="lp-hero-demo">
           <div

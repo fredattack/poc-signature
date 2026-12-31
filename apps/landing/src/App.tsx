@@ -3,6 +3,7 @@ import Faq from './components/Faq';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
 import Navigation from './components/Navigation';
+import Plans from './components/Plans';
 import StarWall from './components/StarWall';
 import Steps from './components/Steps';
 import Waitlist from './components/Waitlist';
@@ -18,6 +19,7 @@ const LandingPage = () => (
       <Steps />
       <StarWall />
       <Wallpaper />
+      <Plans />
       <Faq />
       <Waitlist />
     </main>

@@ -13,6 +13,7 @@ const links = [
   { label: 'Comment ça marche', href: '#comment' },
   { label: 'Ton mur', href: '#mur' },
   { label: 'Fonds d’écran', href: '#fonds' },
+  { label: 'Prix', href: '#prix' },
 ];
 
 export default function Navigation() {

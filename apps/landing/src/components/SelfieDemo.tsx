@@ -21,9 +21,9 @@ const COUNT_MS = 800;
 
 /** What follows each step that ends by itself. */
 const next: Partial<Record<Step, Step>> = {
-  1: 2,
-  2: 3,
-  3: 'flash',
+  3: 2,
+  2: 1,
+  1: 'flash',
   flash: 'sign',
 };
 
@@ -60,7 +60,7 @@ export default function SelfieDemo() {
 
   // On a phone, the photo is taller than what is left under the title
   useEffect(() => {
-    if (step === 1) demo.current?.scrollIntoView({ block: 'nearest' });
+    if (step === 3) demo.current?.scrollIntoView({ block: 'nearest' });
   }, [step]);
 
   // The button that had the focus is gone: hand it to the new instruction
@@ -73,7 +73,7 @@ export default function SelfieDemo() {
   const start = () => {
     setStrokes([]);
     setSignedByStar(false);
-    setStep(1);
+    setStep(3);
   };
 
   const pointAt = (event: PointerEvent): Point => {
@@ -146,7 +146,8 @@ export default function SelfieDemo() {
       >
         {signing && 'À toi de jouer la star !'}
         {step === 'done' && 'Et voilà, c’est signé !'}
-        {(counting || step === 'flash') && 'Souris !'}
+        {counting && 'Souris !'}
+        {step === 'flash' && '\u00a0'}
       </p>
       <Polaroid
         selfie={stars.leo.selfie}
@@ -210,27 +211,19 @@ export default function SelfieDemo() {
       </Polaroid>
 
       <div className="lp-demo-actions">
-        {counting &&
-          [1, 2, 3].map((n) => (
-            <span
-              key={n}
-              aria-hidden="true"
-              style={{
-                ...typography.headingL,
-                alignItems: 'center',
-                backgroundColor: n <= step ? palette.rose : colors.surface.card,
-                border: outline.thin,
-                borderRadius: radii.full,
-                color: n <= step ? colors.text.onDark : colors.text.primary,
-                display: 'flex',
-                height: 48,
-                justifyContent: 'center',
-                width: 48,
-              }}
-            >
-              {n}
-            </span>
-          ))}
+        {step === 'flash' && (
+          <span
+            className="lp-click"
+            style={{
+              ...outlined,
+              backgroundColor: palette.rose,
+              border: outline.thick,
+              borderRadius: radii.mild,
+            }}
+          >
+            Clic !
+          </span>
+        )}
         {signing && signed && (
           <>
             <button

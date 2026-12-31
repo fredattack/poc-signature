@@ -13,7 +13,7 @@ const steps = [
   },
   {
     title: 'Souris',
-    text: '1, 2, 3 : la photo se prend toute seule.',
+    text: '3, 2, 1, clic ! La photo se prend toute seule.',
     screen: smile,
     alt: 'Le compte à rebours affiche 2 sur le selfie',
   },

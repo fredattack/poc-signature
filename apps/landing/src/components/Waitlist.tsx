@@ -33,7 +33,7 @@ export default function Waitlist() {
         <span style={{ color: palette.jaune }}>demain ?</span>
       </h2>
       <p style={{ ...typography.button, lineHeight: 1.45 }}>
-        <AppName /> arrive sur iOS et Android.
+        <AppName /> arrive sur iPhone, iPad et Android.
         {isWaitlistOpen && ' Laisse ton e-mail pour savoir quand.'}
       </p>
       {isWaitlistOpen ? (
