@@ -59,6 +59,14 @@ export const enlarge = <T,>(style: T, unit: number): T => {
 
 type Props<C extends React.ElementType> = React.ComponentProps<C>;
 
+/**
+ * How a page makes room for the keyboard. On iOS its list does it alone, with
+ * `automaticallyAdjustKeyboardInsets`, and brings the field being typed in
+ * above the keyboard. Lifting the page as well would leave a double gap.
+ */
+export const KEYBOARD_LIFT =
+  Native.Platform.OS === 'ios' ? undefined : 'padding';
+
 export const View = ({ style, ...props }: Props<typeof Native.View>) => (
   <Native.View {...props} style={enlarge(style, useUnit())} />
 );

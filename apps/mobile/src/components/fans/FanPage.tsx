@@ -5,6 +5,7 @@ import { palette } from '@signature/ui/theme';
 import type { BackdropName } from '@/components/design/Backdrop';
 import { RoundButton } from '@/components/design/Buttons';
 import {
+  KEYBOARD_LIFT,
   KeyboardAvoidingView,
   ScrollView,
   View,
@@ -51,10 +52,11 @@ const Content = ({
     />
   );
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.page}>
+    <KeyboardAvoidingView behavior={KEYBOARD_LIFT} style={styles.page}>
       {isLying ? (
         <SideBySide
           corner={back}
+          followsKeyboard
           picture={
             <View style={styles.beside}>
               {title}
@@ -71,6 +73,7 @@ const Content = ({
               styles.content,
               { paddingBottom: bottom + 20, paddingTop: top + 48 },
             ]}
+            automaticallyAdjustKeyboardInsets
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >

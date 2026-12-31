@@ -229,6 +229,7 @@ export const AccountForm = ({
   if (isLying) {
     return (
       <SideBySide
+        followsKeyboard
         corner={exit}
         sheet={palette.blanc}
         picture={
@@ -245,6 +246,7 @@ export const AccountForm = ({
   return (
     <ScrollView
       contentContainerStyle={[styles.content, { paddingBottom: bottom, width }]}
+      automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >

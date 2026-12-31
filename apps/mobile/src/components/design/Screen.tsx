@@ -160,6 +160,7 @@ export const SideBySide = ({
   picture,
   sheet,
   panelWidth,
+  followsKeyboard = false,
   children,
 }: {
   /** The button to leave, above the picture. */
@@ -168,6 +169,8 @@ export const SideBySide = ({
   /** Colour of the panel, when it is a sheet up to the edge of the screen. */
   sheet?: string;
   panelWidth?: number;
+  /** Bring the field being typed in above the keyboard, on iOS. */
+  followsKeyboard?: boolean;
   children: React.ReactNode;
 }) => {
   const { top, bottom, left, right, textWidth } = useStage();
@@ -204,6 +207,7 @@ export const SideBySide = ({
             styles.texts,
             { paddingBottom: bottom, paddingTop: top },
           ]}
+          automaticallyAdjustKeyboardInsets={followsKeyboard}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           alwaysBounceVertical={false}

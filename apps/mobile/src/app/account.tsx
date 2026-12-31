@@ -3,6 +3,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { type ScrollViewInstance, StyleSheet } from 'react-native';
 import {
+  KEYBOARD_LIFT,
   KeyboardAvoidingView,
   ScrollView,
   Text,
@@ -90,7 +91,7 @@ const Account = () => {
   );
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.page}>
+    <KeyboardAvoidingView behavior={KEYBOARD_LIFT} style={styles.page}>
       {!isLying && (
         <TopBar>
           {hasLater && <View />}
@@ -264,6 +265,7 @@ const Choice = ({
     return (
       <>
         <SideBySide
+          followsKeyboard
           corner={exit}
           sheet={palette.blanc}
           picture={
@@ -287,6 +289,7 @@ const Choice = ({
           styles.choice,
           { paddingBottom: bottom - 8, width },
         ]}
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         alwaysBounceVertical={false}
