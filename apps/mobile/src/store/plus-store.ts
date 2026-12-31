@@ -2,7 +2,7 @@
 // our tests can switch it on.
 
 import { create } from 'zustand';
-import { HAS_PLUS_TRIAL } from '@/constants/app';
+import { HAS_PLUS_TRIAL, SHOWS_ALL } from '@/constants/app';
 import { asyncStorage } from '@/services/storage/async-storage';
 
 const KEY = 'plus-trial';
@@ -18,7 +18,8 @@ export const usePlusStore = create<PlusState>((set) => ({
   isPlus: false,
   isLoaded: false,
   load: async () => {
-    if (HAS_PLUS_TRIAL) {
+    // Left on, the trial would hide the ads
+    if (HAS_PLUS_TRIAL && !SHOWS_ALL) {
       set({ isPlus: (await asyncStorage.get<boolean>(KEY)) ?? false });
     }
     set({ isLoaded: true });

@@ -9,10 +9,11 @@ import { Logo } from '@/components/design/Logo';
 import { Mascot } from '@/components/design/Mascot';
 import { View } from '@/components/design/native';
 import { Screen } from '@/components/design/Screen';
-import { HAS_FREE_VERSION, OPENING_AD } from '@/constants/app';
+import { HAS_FREE_VERSION, OPENING_AD, SHOWS_ALL } from '@/constants/app';
 import { comesInTime } from '@/lib/in-time';
 import { useBackButton } from '@/lib/navigation';
 import { askOpeningAd } from '@/services/ads/opening-ad';
+import { useAccountStore } from '@/store/account-store';
 import { useFreeStore } from '@/store/free-store';
 
 export default function OpeningAdScreen() {
@@ -24,7 +25,15 @@ export default function OpeningAdScreen() {
 
 const Starting = () => {
   const router = useRouter();
-  const goOn = useCallback(() => router.replace('/(tabs)'), [router]);
+  const goOn = useCallback(
+    () =>
+      router.replace(
+        SHOWS_ALL && !useAccountStore.getState().account
+          ? '/account'
+          : '/(tabs)'
+      ),
+    [router]
+  );
   useBackButton(goOn);
 
   useEffect(() => {

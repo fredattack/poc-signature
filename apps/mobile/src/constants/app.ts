@@ -22,11 +22,21 @@ export const HAS_FREE_VERSION = process.env.EXPO_PUBLIC_FREE_VERSION === '1';
 export const HAS_REAL_ADS = process.env.EXPO_PUBLIC_REAL_ADS === '1';
 
 /**
+ * Builds to look at everything: each opening shows the ad in full page, then the
+ * login page while there is no account, whatever was seen or answered before.
+ * With the test ads only, and never set in the builds of the stores.
+ */
+export const SHOWS_ALL =
+  process.env.EXPO_PUBLIC_SHOW_ALL === '1' && !HAS_REAL_ADS;
+
+/**
  * The ad in full page when the app opens. These numbers can be changed freely:
  * how many autographs the fan has first, the hours between two of them, and how
  * long the app waits for one, in milliseconds, before it opens without it.
  */
-export const OPENING_AD = { autographs: 1, hours: 24, wait: 2000 };
+export const OPENING_AD = SHOWS_ALL
+  ? { autographs: 0, hours: 0, wait: 10_000 }
+  : { autographs: 1, hours: 24, wait: 2000 };
 
 /** Autographs kept for free with an account. */
 export const FREE_AUTOGRAPHS = 3;

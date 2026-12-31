@@ -1,6 +1,7 @@
 // What a fan of the free version was asked, and answered
 
 import { create } from 'zustand';
+import { SHOWS_ALL } from '@/constants/app';
 import { asyncStorage } from '@/services/storage/async-storage';
 
 const KEY = 'free-version';
@@ -43,6 +44,7 @@ export const useFreeStore = create<FreeState>((set, get) => {
     load: async () =>
       set({
         ...((await asyncStorage.get<Answers>(KEY)) ?? {}),
+        ...(SHOWS_ALL && { isAdAllowed: true }),
         isLoaded: true,
       }),
     allowAd: (isAdAllowed) => save({ isAdAllowed }),
