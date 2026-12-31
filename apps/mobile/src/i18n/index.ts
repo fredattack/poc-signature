@@ -1,18 +1,28 @@
 import { getLocales } from 'expo-localization';
-import { en } from './en';
-import { type Dictionary, fr } from './fr';
+import type { Dictionary } from './fr';
+import { DICTIONARIES, type Language, languageOf } from './languages';
+
+export { type Language, LANGUAGE_NAMES, LANGUAGES } from './languages';
 
 type Section = keyof Dictionary;
 export type TranslationKey = {
   [S in Section]: `${S}.${keyof Dictionary[S] & string}`;
 }[Section];
 
-const phoneLanguage = getLocales()[0]?.languageCode;
+export const phoneLanguage = languageOf(
+  getLocales().map(({ languageCode }) => languageCode)
+);
 
-/** French on a phone set to French, English everywhere else. */
-export const language: 'fr' | 'en' = phoneLanguage === 'fr' ? 'fr' : 'en';
+let language: Language = phoneLanguage;
+let dictionary: Dictionary = DICTIONARIES[language];
 
-const dictionary = language === 'fr' ? fr : en;
+export const getLanguage = (): Language => language;
+
+/** Only the language store calls it: the screens have to be drawn again. */
+export const speak = (chosen: Language) => {
+  language = chosen;
+  dictionary = DICTIONARIES[chosen];
+};
 
 export const t = (
   key: TranslationKey,

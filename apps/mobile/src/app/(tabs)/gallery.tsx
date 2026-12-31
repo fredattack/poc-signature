@@ -34,6 +34,8 @@ const SPOTS = [
 ] as const;
 /** Room for one picture; a tablet has more than two in a row. */
 const PLACE_WIDTH = 195;
+/** Height from which the wall of a tablet held sideways has two rows. */
+const TWO_ROWS = 440;
 
 export default function GalleryScreen() {
   const side = useSideBar();
@@ -170,16 +172,25 @@ const Taped = ({
   );
 };
 
-/** Held sideways: the wall goes on to the right, one picture after the other. */
+/** Held sideways: the wall goes on to the right, on two rows on a tablet. */
 const LongWall = ({ signatures }: { signatures: Signature[] }) => {
   const router = useRouter();
   const unit = useUnit();
   const { left, right, room, top } = useStage();
+  const rows = room > TWO_ROWS ? 2 : 1;
+  const height = room / rows;
+  const columns = useMemo(
+    () =>
+      Array.from({ length: Math.ceil(signatures.length / rows) }, (_, index) =>
+        signatures.slice(index * rows, (index + 1) * rows)
+      ),
+    [rows, signatures]
+  );
   return (
     <FlashList
       horizontal
-      data={signatures}
-      keyExtractor={({ id }) => id}
+      data={columns}
+      keyExtractor={(column) => column[0]?.id ?? ''}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{
         paddingLeft: left * unit,
@@ -195,24 +206,34 @@ const LongWall = ({ signatures }: { signatures: Signature[] }) => {
           />
         </View>
       }
-      renderItem={({ item, index }) => {
-        const spot = SPOTS[index % SPOTS.length];
-        const isLarge = index % 2 === 0;
-        return (
-          spot && (
-            <View style={[styles.hung, { height: room, marginTop: top }]}>
-              <Taped
-                signature={item}
-                width={room * 0.8}
-                maxHeight={polaroidRoom(room, 8) * (isLarge ? 0.94 : 0.76)}
-                tilt={spot.tilt * 0.7}
-                tape={spot.tape}
-                style={{ marginTop: isLarge ? 8 : -34 }}
-              />
-            </View>
-          )
-        );
-      }}
+      renderItem={({ item, index }) => (
+        <View style={[styles.hung, { height: room, marginTop: top }]}>
+          {item.map((signature, row) => {
+            const place = index * rows + row;
+            const spot = SPOTS[place % SPOTS.length];
+            const isLarge = (index + row) % 2 === 0;
+            return (
+              spot && (
+                <View
+                  key={signature.id}
+                  style={[styles.hungPlace, { height: room / item.length }]}
+                >
+                  <Taped
+                    signature={signature}
+                    width={height * 0.8}
+                    maxHeight={
+                      polaroidRoom(height, 8) * (isLarge ? 0.94 : 0.76)
+                    }
+                    tilt={spot.tilt * 0.7}
+                    tape={spot.tape}
+                    style={{ marginTop: isLarge ? 8 : -34 / rows }}
+                  />
+                </View>
+              )
+            );
+          })}
+        </View>
+      )}
     />
   );
 };
@@ -448,8 +469,11 @@ const styles = StyleSheet.create({
     paddingRight: 20,
   },
   hung: {
-    justifyContent: 'center',
     marginRight: 26,
+  },
+  hungPlace: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   longHeader: {
     justifyContent: 'center',

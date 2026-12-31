@@ -20,10 +20,11 @@ import {
   SUPPORT_EMAIL,
   TERMS_URL,
 } from '@/constants/app';
-import { t, tCount } from '@/i18n';
+import { LANGUAGE_NAMES, t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { isCloudAvailable } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
+import { useLanguageStore } from '@/store/language-store';
 import { usePlusStore } from '@/store/plus-store';
 import { useActiveSignatures } from '@/store/signatures-store';
 
@@ -41,6 +42,7 @@ const Settings = () => {
   const { width, top, isLying, textWidth, pictureWidth } = useStage();
   const { height: barSpace } = useBarSpace();
   const account = useAccountStore((state) => state.account);
+  const language = useLanguageStore((state) => state.language);
   const { isPlus, setTrial } = usePlusStore();
   const { show, notice } = useNotice();
   const [isLeaving, setIsLeaving] = useState(false);
@@ -81,6 +83,12 @@ const Settings = () => {
   const rows = (
     <>
       <View style={styles.rows}>
+        <Row
+          icon="globe"
+          title={t('settings.language')}
+          value={LANGUAGE_NAMES[language]}
+          onPress={() => router.push('/language')}
+        />
         <Row
           icon="sparkle"
           title={t('settings.training')}
@@ -219,14 +227,14 @@ const SYNC_TEXTS = {
   failed: 'account.syncFailed',
 } as const;
 
-const AccountCard = ({ email }: { email: string }) => {
+const AccountCard = ({ email }: { email: string | null }) => {
   const syncState = useAccountStore((state) => state.syncState);
   const hasFailed = syncState === 'failed';
   return (
     <OutlinedCard style={styles.card}>
       <Text style={styles.cardTitle}>{t('account.title')}</Text>
       <Text style={text.body} numberOfLines={1}>
-        {email}
+        {email ?? t('account.withTiktok')}
       </Text>
       <View style={styles.sync} accessibilityLiveRegion="polite">
         <Icon
@@ -251,12 +259,15 @@ const AccountCard = ({ email }: { email: string }) => {
 const Row = ({
   icon,
   title,
+  value,
   color = palette.ink,
   disabled = false,
   onPress,
 }: {
   icon: IconName;
   title: string;
+  /** What is chosen now. */
+  value?: string;
   color?: string;
   disabled?: boolean;
   onPress: () => void;
@@ -273,6 +284,7 @@ const Row = ({
   >
     <Icon name={icon} size={24} weight="bold" color={color} />
     <Text style={[styles.rowText, { color }]}>{title}</Text>
+    {value && <Text style={styles.rowValue}>{value}</Text>}
     <Icon name="chevron-right" size={20} weight="bold" color={color} />
   </Pressable>
 );
@@ -326,6 +338,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: fonts.bold,
     fontSize: 16,
+  },
+  rowValue: {
+    color: palette.ink,
+    fontFamily: fonts.semibold,
+    fontSize: 15,
   },
   rows: {
     backgroundColor: palette.creme,

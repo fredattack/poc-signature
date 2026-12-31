@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Damit du ein Foto aus deiner Galerie auswählen kannst.",
+    "NSPhotoLibraryAddUsageDescription": "Damit deine signierten Selfies und Hintergrundbilder in Fotos gesichert werden.",
+    "NSLocationWhenInUseUsageDescription": "Damit die Stadt notiert wird, in der du das Autogramm bekommen hast, nur wenn du es möchtest.",
+    "NSFaceIDUsageDescription": "Damit dein Konto geschützt ist.",
+    "NSCameraUsageDescription": "Die Kamera macht das Selfie. Nichts wird gefilmt."
+  }
+}

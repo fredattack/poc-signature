@@ -65,7 +65,12 @@
           "barcodeScannerEnabled": false
         }
       ],
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["fr", "en", "nl", "it", "de", "es"]
+        }
+      ],
       [
         "@react-native-google-signin/google-signin",
         {
@@ -87,7 +92,11 @@
     },
     "locales": {
       "fr": "./locales/fr.json",
-      "en": "./locales/en.json"
+      "en": "./locales/en.json",
+      "nl": "./locales/nl.json",
+      "it": "./locales/it.json",
+      "de": "./locales/de.json",
+      "es": "./locales/es.json"
     },
     "owner": "fredattack"
   }

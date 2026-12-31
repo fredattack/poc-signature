@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Sirve para elegir una foto de tu galería.",
+    "NSPhotoLibraryAddUsageDescription": "Sirve para guardar en Fotos tus selfies firmados y tus fondos de pantalla.",
+    "NSLocationWhenInUseUsageDescription": "Sirve para anotar la ciudad donde conseguiste el autógrafo, solo si lo pides.",
+    "NSFaceIDUsageDescription": "Sirve para proteger tu cuenta.",
+    "NSCameraUsageDescription": "La cámara hace el selfie. No se graba ningún vídeo."
+  }
+}

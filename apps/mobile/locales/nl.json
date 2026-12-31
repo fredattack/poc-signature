@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Om een foto uit je galerij te kiezen.",
+    "NSPhotoLibraryAddUsageDescription": "Om je gesigneerde selfies en achtergronden in Foto’s te bewaren.",
+    "NSLocationWhenInUseUsageDescription": "Om de stad te noteren waar je de handtekening kreeg, alleen als je erom vraagt.",
+    "NSFaceIDUsageDescription": "Om je account te beveiligen.",
+    "NSCameraUsageDescription": "De camera maakt de selfie. Er wordt niets gefilmd."
+  }
+}

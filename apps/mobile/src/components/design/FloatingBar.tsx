@@ -139,7 +139,11 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
                       weight="bold"
                       color={palette.ink}
                     />
-                    <Text style={[styles.label, isLying && styles.sideLabel]}>
+                    <Text
+                      style={[styles.label, isLying && styles.sideLabel]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
                       {t(tab.label)}
                     </Text>
                   </>
@@ -175,6 +179,7 @@ const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
             <Text
               style={[styles.currentLabel, isLying && styles.sideLabel]}
               numberOfLines={1}
+              adjustsFontSizeToFit
             >
               {t(current.label)}
             </Text>
@@ -217,6 +222,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.displayBlack,
     fontSize: 15,
     letterSpacing: -0.3,
+    maxWidth: '100%',
+    paddingHorizontal: 9,
   },
   label: {
     color: palette.ink,

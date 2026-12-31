@@ -66,7 +66,7 @@ export const en: Dictionary = {
     stay: 'Keep signing',
     leave: 'Discard',
     canvas: 'Signature area',
-    ink: 'Pen colour: {color}',
+    ink: 'Pen color: {color}',
   },
   colors: {
     black: 'Black',
@@ -167,7 +167,7 @@ export const en: Dictionary = {
   },
   plus: {
     title: 'Touch up with signIdol+',
-    text: 'Move the signature, change its size and colour, frame the photo again. The original stays untouched.',
+    text: 'Move the signature, change its size and color, frame the photo again. The original stays untouched.',
     soon: 'signIdol+ is coming soon.',
     ok: 'OK',
     trialText: 'This test version opens it without paying.',
@@ -205,6 +205,8 @@ export const en: Dictionary = {
   },
   settings: {
     title: 'Settings',
+    language: 'Language',
+    phoneLanguage: 'Same as the phone',
     training: 'Practice again',
     write: 'Write to us',
     terms: 'Privacy and terms',
@@ -235,6 +237,8 @@ export const en: Dictionary = {
     tiktok: 'Continue with TikTok',
     socialSoon: 'Not connected yet. Use your email.',
     googleRefused: 'Google could not open your account. Use your email.',
+    tiktokRefused: 'TikTok could not open your account. Use your email.',
+    withTiktok: 'Opened with TikTok',
     useEmail: 'Use my email',
     hasAccount: 'Already have an account? Log in',
     rules:
@@ -265,7 +269,7 @@ export const en: Dictionary = {
     passwordChanged: 'Password changed. Log in.',
     cardTitle: 'Keep your wall safe',
     cardText:
-      'Without an account, only one selfie is kept, for {count} days. With a free account, you keep them all.',
+      'Without an account, only one selfie is kept, for {count} days. With a free account, your wall stays saved.',
     guestTitle: 'Your selfie is temporary',
     guestTextOther:
       'Without an account, it disappears in {count} days. Create yours to keep it.',

@@ -8,6 +8,7 @@ import { ScreenTracker } from '@/components/analytics/ScreenTracker';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { fileSystem } from '@/services/storage/file-system';
 import { useCloudSync } from '@/hooks/useCloudSync';
+import { useLanguageStore } from '@/store/language-store';
 import { useOnboardingStore } from '@/store/onboarding-store';
 import { usePlusStore } from '@/store/plus-store';
 import { fontAssets, ThemeProvider } from '@/theme';
@@ -32,13 +33,16 @@ const NO_SWIPE = [
 ];
 
 function RootLayoutContent() {
+  const language = useLanguageStore((state) => state.language);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <AnalyticsProvider>
             <ScreenTracker />
+            {/* The texts are read while drawing: a new language draws all again */}
             <Stack
+              key={language}
               screenOptions={{ headerShown: false, statusBarStyle: 'dark' }}
             >
               {/* No way back by a swipe: a stroke would trigger it on the
@@ -61,7 +65,10 @@ function RootLayoutContent() {
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
 
+  const isLanguageLoaded = useLanguageStore((state) => state.isLoaded);
+
   useEffect(() => {
+    void useLanguageStore.getState().load();
     void fileSystem.init();
     void useOnboardingStore.getState().load();
     void usePlusStore.getState().load();
@@ -70,7 +77,7 @@ export default function RootLayout() {
   useCloudSync();
 
   // If a font fails to load, show the app with the system font
-  if (!fontsLoaded && !fontError) {
+  if ((!fontsLoaded && !fontError) || !isLanguageLoaded) {
     return null;
   }
 

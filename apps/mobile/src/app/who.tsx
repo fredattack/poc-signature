@@ -55,7 +55,7 @@ const Who = ({
   const { bottom, isLying, pictureWidth, room } = useStage();
   const size = pictureSize(
     signature,
-    isLying ? pictureWidth - 24 : 96,
+    isLying ? pictureWidth - 56 : 96,
     isLying ? polaroidRoom(room) : undefined
   );
   const { show, notice } = useNotice();

@@ -152,7 +152,13 @@ const Editor = ({ signature }: { signature: Signature }) => {
                   />
                 </View>
               </View>
-              <Text style={styles.lookName}>{t(wallpaperName(option))}</Text>
+              <Text
+                style={styles.lookName}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {t(wallpaperName(option))}
+              </Text>
             </Pressable>
           );
         })}

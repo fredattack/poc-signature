@@ -112,7 +112,7 @@ const Detail = ({ signature }: { signature: Signature }) => {
 
   const size = pictureSize(
     signature,
-    isLying ? pictureWidth - 40 : 262,
+    isLying ? pictureWidth - 56 : 262,
     isLying ? polaroidRoom(room) : undefined
   );
   const back = (

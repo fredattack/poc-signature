@@ -3,7 +3,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   GestureDetector,
   usePanGesture,
@@ -61,11 +61,16 @@ export default function SignatureEditScreen() {
   const signature = useSignaturesStore((state) =>
     state.signatures.find(({ id }) => id === signatureId)
   );
+  if (!isPlus || !signature?.canvasSize) {
+    return (
+      <Redirect
+        href={{ pathname: '/signature-detail', params: { signatureId } }}
+      />
+    );
+  }
   return (
     <Screen background={palette.eau}>
-      {isPlus && signature?.canvasSize && (
-        <Editor signature={signature} canvasSize={signature.canvasSize} />
-      )}
+      <Editor signature={signature} canvasSize={signature.canvasSize} />
     </Screen>
   );
 }

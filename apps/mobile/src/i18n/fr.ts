@@ -204,6 +204,8 @@ export const fr = {
   },
   settings: {
     title: 'Réglages',
+    language: 'Langue',
+    phoneLanguage: 'Comme le téléphone',
     training: 'Refaire l’entraînement',
     write: 'Nous écrire',
     terms: 'Confidentialité et conditions',
@@ -235,6 +237,8 @@ export const fr = {
     tiktok: 'Continuer avec TikTok',
     socialSoon: 'Pas encore branché. Utilise ton e-mail.',
     googleRefused: 'Google n’a pas pu ouvrir ton compte. Utilise ton e-mail.',
+    tiktokRefused: 'TikTok n’a pas pu ouvrir ton compte. Utilise ton e-mail.',
+    withTiktok: 'Ouvert avec TikTok',
     useEmail: 'Utiliser mon e-mail',
     hasAccount: 'Déjà un compte ? Connecte-toi',
     rules:
@@ -265,7 +269,7 @@ export const fr = {
     passwordChanged: 'Mot de passe changé. Connecte-toi.',
     cardTitle: 'Garde ton mur au chaud',
     cardText:
-      'Sans compte, un seul selfie est gardé, et pour {count} jours. Avec un compte gratuit, tu les gardes tous.',
+      'Sans compte, un seul selfie est gardé, et pour {count} jours. Avec un compte gratuit, ton mur est sauvegardé.',
     guestTitle: 'Ton selfie est provisoire',
     guestTextOther:
       'Sans compte, il disparaît dans {count} jours. Crée le tien pour le garder.',

@@ -144,6 +144,7 @@ export const Segments = <Value extends string>({
           <Text
             style={[styles.segmentText, isSelected && { color: palette.blanc }]}
             numberOfLines={1}
+            adjustsFontSizeToFit
           >
             {option.label}
           </Text>
