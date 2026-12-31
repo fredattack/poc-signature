@@ -21,7 +21,7 @@ export default function Hero() {
             Ta star signe ton selfie.
           </h1>
           <p className="lp-lead" style={{ fontWeight: 600 }}>
-            Tu la croises enfin ? Un gros bouton, un sourire au 1, 2, 3, et ta
+            Tu la croises enfin ? Un gros bouton, un sourire au 1, 2, 3, et ta
             star signe au doigt, directement sur la photo.
           </p>
           <a
