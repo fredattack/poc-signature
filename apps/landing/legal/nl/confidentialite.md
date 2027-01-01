@@ -48,7 +48,7 @@ Er wordt niets gepubliceerd zonder jou: bij elke gesigneerde selfie kies je of j
 - **Wie het ziet:** de fans met signIdol+ en een profiel, behalve wie je blokkeert. Je kunt het ook beperken tot de fans die je hebt geaccepteerd. Je selfie verschijnt in de feed en in de groepen. Op je muur ziet een fan die je niet hebt geaccepteerd alleen je laatste gepubliceerde selfie.
 - **Wanneer hij verschijnt:** meteen. Niemand controleert hem vooraf. We bekijken de beelden die gemeld worden.
 - **Van gedachten veranderen:** je kunt een gepubliceerde selfie op elk moment weghalen. Hij blijft op je muur, alleen voor jou. Op de telefoon van een andere fan kan hij nog vijf minuten zichtbaar zijn, en een schermafbeelding kunnen we niet wissen.
-- **Als je signIdol+ stopt:** je gepubliceerde selfies worden verborgen voor andere fans. Ze komen terug als je weer signIdol+ neemt, behalve als je ze hebt weggehaald.
+- **Als je signIdol+ stopt:** je gepubliceerde selfies worden verborgen voor andere fans. Ze komen terug als je weer signIdol+ neemt, behalve als je ze hebt weggehaald. Zonder signIdol+ kun je nog altijd een selfie van je muur verwijderen, of je hele fanprofiel in de instellingen. Een geschorst profiel wordt samen met het account verwijderd.
 - **Gevonden worden:** fans kunnen je zoeken met je gebruikersnaam op signIdol, of met de namen op Instagram, TikTok en Facebook die je zelf invult. We controleren die niet. In de instellingen kun je jezelf uit de zoekfunctie halen.
 
 **Als je jonger bent dan 18:** alleen de fans die je hebt geaccepteerd zien je gepubliceerde selfies, en de zoekfunctie vindt je niet. Wil je dat een vriend je vindt, geef dan je uitnodigingscode. Je kunt die veranderen wanneer je wilt.
@@ -56,7 +56,7 @@ Er wordt niets gepubliceerd zonder jou: bij elke gesigneerde selfie kies je of j
 | Gegevens van de tab Fans | Waarom | Rechtsgrond | Hoelang |
 | --- | --- | --- | --- |
 | Gepubliceerde selfie, tekst, naam van je idool, stad en groepen | Hem aan andere fans tonen | Je toestemming | Tot je hem weghaalt, of je account verwijdert |
-| Gebruikersnaam op signIdol en profiel | Je voorstellen aan andere fans | Overeenkomst | Tot het account wordt verwijderd |
+| Gebruikersnaam op signIdol en profiel | Je voorstellen aan andere fans | Overeenkomst | Tot je je fanprofiel verwijdert, of je account |
 | Stad en namen op Instagram, TikTok en Facebook, als je ze invult | Fans je laten vinden | Je toestemming | Tot je ze wist, of je account verwijdert |
 | Geboortedatum, één keer gevraagd en nooit getoond | Minderjarigen beschermen | Gerechtvaardigd belang: de bescherming van minderjarigen | Tot het account wordt verwijderd |
 | Geaccepteerde of geblokkeerde fans, groepen, bravo’s, idolen die je hoopt te ontmoeten en challenges | De tab laten werken | Overeenkomst | Tot je ze verwijdert, of je account |

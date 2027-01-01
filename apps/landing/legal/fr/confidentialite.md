@@ -48,7 +48,7 @@ Rien n’est publié sans toi : pour chaque selfie signé, tu choisis de le publ
 - **Qui le voit :** les fans qui ont signIdol+ et un profil, sauf ceux que tu bloques. Tu peux aussi le réserver aux fans que tu as acceptés. Ton selfie apparaît dans le fil et dans ses groupes. Sur ton mur, un fan que tu n’as pas accepté voit seulement ton dernier selfie publié.
 - **Quand il apparaît :** tout de suite. Personne ne le vérifie avant. Nous regardons les images signalées.
 - **Changer d’avis :** tu peux retirer un selfie publié à tout moment. Il reste sur ton mur, pour toi seul. Il peut encore s’afficher cinq minutes sur le téléphone d’un autre fan, et nous ne pouvons pas effacer une capture d’écran.
-- **Si ton signIdol+ s’arrête :** tes selfies publiés sont cachés aux autres fans. Ils réapparaissent si tu reprends signIdol+, sauf si tu les as retirés.
+- **Si ton signIdol+ s’arrête :** tes selfies publiés sont cachés aux autres fans. Ils réapparaissent si tu reprends signIdol+, sauf si tu les as retirés. Sans signIdol+, tu peux toujours effacer un selfie de ton mur, ou tout ton profil de fan dans les réglages. Un profil suspendu s’efface avec le compte.
 - **Te faire trouver :** les fans peuvent te chercher par ton pseudo signIdol, ou par les pseudos Instagram, TikTok et Facebook que tu écris toi-même. Nous ne les vérifions pas. Tu peux sortir de la recherche dans les réglages.
 
 **Si tu as moins de 18 ans :** seuls les fans que tu as acceptés voient tes selfies publiés, et la recherche ne te trouve pas. Pour qu’un ami te trouve, donne-lui ton code d’invitation. Tu peux le changer quand tu veux.
@@ -56,7 +56,7 @@ Rien n’est publié sans toi : pour chaque selfie signé, tu choisis de le publ
 | Données de l’onglet Fans | Pourquoi | Base légale | Combien de temps |
 | --- | --- | --- | --- |
 | Selfie publié, phrase, nom de la star, ville et groupes | Le montrer aux autres fans | Ton accord | Jusqu’à ce que tu le retires, ou ton compte |
-| Pseudo signIdol et profil | Te présenter aux autres fans | Contrat | Jusqu’à la suppression du compte |
+| Pseudo signIdol et profil | Te présenter aux autres fans | Contrat | Jusqu’à ce que tu effaces ton profil de fan, ou ton compte |
 | Ville et pseudos Instagram, TikTok et Facebook, si tu les indiques | Permettre aux fans de te trouver | Ton accord | Jusqu’à ce que tu les effaces, ou ton compte |
 | Date de naissance, demandée une seule fois et jamais montrée | Protéger les mineurs | Intérêt légitime : la protection des mineurs | Jusqu’à la suppression du compte |
 | Fans acceptés ou bloqués, groupes, applaudissements, stars que tu espères rencontrer et défis | Faire marcher l’onglet | Contrat | Jusqu’à ce que tu les retires, ou ton compte |

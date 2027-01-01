@@ -48,7 +48,7 @@ Ohne dich wird nichts veröffentlicht: Bei jedem signierten Selfie entscheidest 
 - **Wer es sieht:** die Fans mit signIdol+ und einem Profil, außer denen, die du blockierst. Du kannst es auch auf die Fans beschränken, die du angenommen hast. Dein Selfie erscheint im Feed und in seinen Gruppen. Auf deiner Wand sieht ein Fan, den du nicht angenommen hast, nur dein zuletzt veröffentlichtes Selfie.
 - **Wann es erscheint:** sofort. Niemand prüft es vorher. Wir sehen uns die gemeldeten Bilder an.
 - **Deine Meinung ändern:** Du kannst ein veröffentlichtes Selfie jederzeit zurückziehen. Es bleibt auf deiner Wand, nur für dich. Auf dem Handy eines anderen Fans kann es noch fünf Minuten zu sehen sein, und einen Screenshot können wir nicht löschen.
-- **Wenn dein signIdol+ endet:** Deine veröffentlichten Selfies werden für andere Fans verborgen. Sie erscheinen wieder, wenn du signIdol+ erneut nimmst, außer du hast sie zurückgezogen.
+- **Wenn dein signIdol+ endet:** Deine veröffentlichten Selfies werden für andere Fans verborgen. Sie erscheinen wieder, wenn du signIdol+ erneut nimmst, außer du hast sie zurückgezogen. Auch ohne signIdol+ kannst du ein Selfie von deiner Wand löschen oder dein ganzes Fanprofil in den Einstellungen. Ein gesperrtes Profil wird zusammen mit dem Konto gelöscht.
 - **Gefunden werden:** Fans können dich über deinen signIdol-Nutzernamen suchen oder über die Namen bei Instagram, TikTok und Facebook, die du selbst einträgst. Wir prüfen sie nicht. In den Einstellungen kannst du dich aus der Suche nehmen.
 
 **Wenn du unter 18 bist:** Nur die Fans, die du angenommen hast, sehen deine veröffentlichten Selfies, und die Suche findet dich nicht. Damit dich Freunde finden, gib ihnen deinen Einladungscode. Du kannst ihn jederzeit ändern.
@@ -56,7 +56,7 @@ Ohne dich wird nichts veröffentlicht: Bei jedem signierten Selfie entscheidest 
 | Daten des Tabs Fans | Warum | Rechtsgrundlage | Wie lange |
 | --- | --- | --- | --- |
 | Veröffentlichtes Selfie, Text, Name des Stars, Stadt und Gruppen | Es anderen Fans zeigen | Deine Einwilligung | Bis du es zurückziehst oder dein Konto löschst |
-| signIdol-Nutzername und Profil | Dich anderen Fans vorstellen | Vertrag | Bis das Konto gelöscht wird |
+| signIdol-Nutzername und Profil | Dich anderen Fans vorstellen | Vertrag | Bis du dein Fanprofil oder dein Konto löschst |
 | Stadt und Namen bei Instagram, TikTok und Facebook, wenn du sie angibst | Damit Fans dich finden | Deine Einwilligung | Bis du sie oder dein Konto löschst |
 | Geburtsdatum, nur einmal gefragt und nie gezeigt | Minderjährige schützen | Berechtigtes Interesse: der Schutz von Minderjährigen | Bis das Konto gelöscht wird |
 | Angenommene oder blockierte Fans, Gruppen, Bravos, Stars, die du treffen möchtest, und Challenges | Damit der Tab funktioniert | Vertrag | Bis du sie oder dein Konto löschst |

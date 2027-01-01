@@ -48,7 +48,7 @@ Nothing is published without you: for each signed selfie, you choose to publish 
 - **Who sees it:** fans who have signIdol+ and a profile, except those you block. You can also limit it to the fans you have accepted. Your selfie appears in the feed and in its groups. On your wall, a fan you haven’t accepted sees only the last selfie you published.
 - **When it appears:** right away. Nobody checks it beforehand. We look at the pictures that are reported.
 - **Changing your mind:** you can take down a published selfie at any time. It stays on your wall, for you alone. It may still show for five minutes on another fan’s phone, and we cannot erase a screenshot.
-- **If your signIdol+ ends:** your published selfies are hidden from other fans. They come back if you return to signIdol+, unless you have taken them down.
+- **If your signIdol+ ends:** your published selfies are hidden from other fans. They come back if you return to signIdol+, unless you have taken them down. Without signIdol+, you can still delete a selfie from your wall, or your whole fan profile in the settings. A suspended profile is deleted with the account.
 - **Being found:** fans can search for you by your signIdol username, or by the Instagram, TikTok and Facebook usernames you type in yourself. We don’t check them. You can leave the search in the settings.
 
 **If you are under 18:** only the fans you have accepted see your published selfies, and the search does not find you. To let a friend find you, give them your invitation code. You can change it whenever you like.
@@ -56,7 +56,7 @@ Nothing is published without you: for each signed selfie, you choose to publish 
 | Fans tab data | Why | Legal basis | How long |
 | --- | --- | --- | --- |
 | Published selfie, caption, star’s name, city and groups | To show it to other fans | Your consent | Until you take it down, or delete your account |
-| signIdol username and profile | To introduce you to other fans | Contract | Until the account is deleted |
+| signIdol username and profile | To introduce you to other fans | Contract | Until you delete your fan profile, or your account |
 | City and Instagram, TikTok and Facebook usernames, if you give them | To let fans find you | Your consent | Until you erase them, or your account |
 | Date of birth, asked only once and never shown | To protect minors | Legitimate interest: protecting minors | Until the account is deleted |
 | Accepted or blocked fans, groups, bravos, stars you hope to meet and challenges | To make the tab work | Contract | Until you remove them, or your account |
