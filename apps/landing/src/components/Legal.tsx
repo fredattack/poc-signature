@@ -6,7 +6,7 @@ import { legalTitles, type LegalPageName } from '../legal';
 import Footer from './Footer';
 import Navigation from './Navigation';
 
-/** Privacy policy or terms of use. The texts are not in this repository. */
+/** Privacy policy or terms of use. The texts are in the legal folder. */
 export default function Legal({ page }: { page: LegalPageName }) {
   const [html, setHtml] = useState('');
   const title = legalTitles?.[page] ?? '';

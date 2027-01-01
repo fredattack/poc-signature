@@ -56,9 +56,6 @@ android/.gradle/
 *.pem
 credentials.json
 
-# Legal texts of the landing page, until they are published
-apps/landing/legal/
-
 # Monorepo
 *.tsbuildinfo
 .turbo/
