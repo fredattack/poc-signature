@@ -1,0 +1,77 @@
+name: Mobile, APK to download
+
+# Started by hand, for the people who cannot install from Google Play.
+# Takes a build that the testers already have, as Google signed it, and puts it
+# at Expo, which gives a link. Nothing is compiled, and nothing goes to Google.
+# The signature is the one of Google Play, so that Google Play can update it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: 'Android build number, for example 16'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  EAS_CLI: eas-cli@28.5.0
+  FASTLANE_SKIP_UPDATE_CHECK: '1'
+
+jobs:
+  apk:
+    name: Android, link at Expo
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: stores-testers
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Check the build number
+        working-directory: .
+        env:
+          BUILD: ${{ inputs.build }}
+        run: '[[ "$BUILD" =~ ^[0-9]+$ ]]'
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+
+      - run: corepack enable
+
+      # app.config.js needs the packages, and eas reads it
+      - run: pnpm install --frozen-lockfile
+
+      - name: Take the APK from Google Play
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.GOOGLE_PLAY_KEY }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          fastlane run download_universal_apk_from_google_play package_name:be.hddev.signidol \
+            version_code:"$BUILD" destination:"$RUNNER_TEMP/signidol.apk"
+
+      - name: Check the APK
+        env:
+          BUILD: ${{ inputs.build }}
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/signidol.apk" | grep 'SHA-256'
+          "$tools/aapt2" dump badging "$RUNNER_TEMP/signidol.apk" | grep '^package' | tee /dev/stderr \
+            | grep -q "versionCode='$BUILD'"
+
+      - name: Put it at Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          url=$(npx --yes "$EAS_CLI" upload --platform android --build-path "$RUNNER_TEMP/signidol.apk" --non-interactive --json | jq -er .url)
+          echo "$url"
+          echo "APK of build **$BUILD**: $url" >> "$GITHUB_STEP_SUMMARY"
+          npx --yes "$EAS_CLI" build:view "${url##*/}" --json \
+            | jq '{status, distribution, appVersion, appBuildVersion, completedAt, expirationDate, artifacts}'
