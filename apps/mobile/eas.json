@@ -30,7 +30,7 @@
     "testers": {
       "extends": "production",
       "android": {
-        "gradleCommand": ":app:bundleRelease --no-parallel --max-workers=2"
+        "gradleCommand": ":app:externalNativeBuildRelease :app:bundleRelease --no-parallel --max-workers=1"
       },
       "env": {
         "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
