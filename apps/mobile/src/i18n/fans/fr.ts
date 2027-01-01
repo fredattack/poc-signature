@@ -24,7 +24,6 @@ export const fans = {
   enter2: 'les fans',
   enterText:
     'Découvre les selfies signés des autres fans, et publie les tiens si tu veux.',
-  enterAccount: 'Il te faut un compte gratuit.',
   enterStart: 'Choisir mon pseudo',
   joinTitle: 'Ton nom de fan',
   pseudo: 'Pseudo',
@@ -46,7 +45,7 @@ export const fans = {
   rule3: 'Pas de fausse signature, pas de compte au nom de quelqu’un d’autre.',
   rule4: 'Jamais d’adresse, de numéro de téléphone ni de lieu privé.',
   rule5:
-    'Une personne vérifie les images et les signalements. Ce qui dépasse est retiré, et le compte peut être suspendu.',
+    'Une personne lit les signalements. Ce qui dépasse est retiré, et le compte peut être suspendu.',
   rule6:
     'Si une personne sur la photo dit non, l’image est cachée tout de suite.',
   rulesContact: 'Une question\u00a0? {email}',
@@ -65,6 +64,12 @@ export const fans = {
   withdrawText: 'Il reste sur ton mur, mais les fans ne le verront plus.',
   withdrawKeep: 'Le laisser',
   withdrawn: 'Les fans ne le voient plus.',
+  erase: 'Effacer mon profil de fan',
+  eraseTitle: 'Quitter les fans\u00a0?',
+  eraseText:
+    'Ton nom de fan, tes selfies publiés, tes groupes et tes amis sont effacés. Ton mur ne change pas.',
+  eraseKeep: 'Garder',
+  erased: 'Ton profil de fan est effacé.',
   report: 'Signaler',
   block: 'Bloquer {name}',
   blockTitle: 'Bloquer {name}\u00a0?',
@@ -138,7 +143,6 @@ export const fans = {
   official: 'Le règlement',
   officialAccept: 'J’accepte le règlement et je joue',
   adults: 'Ce jeu avec cadeau est réservé aux adultes.',
-  plusOnly: 'Tout le monde peut regarder. Pour jouer, il faut signIdol+.',
   stores: 'Apple et Google n’organisent pas ce jeu et n’y participent pas.',
   noChallenge: 'Pas de défi en ce moment',
   noChallengeText: 'Le prochain arrive avec un événement.',
@@ -154,7 +158,7 @@ export const fans = {
   pick: 'Choisis un selfie',
   pickEmpty: 'Publie d’abord un selfie dans {name}.',
   clear: 'Vider la case',
-  lineWait: 'Une case compte dès que son image est vérifiée.',
+  lineWait: 'Une case compte dès que les fans voient son image.',
   lineChecking: 'Ligne complète\u00a0! Une personne vérifie tes trois selfies.',
   lineRefused: 'Cette ligne n’a pas été acceptée. Essaie avec un autre selfie.',
   won: 'Gagné\u00a0!',

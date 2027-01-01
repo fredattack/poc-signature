@@ -28,7 +28,9 @@ import { type Account, isCloudAvailable } from '@/services/cloud/api';
 import { useIsFree } from '@/lib/free-version';
 import { changeConsent, useConsentStore } from '@/services/ads/consent';
 import { useAccountStore } from '@/store/account-store';
-import { useFansStore } from '@/store/fans-store';
+import { useCanErase, useFanAction } from '@/hooks/useFans';
+import { useHasFans } from '@/hooks/useHasFans';
+import { fansApi } from '@/services/cloud/fans';
 import { useLanguageStore } from '@/store/language-store';
 import { usePlusStore } from '@/store/plus-store';
 import { useActiveSignatures } from '@/store/signatures-store';
@@ -50,10 +52,13 @@ const Settings = () => {
   const language = useLanguageStore((state) => state.language);
   const { isPlus, until } = usePlusStore();
   const isFree = useIsFree();
-  const hasFans = useFansStore((state) => state.isOpen);
+  const hasFans = useHasFans();
   const canChangeAds = useConsentStore((state) => state.canChange);
   const { show, notice } = useNotice();
   const [isLeaving, setIsLeaving] = useState(false);
+  const canErase = useCanErase();
+  const { act, isRunning } = useFanAction(show);
+  const [isErasing, setIsErasing] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const open = (url: string | null, notOpened = t('common.soon')) => {
@@ -78,6 +83,13 @@ const Settings = () => {
       }
     } finally {
       setIsLoggingOut(false);
+    }
+  };
+
+  const eraseFans = async () => {
+    setIsErasing(false);
+    if (await act(() => fansApi.erase())) {
+      show(t('fans.erased'));
     }
   };
 
@@ -125,7 +137,7 @@ const Settings = () => {
           title={t('settings.training')}
           onPress={() => router.push('/training')}
         />
-        {hasFans && account && (
+        {hasFans && (
           <Row
             icon="users"
             title={t('fans.profile')}
@@ -160,6 +172,15 @@ const Settings = () => {
               onPress={() => setIsLeaving(true)}
               disabled={isLoggingOut}
             />
+            {canErase && (
+              <Row
+                icon="users"
+                title={t('fans.erase')}
+                color={palette.brique}
+                onPress={() => setIsErasing(true)}
+                disabled={isRunning}
+              />
+            )}
             <Row
               icon="trash"
               title={t('account.delete')}
@@ -220,6 +241,16 @@ const Settings = () => {
         onLeave={() => void logOut()}
         isLeavingHarmless
         onClose={() => setIsLeaving(false)}
+      />
+      <Dialog
+        isOpen={isErasing}
+        title={t('fans.eraseTitle')}
+        message={t('fans.eraseText')}
+        keep={t('fans.eraseKeep')}
+        onKeep={() => setIsErasing(false)}
+        leave={t('fans.erase')}
+        onLeave={() => void eraseFans()}
+        onClose={() => setIsErasing(false)}
       />
     </View>
   );

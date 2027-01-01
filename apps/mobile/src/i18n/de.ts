@@ -175,10 +175,7 @@ export const de: Dictionary = {
     leave: 'Ohne Speichern verlassen',
   },
   plus: {
-    title: 'Bearbeiten mit signIdol+',
-    text: 'Verschieb das Autogramm, ändere Größe und Farbe, schneide das Foto neu zu. Das Original bleibt, wie es ist.',
     soon: 'signIdol+ kommt bald.',
-    ok: 'OK',
   },
   code: {
     title: 'Ich habe einen Code',
@@ -234,11 +231,7 @@ export const de: Dictionary = {
     adsText: 'Mit signIdol+ gibt es nur dich und deine Stars.',
     wall: 'So viele Autogramme, wie du willst',
     retouch: 'Bearbeiten: Autogramm verschieben, Größe und Farbe ändern',
-    challenges1: 'Spiel das',
-    challenges2: 'Star-Bingo',
-    challengesText:
-      'Mit signIdol+ füllst du deine Karte während des Events und versuchst die Dreierreihe.',
-    challenges: 'Die Challenges und das Star-Bingo',
+    fans: 'Die Fans: der Feed, die Gruppen und die Challenges',
     noAds: 'Gar keine Werbung',
     take: 'signIdol+ holen',
   },

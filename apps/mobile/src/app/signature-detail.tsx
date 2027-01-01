@@ -1,4 +1,5 @@
-// One autograph: change its ink, take it out of the app, or take it down
+// One autograph: take it out of the app, retouch it with signIdol+, or take it
+// down. Without an account, it is only looked at.
 
 import React, { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -6,7 +7,7 @@ import { Pressable, Text, View } from '@/components/design/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Signature } from '@signature/shared/types';
 import { fonts, palette } from '@signature/ui/theme';
-import { RoundButton, TextLink } from '@/components/design/Buttons';
+import { PillButton, RoundButton, TextLink } from '@/components/design/Buttons';
 import { Dialog } from '@/components/design/Dialog';
 import { useNotice } from '@/components/design/Notice';
 import {
@@ -19,9 +20,9 @@ import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { Autograph } from '@/components/signature/Autograph';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { HAS_CODES } from '@/constants/app';
 import { variantOptions } from '@/constants/variants';
 import { useAnalytics } from '@/hooks/useAnalytics';
+import { useIsGuest } from '@/hooks/useIsGuest';
 import { useImageExport } from '@/hooks/useImageExport';
 import { formatDate, t } from '@/i18n';
 import {
@@ -66,10 +67,10 @@ const Detail = ({ signature }: { signature: Signature }) => {
   const { trackSignatureEvent } = useAnalytics();
   const { show, notice } = useNotice();
   const { task, share, save, photosDialog } = useImageExport(show);
+  const isGuest = useIsGuest();
   const isPlus = usePlusStore((state) => state.isPlus);
   const removeSignature = useSignaturesStore((state) => state.removeSignature);
   const [variant, setVariant] = useState<ExportVariant>('signed');
-  const [isPlusOffered, setIsPlusOffered] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
@@ -83,17 +84,6 @@ const Detail = ({ signature }: { signature: Signature }) => {
     variant === 'signed'
       ? Promise.resolve(signature.signatureImagePath)
       : renderSignature(signature, variant);
-
-  const openEditor = () => {
-    if (isPlus) {
-      router.push({
-        pathname: '/signature-edit',
-        params: { signatureId: signature.id },
-      });
-    } else {
-      setIsPlusOffered(true);
-    }
-  };
 
   const takeDown = () => {
     setIsDeleting(false);
@@ -163,54 +153,73 @@ const Detail = ({ signature }: { signature: Signature }) => {
           {correct}
         </View>
       )}
-      {signature.photoPath && hasStrokes && (
-        <Segments
-          options={variantOptions()}
-          value={variant}
-          onChange={setVariant}
-          background={palette.sauge100}
-        />
-      )}
-      <View style={[styles.tiles, isLying && styles.tilesLying]}>
-        {hasStrokes && (
-          <Tile
-            icon="sparkle"
-            title={t('detail.retouch')}
-            disabled={isBusy}
-            onPress={openEditor}
-          />
-        )}
-        <Tile
-          icon="export"
-          title={t('detail.share')}
-          disabled={isBusy}
-          onPress={() =>
-            variant === 'signed'
-              ? router.push({
-                  pathname: '/share',
-                  params: { signatureId: signature.id },
-                })
-              : void share(makeImage)
-          }
-        />
-        <Tile
-          icon="phone"
-          title={t('detail.wallpaper')}
-          disabled={isBusy}
+      {isGuest ? (
+        <PillButton
+          title={t('gallery.keep')}
           onPress={() =>
             router.push({
-              pathname: '/wallpaper-editor',
-              params: { signatureId: signature.id },
+              pathname: '/account',
+              params: { next: 'gallery', reason: 'save' },
             })
           }
         />
-        <Tile
-          icon="download"
-          title={t('detail.save')}
-          disabled={isBusy}
-          onPress={() => void save(makeImage)}
-        />
-      </View>
+      ) : (
+        <>
+          {signature.photoPath && hasStrokes && (
+            <Segments
+              options={variantOptions()}
+              value={variant}
+              onChange={setVariant}
+              background={palette.sauge100}
+            />
+          )}
+          <View style={[styles.tiles, isLying && styles.tilesLying]}>
+            {isPlus && hasStrokes && (
+              <Tile
+                icon="sparkle"
+                title={t('detail.retouch')}
+                disabled={isBusy}
+                onPress={() =>
+                  router.push({
+                    pathname: '/signature-edit',
+                    params: { signatureId: signature.id },
+                  })
+                }
+              />
+            )}
+            <Tile
+              icon="export"
+              title={t('detail.share')}
+              disabled={isBusy}
+              onPress={() =>
+                variant === 'signed'
+                  ? router.push({
+                      pathname: '/share',
+                      params: { signatureId: signature.id },
+                    })
+                  : void share(makeImage)
+              }
+            />
+            <Tile
+              icon="phone"
+              title={t('detail.wallpaper')}
+              disabled={isBusy}
+              onPress={() =>
+                router.push({
+                  pathname: '/wallpaper-editor',
+                  params: { signatureId: signature.id },
+                })
+              }
+            />
+            <Tile
+              icon="download"
+              title={t('detail.save')}
+              disabled={isBusy}
+              onPress={() => void save(makeImage)}
+            />
+          </View>
+        </>
+      )}
       <View style={styles.foot}>
         <Text style={[text.body, styles.place]} numberOfLines={2}>
           {place}
@@ -227,24 +236,6 @@ const Detail = ({ signature }: { signature: Signature }) => {
     <>
       {notice}
       {photosDialog}
-      <Dialog
-        isOpen={isPlusOffered}
-        title={t('plus.title')}
-        message={
-          HAS_CODES ? t('plus.text') : `${t('plus.text')} ${t('plus.soon')}`
-        }
-        keep={t(HAS_CODES ? 'code.title' : 'plus.ok')}
-        onKeep={() => {
-          setIsPlusOffered(false);
-          if (HAS_CODES) {
-            router.push('/code');
-          }
-        }}
-        leave={t('common.later')}
-        onLeave={() => setIsPlusOffered(false)}
-        isLeavingHarmless
-        onClose={() => setIsPlusOffered(false)}
-      />
       <Dialog
         isOpen={isDeleting}
         title={t('detail.deleteTitle')}

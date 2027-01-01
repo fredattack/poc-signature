@@ -19,7 +19,7 @@ export const PlusGains = ({
     ['images', 'offer.wall', HAS_FREE_VERSION],
     ['sparkle', 'offer.retouch', true],
     ['check-circle', 'offer.noAds', HAS_FREE_VERSION],
-    ['ticket', 'offer.challenges', hasFans],
+    ['users', 'offer.fans', hasFans],
   ];
   return gains.map(
     ([icon, key, isGained]) =>

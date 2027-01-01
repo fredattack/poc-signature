@@ -13,13 +13,13 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, palette } from '@signature/ui/theme';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { useHasFans } from '@/hooks/useHasFans';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t, type TranslationKey } from '@/i18n';
 import { useStart } from '@/lib/navigation';
-import { useFansStore } from '@/store/fans-store';
 
 const WIDTH = 348;
-/** With three pages, or four once the Fans tab is open. */
+/** With three pages, or four with the Fans tab. */
 const SIZES = {
   3: { tab: 116, step: 132, circle: 96 },
   4: { tab: 84, step: 88, circle: 92 },
@@ -70,7 +70,7 @@ export const FloatingBar = ({ state }: BottomTabBarProps) => (
 );
 
 const Bar = ({ state }: Pick<BottomTabBarProps, 'state'>) => {
-  const hasFans = useFansStore(({ isOpen }) => isOpen);
+  const hasFans = useHasFans();
   const routes = state.routes.filter(({ name }) => name !== 'fans' || hasFans);
   const currentKey = state.routes[state.index]?.key;
   const currentIndex = Math.max(

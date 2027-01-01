@@ -10,6 +10,7 @@ import { useBarSpace, useSideBar } from '@/components/design/FloatingBar';
 import { Mascot } from '@/components/design/Mascot';
 import { OutlinedText } from '@/components/design/OutlinedText';
 import { Screen, SideBySide, useStage } from '@/components/design/Screen';
+import { useIsGuest } from '@/hooks/useIsGuest';
 import { useHaptics } from '@/hooks/useHaptics';
 import { t } from '@/i18n';
 import { useStart } from '@/lib/navigation';
@@ -36,7 +37,8 @@ const Home = () => {
   const signatures = useActiveSignatures();
   const isEmpty = signatures.length === 0;
 
-  const blank = (
+  const isGuest = useIsGuest();
+  const blank = !isGuest && (
     <PillButton
       title={t('home.withoutPhoto')}
       onPress={() => start('blank')}
