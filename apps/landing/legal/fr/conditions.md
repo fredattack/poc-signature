@@ -22,6 +22,8 @@ Demande toujours l’accord de la personne avant de la prendre en photo et de la
 
 **Tu es seul responsable de ce que tu publies ou partages.** En publiant un selfie ou une signature, tu certifies que tu as l’accord des personnes concernées.
 
+Avant de publier dans l’onglet Fans, demande-toi si la star sait que d’autres fans verront ce selfie. Si elle change d’avis, retire-le. L’app te demande d’accepter les règles du fil avant ta première publication.
+
 Si une personne se plaint d’une de tes publications, c’est à toi d’y répondre. Si ta faute nous cause un dommage, nous pouvons te demander de le réparer, dans les limites de la loi.
 
 ## Ce qui est interdit
@@ -30,13 +32,29 @@ Si une personne se plaint d’une de tes publications, c’est à toi d’y rép
 - Vendre une signature ou s’en servir pour tromper, ou pour signer un document
 - Harceler une personne, la prendre en photo malgré son refus ou dans un lieu privé
 - Enregistrer des images illégales, haineuses ou sexuelles
+- Publier un selfie sans l’accord de la star ou d’une autre personne reconnaissable
+- Révéler le domicile, l’hôtel ou un autre lieu privé d’une star
+- Te faire passer pour quelqu’un d’autre
+- Insulter, menacer ou humilier quelqu’un dans une phrase, un pseudo ou un groupe
 - Attaquer l’app, contourner ses limites ou accéder au compte d’un autre
 
 ## Tes images restent à toi
 
-Nous n’avons aucun droit de propriété sur tes selfies. Tu nous autorises seulement à les stocker, les copier et les afficher pour faire marcher ton compte. Cette autorisation s’arrête quand tu les supprimes. Nous ne les utilisons pas pour notre publicité sans te le demander, à toi et à la star.
+Nous n’avons aucun droit de propriété sur tes selfies. Tu nous autorises seulement à les stocker, les copier et les afficher pour faire marcher ton compte. Si tu publies un selfie, tu nous autorises aussi à le montrer aux autres fans dans l’onglet Fans, gratuitement et pour rien d’autre. Ces autorisations s’arrêtent quand tu retires ou supprimes le selfie. Nous ne les utilisons pas pour notre publicité sans te le demander, à toi et à la star.
 
 Le nom signIdol, le logo, les dessins et le code de l’app nous appartiennent.
+
+## L’onglet Fans
+
+L’onglet Fans fait partie de signIdol+. Cette partie s’applique dès que l’onglet apparaît dans ton app.
+
+- **Ce que nous vérifions :** nous ne regardons pas chaque image avant sa publication. Un outil automatique refuse des mots insultants.
+- **Signaler :** un bouton permet de signaler un selfie, un fan ou un groupe. Sans compte, écris à [info@hddev.be](mailto:info@hddev.be).
+- **Masquer :** une image signalée par trois fans, ou par la personne photographiée, est masquée en attendant notre décision.
+- **Bloquer :** un fan bloqué ne voit plus tes selfies et tu ne vois plus les siens.
+- **Décider :** une personne examine les signalements. Nous pouvons laisser le contenu, le retirer ou suspendre le profil.
+- **Contester :** nous te disons dans l’app ce que nous avons décidé et pourquoi. Si tu n’es pas d’accord, une personne regarde de nouveau.
+- **Concours :** certains événements peuvent proposer un lot. Il faut alors avoir au moins 18 ans et accepter le règlement du concours dans l’app. Apple et Google n’organisent pas ces concours et n’en sont pas responsables.
 
 <!-- plus:start -->
 ## signIdol+
