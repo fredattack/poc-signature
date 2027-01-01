@@ -22,6 +22,8 @@ Frag die Person immer, bevor du sie fotografierst und signieren lässt. Ein Foto
 
 **Für das, was du veröffentlichst oder teilst, bist allein du verantwortlich.** Wenn du ein Selfie oder ein Autogramm veröffentlichst, versicherst du, dass die betroffenen Personen einverstanden sind.
 
+Bevor du im Tab Fans etwas veröffentlichst, frag dich, ob der Star weiß, dass andere Fans dieses Selfie sehen werden. Überlegt der Star es sich anders, zieh es zurück. Vor deiner ersten Veröffentlichung bittet dich die App, die Regeln im Feed zu akzeptieren.
+
 Beschwert sich jemand über etwas, das du veröffentlicht hast, musst du darauf antworten. Entsteht uns durch dein Verschulden ein Schaden, können wir in den Grenzen des Gesetzes Ersatz von dir verlangen.
 
 ## Was verboten ist
@@ -30,13 +32,29 @@ Beschwert sich jemand über etwas, das du veröffentlicht hast, musst du darauf 
 - Ein Autogramm verkaufen oder nutzen, um zu täuschen oder ein Dokument zu unterschreiben
 - Eine Person belästigen oder gegen ihren Willen oder an einem privaten Ort fotografieren
 - Illegale, hasserfüllte oder sexuelle Bilder speichern
+- Ein Selfie ohne das Einverständnis des Stars oder einer anderen erkennbaren Person veröffentlichen
+- Die Wohnung, das Hotel oder einen anderen privaten Ort eines Stars verraten
+- Sich als jemand anderes ausgeben
+- Jemanden in einem Text, einem Nutzernamen oder einer Gruppe beleidigen, bedrohen oder demütigen
 - Die App angreifen, ihre Grenzen umgehen oder auf ein fremdes Konto zugreifen
 
 ## Deine Bilder gehören dir
 
-Wir haben kein Eigentum an deinen Selfies. Du erlaubst uns nur, sie zu speichern, zu kopieren und anzuzeigen, damit dein Konto funktioniert. Diese Erlaubnis endet, wenn du sie löschst. Wir verwenden sie nicht für unsere Werbung, ohne dich und den Star zu fragen.
+Wir haben kein Eigentum an deinen Selfies. Du erlaubst uns nur, sie zu speichern, zu kopieren und anzuzeigen, damit dein Konto funktioniert. Wenn du ein Selfie veröffentlichst, erlaubst du uns auch, es anderen Fans im Tab Fans zu zeigen, kostenlos und für nichts anderes. Diese Erlaubnisse enden, wenn du das Selfie zurückziehst oder löschst. Wir verwenden sie nicht für unsere Werbung, ohne dich und den Star zu fragen.
 
 Der Name signIdol, das Logo, die Zeichnungen und der Code der App gehören uns.
+
+## Der Tab Fans
+
+Der Tab Fans gehört zu signIdol+. Dieser Abschnitt gilt, sobald der Tab in deiner App erscheint.
+
+- **Was wir prüfen:** Wir sehen uns nicht jedes Bild vor der Veröffentlichung an. Ein automatisches Werkzeug lehnt beleidigende Wörter ab.
+- **Melden:** Über einen Knopf kannst du ein Selfie, einen Fan oder eine Gruppe melden. Ohne Konto schreib an [info@hddev.be](mailto:info@hddev.be).
+- **Verbergen:** Ein Bild, das drei Fans oder die fotografierte Person gemeldet haben, wird bis zu unserer Entscheidung verborgen.
+- **Blockieren:** Ein blockierter Fan sieht deine Selfies nicht mehr, und du siehst seine nicht mehr.
+- **Entscheiden:** Ein Mensch prüft die Meldungen. Wir können den Inhalt stehen lassen, ihn entfernen oder das Profil sperren.
+- **Widersprechen:** Wir sagen dir in der App, was wir entschieden haben und warum. Bist du nicht einverstanden, sieht es sich noch einmal ein Mensch an.
+- **Gewinnspiele:** Bei manchen Events kann es einen Preis geben. Dann musst du mindestens 18 sein und die Teilnahmebedingungen in der App akzeptieren. Apple und Google veranstalten diese Gewinnspiele nicht und sind nicht dafür verantwortlich.
 
 <!-- plus:start -->
 ## signIdol+

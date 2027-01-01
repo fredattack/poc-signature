@@ -22,6 +22,8 @@ Vraag altijd toestemming voordat je iemand fotografeert en laat signeren. Een fo
 
 **Alleen jij bent verantwoordelijk voor wat je publiceert of deelt.** Door een selfie of een handtekening te publiceren, verklaar je dat je de toestemming hebt van de betrokken personen.
 
+Vraag je af, voor je iets in de tab Fans publiceert, of je idool weet dat andere fans deze selfie zullen zien. Verandert je idool van gedachten, haal de selfie dan weg. De app vraagt je de regels van de feed te accepteren voor je de eerste keer publiceert.
+
 Klaagt iemand over iets wat jij hebt gepubliceerd, dan is het aan jou om te antwoorden. Lijden wij schade door jouw fout, dan kunnen we je vragen die te vergoeden, binnen de grenzen van de wet.
 
 ## Wat niet mag
@@ -30,13 +32,29 @@ Klaagt iemand over iets wat jij hebt gepubliceerd, dan is het aan jou om te antw
 - Een handtekening verkopen, of gebruiken om te misleiden of een document te ondertekenen
 - Iemand lastigvallen, of fotograferen tegen zijn of haar wil of op een privéplaats
 - Illegale, haatdragende of seksuele beelden opslaan
+- Een selfie publiceren zonder de toestemming van je idool of van iemand anders die herkenbaar is
+- De woning, het hotel of een andere privéplaats van een idool bekendmaken
+- Je voordoen als iemand anders
+- Iemand beledigen, bedreigen of vernederen in een tekst, een gebruikersnaam of een groep
 - De app aanvallen, de beperkingen omzeilen of in het account van iemand anders gaan
 
 ## Je beelden blijven van jou
 
-Wij hebben geen eigendomsrecht op je selfies. Je geeft ons alleen toestemming om ze op te slaan, te kopiëren en te tonen zodat je account werkt. Die toestemming stopt wanneer je ze verwijdert. We gebruiken ze niet voor onze reclame zonder het te vragen, aan jou en aan je idool.
+Wij hebben geen eigendomsrecht op je selfies. Je geeft ons alleen toestemming om ze op te slaan, te kopiëren en te tonen zodat je account werkt. Publiceer je een selfie, dan geef je ons ook toestemming om die aan andere fans te tonen in de tab Fans, gratis en voor niets anders. Deze toestemmingen stoppen wanneer je de selfie weghaalt of verwijdert. We gebruiken ze niet voor onze reclame zonder het te vragen, aan jou en aan je idool.
 
 De naam signIdol, het logo, de tekeningen en de code van de app zijn van ons.
+
+## De tab Fans
+
+De tab Fans hoort bij signIdol+. Dit deel geldt zodra de tab in je app verschijnt.
+
+- **Wat we controleren:** we bekijken niet elk beeld voor het wordt gepubliceerd. Een automatisch hulpmiddel weigert beledigende woorden.
+- **Melden:** met een knop kun je een selfie, een fan of een groep melden. Heb je geen account, schrijf dan naar [info@hddev.be](mailto:info@hddev.be).
+- **Verbergen:** een beeld dat door drie fans is gemeld, of door de persoon op de foto, wordt verborgen tot we beslissen.
+- **Blokkeren:** een geblokkeerde fan ziet jouw selfies niet meer en jij ziet die van de ander niet meer.
+- **Beslissen:** iemand van ons bekijkt de meldingen. We kunnen de inhoud laten staan, weghalen of het profiel schorsen.
+- **Betwisten:** we laten je in de app weten wat we hebben beslist en waarom. Ben je het niet eens, dan kijkt er opnieuw iemand naar.
+- **Wedstrijden:** bij sommige evenementen kan er een prijs te winnen zijn. Je moet dan minstens 18 jaar zijn en het wedstrijdreglement in de app accepteren. Apple en Google organiseren deze wedstrijden niet en zijn er niet verantwoordelijk voor.
 
 <!-- plus:start -->
 ## signIdol+

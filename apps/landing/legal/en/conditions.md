@@ -22,6 +22,8 @@ Always ask the person before you take their picture and have them sign. Taking a
 
 **You alone are responsible for what you publish or share.** By publishing a selfie or a signature, you certify that you have the consent of the people concerned.
 
+Before publishing in the Fans tab, ask yourself whether the star knows that other fans will see this selfie. If they change their mind, take it down. The app asks you to accept the rules of the feed before you publish for the first time.
+
 If someone complains about something you published, it is up to you to answer. If your fault causes us harm, we can ask you to make it good, within the limits of the law.
 
 ## What is not allowed
@@ -30,13 +32,29 @@ If someone complains about something you published, it is up to you to answer. I
 - Selling a signature, or using it to deceive or to sign a document
 - Harassing someone, or taking their picture against their will or in a private place
 - Storing illegal, hateful or sexual images
+- Publishing a selfie without the consent of the star or of another recognizable person
+- Revealing a star’s home, hotel or other private place
+- Pretending to be someone else
+- Insulting, threatening or humiliating someone in a caption, a username or a group
 - Attacking the app, getting around its limits or accessing someone else’s account
 
 ## Your pictures stay yours
 
-We have no ownership of your selfies. You only allow us to store, copy and display them to make your account work. That permission ends when you delete them. We don’t use them in our advertising without asking you, and the star.
+We have no ownership of your selfies. You only allow us to store, copy and display them to make your account work. If you publish a selfie, you also allow us to show it to other fans in the Fans tab, free of charge and for nothing else. These permissions end when you take down or delete the selfie. We don’t use them in our advertising without asking you, and the star.
 
 The signIdol name, the logo, the drawings and the app’s code belong to us.
+
+## The Fans tab
+
+The Fans tab is part of signIdol+. This section applies as soon as the tab appears in your app.
+
+- **What we check:** we don’t look at each picture before it is published. An automatic tool refuses insulting words.
+- **Reporting:** a button lets you report a selfie, a fan or a group. Without an account, write to [info@hddev.be](mailto:info@hddev.be).
+- **Hiding:** a picture reported by three fans, or by the person in it, is hidden until we decide.
+- **Blocking:** a blocked fan no longer sees your selfies, and you no longer see theirs.
+- **Deciding:** a person looks at the reports. We can leave the content, remove it or suspend the profile.
+- **Contesting:** we tell you in the app what we decided and why. If you disagree, a person looks again.
+- **Contests:** some events may offer a prize. You must then be at least 18 and accept the contest rules in the app. Apple and Google do not organize these contests and are not responsible for them.
 
 <!-- plus:start -->
 ## signIdol+

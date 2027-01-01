@@ -2,7 +2,7 @@
 
 Last updated: {{DATE}}
 
-signIdol lets you take a selfie with your star and have them sign it with a finger. Your selfies are private: we don’t publish them and we don’t sell them. The free version shows ads; signIdol+ shows none.
+signIdol lets you take a selfie with your star and have them sign it with a finger. Your selfies stay private unless you publish them yourself. We don’t sell them. The free version shows ads; signIdol+ shows none.
 
 ## Who is responsible for your data
 
@@ -37,6 +37,30 @@ Your signed selfie stays on your phone only. It is erased after 7 days if you do
 - **Location:** only when you tap the place button.
 
 You can refuse any permission, or take it back in your phone’s settings.
+
+## The Fans tab
+
+The Fans tab is part of signIdol+. This section applies as soon as the tab appears in your app. Until then, nobody but you sees your selfies in signIdol.
+
+Nothing is published without you: for each signed selfie, you choose to publish it or keep it to yourself.
+
+- **What fans see:** the signed selfie, your username, your city if you gave it, your caption, the star’s name, the city of the selfie and its groups. Never your email address or your exact location.
+- **Who sees it:** fans who have signIdol+ and a profile, except those you block. You can also limit it to the fans you have accepted. Your selfie appears in the feed and in its groups. On your wall, a fan you haven’t accepted sees only the last selfie you published.
+- **When it appears:** right away. Nobody checks it beforehand. We look at the pictures that are reported.
+- **Changing your mind:** you can take down a published selfie at any time. It stays on your wall, for you alone. It may still show for five minutes on another fan’s phone, and we cannot erase a screenshot.
+- **If your signIdol+ ends:** your published selfies are hidden from other fans. They come back if you return to signIdol+, unless you have taken them down. Without signIdol+, you can still delete a selfie from your wall, or your whole fan profile in the settings. A suspended profile is deleted with the account.
+- **Being found:** fans can search for you by your signIdol username, or by the Instagram, TikTok and Facebook usernames you type in yourself. We don’t check them. You can leave the search in the settings.
+
+**If you are under 18:** only the fans you have accepted see your published selfies, and the search does not find you. To let a friend find you, give them your invitation code. You can change it whenever you like.
+
+| Fans tab data | Why | Legal basis | How long |
+| --- | --- | --- | --- |
+| Published selfie, caption, star’s name, city and groups | To show it to other fans | Your consent | Until you take it down, or delete your account |
+| signIdol username and profile | To introduce you to other fans | Contract | Until you delete your fan profile, or your account |
+| City and Instagram, TikTok and Facebook usernames, if you give them | To let fans find you | Your consent | Until you erase them, or your account |
+| Date of birth, asked only once and never shown | To protect minors | Legitimate interest: protecting minors | Until the account is deleted |
+| Accepted or blocked fans, groups, bravos, stars you hope to meet and challenges | To make the tab work | Contract | Until you remove them, or your account |
+| Reports and decisions made | To remove what doesn’t belong and explain it | Legitimate interest: the safety of fans | One year after the decision |
 
 ## Advertising
 
@@ -73,7 +97,7 @@ If our answer doesn’t satisfy you, you can file a complaint with the [Belgian 
 
 ## If you are the person in the photo
 
-A fan is keeping a selfie with you, or has published it, and you don’t agree? Write to [info@hddev.be](mailto:info@hddev.be) with enough detail to recognize the picture. We look at every request and remove from our servers whatever must be removed. For a picture already published on a social network, you also need to contact that network.
+A fan is keeping a selfie with you, or has published it, and you don’t agree? You don’t need an account: write to [info@hddev.be](mailto:info@hddev.be) with enough detail to recognize the picture. If it is published in the Fans tab, we hide it while we look at your request. We remove from our servers whatever must be removed, and we tell you what we decided. For a picture published on a social network, you also need to contact that network.
 
 ## Minimum age
 
@@ -81,4 +105,4 @@ signIdol is for people aged 13 and over. If your country sets a higher age for g
 
 ## Security and changes
 
-Everything exchanged with our server is encrypted, and your photos are served only to your account. If this page changes in an important way, we will tell you in the app or by email before the change applies.
+Everything exchanged with our server is encrypted, and your photos are served only to your account, except the selfies you publish in the Fans tab. If this page changes in an important way, we will tell you in the app or by email before the change applies.

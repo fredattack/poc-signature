@@ -22,6 +22,8 @@ Chiedi sempre il consenso della persona prima di fotografarla e di farla firmare
 
 **La responsabilità di ciò che pubblichi o condividi è solo tua.** Pubblicando un selfie o una firma, dichiari di avere il consenso delle persone interessate.
 
+Prima di pubblicare nella scheda Fans, chiediti se l’idolo sa che altri fan vedranno questo selfie. Se cambia idea, ritiralo. L’app ti chiede di accettare le regole della bacheca prima della tua prima pubblicazione.
+
 Se qualcuno si lamenta di una tua pubblicazione, spetta a te rispondere. Se una tua colpa ci causa un danno, possiamo chiederti di risarcirlo, nei limiti della legge.
 
 ## Che cosa è vietato
@@ -30,13 +32,29 @@ Se qualcuno si lamenta di una tua pubblicazione, spetta a te rispondere. Se una 
 - Vendere una firma o usarla per ingannare, o per firmare un documento
 - Molestare una persona, fotografarla contro la sua volontà o in un luogo privato
 - Salvare immagini illegali, di odio o sessuali
+- Pubblicare un selfie senza il consenso dell’idolo o di un’altra persona riconoscibile
+- Rivelare la casa, l’hotel o un altro luogo privato di un idolo
+- Fingere di essere qualcun altro
+- Insultare, minacciare o umiliare qualcuno in una frase, in un nome utente o in un gruppo
 - Attaccare l’app, aggirarne i limiti o entrare nell’account di altri
 
 ## Le tue immagini restano tue
 
-Non abbiamo alcun diritto di proprietà sui tuoi selfie. Ci autorizzi solo a conservarli, copiarli e mostrarli per far funzionare il tuo account. Questa autorizzazione finisce quando li elimini. Non li usiamo per la nostra pubblicità senza chiederlo, a te e all’idolo.
+Non abbiamo alcun diritto di proprietà sui tuoi selfie. Ci autorizzi solo a conservarli, copiarli e mostrarli per far funzionare il tuo account. Se pubblichi un selfie, ci autorizzi anche a mostrarlo agli altri fan nella scheda Fans, gratuitamente e per nient’altro. Queste autorizzazioni finiscono quando ritiri o elimini il selfie. Non li usiamo per la nostra pubblicità senza chiederlo, a te e all’idolo.
 
 Il nome signIdol, il logo, i disegni e il codice dell’app sono nostri.
+
+## La scheda Fans
+
+La scheda Fans fa parte di signIdol+. Questa parte si applica da quando la scheda compare nella tua app.
+
+- **Che cosa controlliamo:** non guardiamo ogni immagine prima della pubblicazione. Uno strumento automatico rifiuta parole offensive.
+- **Segnalare:** un pulsante permette di segnalare un selfie, un fan o un gruppo. Senza account, scrivi a [info@hddev.be](mailto:info@hddev.be).
+- **Nascondere:** un’immagine segnalata da tre fan, o dalla persona fotografata, viene nascosta in attesa della nostra decisione.
+- **Bloccare:** un fan bloccato non vede più i tuoi selfie e tu non vedi più i suoi.
+- **Decidere:** una persona esamina le segnalazioni. Possiamo lasciare il contenuto, toglierlo o sospendere il profilo.
+- **Contestare:** ti diciamo nell’app che cosa abbiamo deciso e perché. Se non ti va bene, una persona controlla di nuovo.
+- **Concorsi:** alcuni eventi possono offrire un premio. In quel caso devi avere almeno 18 anni e accettare il regolamento del concorso nell’app. Apple e Google non organizzano questi concorsi e non ne sono responsabili.
 
 <!-- plus:start -->
 ## signIdol+
