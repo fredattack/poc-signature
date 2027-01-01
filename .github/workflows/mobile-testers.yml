@@ -51,6 +51,9 @@ jobs:
 
       - run: corepack enable
 
+      # app.config.js needs the packages before the build makes its own copy
+      - run: pnpm install --frozen-lockfile
+
       - name: Free the disk for the native build
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
 
@@ -90,6 +93,9 @@ jobs:
           node-version: '22.24.0'
 
       - run: corepack enable
+
+      # app.config.js needs the packages before the build makes its own copy
+      - run: pnpm install --frozen-lockfile
 
       - name: Put the Apple key in a file
         env:
