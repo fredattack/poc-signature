@@ -35,6 +35,7 @@ jobs:
           script: |
             adb install -r app-release.apk
             adb shell dumpsys package be.hddev.signidol | grep versionCode
+            bash .github/check/arm-libs.sh
             adb logcat -c
             python3 .github/check/walk.py; code=$?; adb logcat -d > shots/logcat.txt; exit $code
       - if: always()
