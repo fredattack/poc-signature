@@ -38,6 +38,13 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "appName": "signIdol",
+        "language": "fr-FR",
+        "sku": "signidol-ios",
+        "bundleIdentifier": "be.hddev.signidol"
+      }
+    }
   }
 }

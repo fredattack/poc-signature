@@ -66,6 +66,16 @@
         }
       ],
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Used to note the city where you got the autograph, only when you ask for it.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
+        }
+      ],
+      [
         "expo-localization",
         {
           "supportedLocales": ["fr", "en", "nl", "it", "de", "es"]
