@@ -193,6 +193,8 @@ export const fr = {
     until: 'À toi jusqu’au',
     after:
       'Après, ça s’arrête tout seul\u00a0: rien à payer. Tes selfies restent sur ton mur.',
+    where:
+      'Pour retoucher, ouvre un selfie dans ta Galerie, puis «\u00a0Retoucher\u00a0».',
     selfie: 'Prendre un selfie',
     toSettings: 'Retour aux réglages',
     account: 'Un compte d’abord',

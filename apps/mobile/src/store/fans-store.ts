@@ -12,13 +12,15 @@ interface FansState {
   load: () => Promise<void>;
 }
 
-export const useFansStore = create<FansState>((set) => ({
+export const useFansStore = create<FansState>((set, get) => ({
   isOpen: false,
   load: async () => {
     if (!isCloudAvailable) {
       return;
     }
-    set({ isOpen: (await asyncStorage.get<boolean>(KEY)) === true });
+    if (!get().isOpen) {
+      set({ isOpen: (await asyncStorage.get<boolean>(KEY)) === true });
+    }
     try {
       const isOpen = await api.isFansOpen();
       set({ isOpen });

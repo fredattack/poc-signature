@@ -29,6 +29,7 @@ import { codeErrorKey, tidyCode } from '@/lib/plus-code';
 import { type Start, useBackButton, useGoOn, useGoTo } from '@/lib/navigation';
 import { api, ApiError, isCloudAvailable } from '@/services/cloud/api';
 import { useAccountStore } from '@/store/account-store';
+import { useFansStore } from '@/store/fans-store';
 import { usePlusStore } from '@/store/plus-store';
 
 export default function CodeScreen() {
@@ -98,7 +99,8 @@ const CodeForm = ({ onAccepted }: { onAccepted: () => void }) => {
       const { plusUntil } = await api.redeemCode(code);
       onAccepted();
       usePlusStore.getState().keep(plusUntil);
-      // The challenges open too
+      // The fans open too
+      void useFansStore.getState().load();
       void queries.invalidateQueries();
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === 'already_plus') {
@@ -249,6 +251,7 @@ const Accepted = () => {
   );
   const actions = (
     <>
+      <Text style={styles.after}>{t('code.where')}</Text>
       <Text style={styles.after}>{t('code.after')}</Text>
       <PillButton
         title={t(next === 'blank' ? 'home.withoutPhoto' : 'code.selfie')}

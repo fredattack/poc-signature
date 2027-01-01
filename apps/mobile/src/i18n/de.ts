@@ -196,6 +196,8 @@ export const de: Dictionary = {
     until: 'Für dich bis zum',
     after:
       'Danach endet es von selbst: Du zahlst nichts. Deine Selfies bleiben an deiner Wand.',
+    where:
+      'Zum Bearbeiten öffne ein Selfie in deiner Galerie, dann „Bearbeiten“.',
     selfie: 'Selfie machen',
     toSettings: 'Zurück zu den Einstellungen',
     account: 'Erst ein Konto',
