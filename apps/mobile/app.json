@@ -61,6 +61,14 @@
       ],
       "expo-font",
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "The camera takes the selfie. Nothing is filmed.",
