@@ -11,8 +11,8 @@ import { analytics } from '@/services/analytics/tracker';
 import { AmplitudeTracker } from '@/services/analytics/amplitude';
 import { initSentry } from '@/services/analytics/sentry';
 import { asyncStorage } from '@/services/storage/async-storage';
-import { STORAGE_KEYS } from '@/utils/constants';
-import { AnalyticsConfig } from '@/types/analytics.types';
+import { STORAGE_KEYS } from '@signature/shared/utils';
+import { AnalyticsConfig } from '@signature/shared/types';
 
 interface AnalyticsContextValue {
   analyticsEnabled: boolean;

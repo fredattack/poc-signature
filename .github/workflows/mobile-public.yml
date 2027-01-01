@@ -1,0 +1,57 @@
+name: Mobile, public release
+
+# Gives the public a build that the testers already have. Nothing is rebuilt.
+# A tag names the build: android-15 is the build 15 of Google Play, ios-15 the
+# build 15 of TestFlight. The stores-public environment then waits for a click.
+
+on:
+  push:
+    tags: ['android-[0-9]+', 'ios-[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-public-${{ github.ref_name }}
+
+env:
+  FASTLANE_SKIP_UPDATE_CHECK: '1'
+
+jobs:
+  android:
+    name: Google Play, production
+    if: startsWith(github.ref_name, 'android-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: stores-public
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Give the build to the public
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.GOOGLE_PLAY_KEY }}
+        run: BUILD="${GITHUB_REF_NAME#android-}" fastlane android public
+
+  ios:
+    name: App Store, review by Apple
+    if: startsWith(github.ref_name, 'ios-')
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: stores-public
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the Apple key in a file
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+        run: printf '%s' "$APPLE_KEY" > "$RUNNER_TEMP/apple.p8"
+      - name: Ask Apple to review the build
+        env:
+          APPLE_KEY_PATH: ${{ runner.temp }}/apple.p8
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+        run: BUILD="${GITHUB_REF_NAME#ios-}" fastlane ios public

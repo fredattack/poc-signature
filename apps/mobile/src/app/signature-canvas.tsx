@@ -1,599 +1,385 @@
-// Signature capture screen - the canvas stays put, only the form scrolls
+// The star signs here, on the selfie when there is one
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { StyleSheet } from 'react-native';
+import { Text, View } from '@/components/design/native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { fonts, palette } from '@signature/ui/theme';
+import { PillButton, RoundButton, TextLink } from '@/components/design/Buttons';
+import { Dialog } from '@/components/design/Dialog';
+import { useNotice } from '@/components/design/Notice';
+import { TopBar, TrialBadge } from '@/components/design/Pieces';
 import {
-  Alert,
-  Dimensions,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View,
-  type ViewInstance,
-} from 'react-native';
-import Animated, { SlideInUp } from 'react-native-reanimated';
-import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+  Screen,
+  SideBySide,
+  usePictureWidth,
+  useStage,
+} from '@/components/design/Screen';
+import { text } from '@/components/design/text';
+import { DEFAULT_INK, Inks } from '@/components/signature/Inks';
 import { SignatureCanvas } from '@/components/signature/SignatureCanvas';
-import { ColorPickerDropdown } from '@/components/signature/ColorPickerDropdown';
-import { BackgroundColorPicker } from '@/components/signature/BackgroundColorPicker';
-import { Header } from '@/components/shared/Header';
-import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
-import { Input } from '@/components/ui/Input';
-import { useSignature } from '@/hooks/useSignature';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { useHaptics } from '@/hooks/useHaptics';
-import { useOrientation } from '@/hooks/useOrientation';
-import { ANALYTICS_EVENTS } from '@/constants/analytics-events';
-import { fonts, useThemeTokens } from '@signature/ui/theme';
+import { useSignature } from '@/hooks/useSignature';
+import { useTrialEnd } from '@/hooks/useTrialEnd';
+import { t } from '@/i18n';
+import { useBackButton } from '@/lib/navigation';
+import {
+  BLANK_CANVAS,
+  CANVAS_UNITS,
+  canvasForPhoto,
+  fitInside,
+} from '@/lib/strokes';
+import { useTrialStore } from '@/store/trial-store';
 
-// Custom canvas height for single-page layout (no scroll)
-const COMPACT_CANVAS_HEIGHT = 280;
+type Params = {
+  mode?: string;
+  photoUri?: string;
+  photoWidth?: string;
+  photoHeight?: string;
+};
+
+const AREA_WIDTH = 342;
+const HERE_WIDTH = 320;
+const HERE_LYING = 240;
+/** Held sideways, the tools take little: the rest is for the signature. */
+const RAIL = 150;
 
 export default function SignatureCanvasScreen() {
-  const router = useRouter();
-  const canvasRef = useRef<ViewInstance | null>(null);
-  const [clearSignal, setClearSignal] = useState(0);
-  const [showLandscapeControls, setShowLandscapeControls] = useState(false);
-  const { track } = useAnalytics();
-  const haptics = useHaptics();
-  const orientation = useOrientation();
-  const theme = useThemeTokens();
-  const { colors, tokens } = theme;
-  const styles = useMemo(() => createStyles(theme), [theme]);
-
-  const isLandscape = orientation === 'landscape';
-
-  // Calculate canvas dimensions based on orientation
-  const canvasDimensions = useMemo(() => {
-    if (isLandscape) {
-      const { width, height } = Dimensions.get('window');
-      const horizontalMargin = tokens.spacing.md * 2; // Margins on both sides
-      return {
-        width: width - horizontalMargin, // Full width minus margins
-        height: height - 100, // Space for floating controls at bottom
-      };
-    }
-    return {
-      width: undefined, // Let SignatureCanvas use its default
-      height: COMPACT_CANVAS_HEIGHT,
-    };
-  }, [isLandscape, tokens.spacing.md]);
-
-  const {
-    paths,
-    currentColor,
-    backgroundColor,
-    celebrityName,
-    captureLocation,
-    isSaving,
-    error,
-    isValid,
-    validationError,
-    addPath,
-    clearCanvas,
-    setColor,
-    setBackgroundColor,
-    setCelebrityName,
-    setCanvasRef,
-    toggleLocationCapture,
-    saveSignature,
-  } = useSignature({ enableLocation: true });
-
-  useEffect(() => {
-    setCanvasRef(canvasRef);
-  }, [setCanvasRef]);
-
-  useEffect(() => {
-    track(ANALYTICS_EVENTS.SIGNATURE_STARTED);
-  }, [track]);
-
-  const handleClear = () => {
-    haptics.triggerMedium();
-    clearCanvas();
-    setClearSignal((value) => value + 1);
-  };
-
-  const handleSave = async () => {
-    const signature = await saveSignature();
-
-    if (signature) {
-      haptics.triggerSuccess();
-      Alert.alert('Success', 'Signature saved successfully!', [
-        {
-          text: 'OK',
-          onPress: () => router.back(),
-        },
-      ]);
-    } else if (error) {
-      haptics.triggerError();
-      Alert.alert('Error', error);
-    }
-  };
-
-  const handleBack = () => {
-    if (paths.length > 0) {
-      Alert.alert(
-        'Discard Signature?',
-        'You have an unsaved signature. Are you sure you want to go back?',
-        [
-          {
-            text: 'Cancel',
-            style: 'cancel',
-          },
-          {
-            text: 'Discard',
-            style: 'destructive',
-            onPress: () => router.back(),
-          },
-        ]
-      );
-    } else {
-      router.back();
-    }
-  };
-
-  const handleInfo = () => {
-    Alert.alert(
-      'Signature Capture',
-      'Draw the celebrity signature on the canvas using your finger. Choose a color, add the celebrity name, and optionally save location data.',
-      [{ text: 'Got it' }]
-    );
-  };
-
-  // Render landscape mode
-  if (isLandscape) {
-    return (
-      <SafeAreaView
-        style={[
-          styles.landscapeContainer,
-          { backgroundColor: colors.surface.background },
-        ]}
-        edges={['top', 'left', 'right', 'bottom']}
-      >
-        {/* Full-screen canvas */}
-        <View style={styles.landscapeCanvasWrapper}>
-          <SignatureCanvas
-            color={currentColor}
-            backgroundColor={backgroundColor}
-            paths={paths}
-            onStrokeComplete={addPath}
-            captureRef={canvasRef}
-            clearSignal={clearSignal}
-            width={canvasDimensions.width}
-            height={canvasDimensions.height}
-            onBeginStroke={() => {
-              haptics.triggerLight();
-            }}
-          />
-        </View>
-
-        {/* Toggle button for controls (bottom left) */}
-        <TouchableOpacity
-          style={[
-            styles.landscapeToggleButton,
-            {
-              backgroundColor: colors.brand.primary,
-              ...tokens.elevation.level3,
-            },
-          ]}
-          onPress={() => {
-            setShowLandscapeControls(!showLandscapeControls);
-            haptics.triggerLight();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Toggle controls"
-        >
-          <Text
-            style={[styles.landscapeToggleIcon, { color: colors.surface.card }]}
-          >
-            {showLandscapeControls ? '✕' : '🎨'}
-          </Text>
-        </TouchableOpacity>
-
-        {/* Floating controls at bottom - shown on toggle */}
-        {showLandscapeControls && (
-          <Animated.View
-            entering={SlideInUp.duration(300).springify()}
-            exiting={SlideInUp.duration(200)}
-            style={[
-              styles.landscapeControls,
-              {
-                backgroundColor: colors.surface.card,
-                ...tokens.elevation.level3,
-              },
-            ]}
-          >
-            <ColorPickerDropdown value={currentColor} onChange={setColor} />
-            <BackgroundColorPicker
-              value={backgroundColor}
-              onChange={setBackgroundColor}
-            />
-
-            <TouchableOpacity
-              onPress={handleClear}
-              disabled={paths.length === 0}
-              style={[
-                styles.landscapeControlButton,
-                paths.length === 0 && styles.controlButtonDisabled,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Clear canvas"
-            >
-              <Text
-                style={[
-                  styles.landscapeControlText,
-                  {
-                    color:
-                      paths.length === 0
-                        ? colors.text.tertiary
-                        : colors.text.primary,
-                  },
-                ]}
-              >
-                ✕ Clear
-              </Text>
-            </TouchableOpacity>
-          </Animated.View>
-        )}
-      </SafeAreaView>
-    );
-  }
-
-  // Render portrait mode (original layout)
   return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: colors.surface.background }]}
-      edges={['left', 'right', 'bottom']}
-    >
-      {/* Header */}
-      <Header
-        title="Capture Signature"
-        leftAction={
-          <View style={styles.backButtonContainer}>
-            <Icon name="chevron-left" size="sm" color={colors.brand.primary} />
-            <Text
-              style={[styles.backButtonText, { color: colors.brand.primary }]}
-            >
-              Back
-            </Text>
-          </View>
-        }
-        onLeftPress={handleBack}
-        rightAction={
-          <TouchableOpacity onPress={handleInfo} style={styles.infoButton}>
-            <Text style={[styles.infoIcon, { color: colors.text.secondary }]}>
-              ⓘ
-            </Text>
-          </TouchableOpacity>
-        }
-      />
-
-      {/* Main Content */}
-      <View style={styles.content}>
-        {/* Canvas Hint */}
-        <Text style={[styles.canvasHint, { color: colors.text.secondary }]}>
-          ✍️ Draw the signature
-        </Text>
-
-        {/* Signature Canvas with Inline Controls */}
-        <View
-          style={[
-            styles.canvasWrapper,
-            {
-              borderColor: colors.brand.primary,
-              backgroundColor: colors.surface.card,
-              ...tokens.elevation.level2,
-            },
-          ]}
-        >
-          <SignatureCanvas
-            color={currentColor}
-            backgroundColor={backgroundColor}
-            paths={paths}
-            onStrokeComplete={addPath}
-            captureRef={canvasRef}
-            clearSignal={clearSignal}
-            height={canvasDimensions.height}
-            onBeginStroke={() => {
-              haptics.triggerLight();
-            }}
-          />
-
-          {/* Canvas Controls - Integrated */}
-          <View
-            style={[
-              styles.canvasControls,
-              { backgroundColor: colors.surface.backgroundTint },
-            ]}
-          >
-            <View style={styles.pickerRow}>
-              <ColorPickerDropdown value={currentColor} onChange={setColor} />
-              <BackgroundColorPicker
-                value={backgroundColor}
-                onChange={setBackgroundColor}
-              />
-            </View>
-
-            <View style={styles.controlButtons}>
-              <TouchableOpacity
-                onPress={() => {
-                  // TODO: Implement undo functionality
-                  Alert.alert('Undo', 'Undo feature coming soon!');
-                }}
-                style={styles.controlButton}
-                accessibilityRole="button"
-                accessibilityLabel="Undo last stroke"
-              >
-                <Text
-                  style={[styles.controlText, { color: colors.text.primary }]}
-                >
-                  ↶ Undo
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={handleClear}
-                disabled={paths.length === 0}
-                style={[
-                  styles.controlButton,
-                  paths.length === 0 && styles.controlButtonDisabled,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="Clear canvas"
-              >
-                <Text
-                  style={[
-                    styles.controlText,
-                    {
-                      color:
-                        paths.length === 0
-                          ? colors.text.tertiary
-                          : colors.text.primary,
-                    },
-                  ]}
-                >
-                  ✕ Clear
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-
-        {/* Form Fields - Compact */}
-        <ScrollView
-          style={styles.form}
-          contentContainerStyle={styles.formSection}
-          keyboardShouldPersistTaps="handled"
-        >
-          <Input
-            label="Celebrity Name *"
-            placeholder="Type or select..."
-            value={celebrityName}
-            onChangeText={(text) => {
-              setCelebrityName(text);
-            }}
-            error={
-              validationError && !celebrityName ? validationError : undefined
-            }
-            autoCapitalize="words"
-            autoCorrect={false}
-          />
-
-          {/* Location Toggle - Compact Row */}
-          <View style={styles.locationRow}>
-            <View style={styles.locationLabelContainer}>
-              <View style={styles.locationLabelWithIcon}>
-                <Icon name="map-pin" size="xs" color={colors.text.primary} />
-                <Text
-                  style={[styles.locationLabel, { color: colors.text.primary }]}
-                >
-                  Location
-                </Text>
-              </View>
-              <Text
-                style={[styles.locationHint, { color: colors.text.secondary }]}
-              >
-                {captureLocation ? 'Will save' : 'Optional'}
-              </Text>
-            </View>
-            <Switch
-              value={captureLocation}
-              onValueChange={toggleLocationCapture}
-              trackColor={{
-                false: colors.overlay.light,
-                true: colors.brand.primary,
-              }}
-              thumbColor={colors.surface.card}
-              ios_backgroundColor={colors.overlay.light}
-            />
-          </View>
-        </ScrollView>
-
-        {/* Validation Error Message */}
-        {error && (
-          <Text
-            style={[styles.errorMessage, { color: colors.feedback.critical }]}
-          >
-            {error}
-          </Text>
-        )}
-      </View>
-
-      {/* Action Buttons - Fixed Footer */}
-      <View
-        style={[
-          styles.buttonContainer,
-          { borderTopColor: colors.overlay.light },
-        ]}
-      >
-        <Button
-          title={isSaving ? 'Saving...' : '💾 Save Signature'}
-          onPress={() => void handleSave()}
-          variant="primary"
-          disabled={!isValid || isSaving}
-          loading={isSaving}
-          style={styles.saveButton}
-        />
-      </View>
-    </SafeAreaView>
+    <Screen background={palette.creme}>
+      <Sign />
+    </Screen>
   );
 }
 
-const createStyles = ({ tokens }: ReturnType<typeof useThemeTokens>) =>
-  StyleSheet.create({
-    backButtonContainer: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: 4,
-    },
-    backButtonText: {
-      fontFamily: fonts.semibold,
-      fontSize: tokens.typography.body.fontSize,
-    },
-    buttonContainer: {
-      borderTopWidth: 1,
-      paddingBottom: tokens.spacing.md,
-      paddingHorizontal: tokens.spacing.md,
-      paddingTop: tokens.spacing.md,
-    },
-    canvasControls: {
-      flexDirection: 'column',
-      gap: tokens.spacing.sm,
-      paddingHorizontal: tokens.spacing.sm,
-      paddingVertical: tokens.spacing.sm,
-    },
-    canvasHint: {
-      fontFamily: tokens.typography.caption.fontFamily,
-      fontSize: tokens.typography.caption.fontSize,
-      marginBottom: tokens.spacing.xs,
-    },
-    canvasWrapper: {
-      borderRadius: tokens.radii.generous,
-      borderWidth: 1.5,
-      marginBottom: tokens.spacing.md,
-      overflow: 'hidden',
-    },
-    container: {
-      flex: 1,
-    },
-    content: {
-      flex: 1,
-      paddingBottom: tokens.spacing.sm,
-      paddingHorizontal: tokens.spacing.md,
-      paddingTop: tokens.spacing.sm,
-    },
-    controlButton: {
-      paddingHorizontal: tokens.spacing.sm,
-      paddingVertical: tokens.spacing.xs,
-    },
-    controlButtonDisabled: {
-      opacity: 0.4,
-    },
-    controlButtons: {
-      flexDirection: 'row',
-      gap: tokens.spacing.sm,
-    },
-    controlText: {
-      fontFamily: fonts.semibold,
-      fontSize: tokens.typography.caption.fontSize,
-    },
-    errorMessage: {
-      fontFamily: fonts.regular,
-      fontSize: tokens.typography.caption.fontSize,
-      marginTop: tokens.spacing.sm,
-      textAlign: 'center',
-    },
-    form: {
-      flex: 1,
-    },
-    formSection: {
-      gap: tokens.spacing.md,
-    },
-    infoButton: {
-      padding: tokens.spacing.xs,
-    },
-    infoIcon: {
-      fontFamily: fonts.regular,
-      fontSize: 20,
-    },
-    // Landscape mode styles
-    landscapeCanvasWrapper: {
-      alignItems: 'center',
-      flex: 1,
-      justifyContent: 'center',
-    },
-    landscapeContainer: {
-      flex: 1,
-    },
-    landscapeControlButton: {
-      paddingHorizontal: tokens.spacing.md,
-      paddingVertical: tokens.spacing.sm,
-    },
-    landscapeControlText: {
-      fontFamily: fonts.semibold,
-      fontSize: tokens.typography.body.fontSize,
-    },
-    landscapeControls: {
-      alignItems: 'center',
-      borderRadius: tokens.radii.mild,
-      bottom: tokens.spacing.xxl + tokens.spacing.md,
-      flexDirection: 'row',
-      gap: tokens.spacing.sm,
-      left: tokens.spacing.md,
-      paddingHorizontal: tokens.spacing.md,
-      paddingVertical: tokens.spacing.sm,
-      position: 'absolute',
-      right: tokens.spacing.md,
-    },
-    landscapeToggleButton: {
-      alignItems: 'center',
-      borderRadius: 28,
-      bottom: tokens.spacing.md,
-      height: 56,
-      justifyContent: 'center',
-      left: tokens.spacing.md,
-      position: 'absolute',
-      width: 56,
-    },
-    landscapeToggleIcon: {
-      fontFamily: fonts.regular,
-      fontSize: 24,
-      textAlign: 'center',
-    },
-    locationHint: {
-      fontFamily: tokens.typography.caption.fontFamily,
-      fontSize: tokens.typography.caption.fontSize,
-    },
-    locationLabel: {
-      fontFamily: fonts.semibold,
-      fontSize: tokens.typography.body.fontSize,
-      marginLeft: tokens.spacing.xs,
-    },
-    locationLabelContainer: {
-      flex: 1,
-    },
-    locationLabelWithIcon: {
-      alignItems: 'center',
-      flexDirection: 'row',
-    },
-    locationRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: tokens.spacing.sm,
-      justifyContent: 'space-between',
-    },
-    pickerRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: tokens.spacing.xs,
-      justifyContent: 'space-between',
-      width: '100%',
-    },
-    saveButton: {
-      minHeight: 56,
-      width: '100%',
-    },
+const Sign = () => {
+  const router = useRouter();
+  const { mode, photoUri, photoWidth, photoHeight } =
+    useLocalSearchParams<Params>();
+  const isTrial = mode === 'trial';
+  const { bottom, isLying, room } = useStage();
+  const lyingWidth = usePictureWidth(RAIL);
+  const haptics = useHaptics();
+  const { show, notice } = useNotice();
+  const { trackSignatureEvent } = useAnalytics();
+  const endTrial = useTrialEnd();
+  const setTrial = useTrialStore((state) => state.setDrawing);
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  // The page keeps its shape if the phone turns: the strokes are on it
+  const [canvasSize] = useState(() =>
+    photoUri
+      ? canvasForPhoto({
+          width: Number(photoWidth),
+          height: Number(photoHeight),
+        })
+      : isLying
+        ? { width: CANVAS_UNITS, height: (CANVAS_UNITS * room) / lyingWidth }
+        : BLANK_CANVAS
+  );
+  const signature = useSignature({
+    canvasSize,
+    photoUri,
+    initialColor: DEFAULT_INK,
+    initialBackground: photoUri ? undefined : palette.blanc,
   });
+  const isEmpty = signature.paths.length === 0;
+
+  useEffect(() => {
+    trackSignatureEvent('started');
+  }, [trackSignatureEvent]);
+
+  const leave = useCallback(() => {
+    setIsLeaving(false);
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }, [router]);
+
+  const askToLeave = useCallback(
+    () => (isEmpty && !photoUri ? leave() : setIsLeaving(true)),
+    [isEmpty, leave, photoUri]
+  );
+  useBackButton(askToLeave);
+
+  const finish = async () => {
+    if (isTrial) {
+      haptics.triggerSuccess();
+      setTrial({
+        id: 'trial',
+        paths: signature.paths,
+        canvasSize,
+        photoPath: photoUri,
+        backgroundColor: signature.backgroundColor,
+      });
+      router.replace({ pathname: '/signed', params: { mode: 'trial' } });
+      return;
+    }
+    const saved = await signature.save();
+    if (saved) {
+      haptics.triggerSuccess();
+      router.replace({
+        pathname: '/signed',
+        params: { signatureId: saved.id },
+      });
+    } else {
+      haptics.triggerError();
+      show(t('sign.failed'));
+    }
+  };
+
+  const area = fitInside(
+    canvasSize,
+    isLying
+      ? { width: lyingWidth, height: room }
+      : { width: AREA_WIDTH, height: (AREA_WIDTH * 4) / 3 }
+  );
+
+  // The invitation must fit in a narrow photo too
+  const hereSize = Math.min(isLying ? 40 : 54, (area.width - 66) / 4.2);
+  const hereSide = Math.max(
+    20,
+    (area.width - (isLying ? HERE_LYING : HERE_WIDTH)) / 2
+  );
+
+  const close = !isTrial && (
+    <RoundButton icon="x" label={t('common.close')} onPress={askToLeave} />
+  );
+  const other = isTrial ? (
+    <TextLink title={t('training.skip')} onPress={endTrial} />
+  ) : (
+    photoUri && (
+      <TextLink
+        title={t('sign.retake')}
+        onPress={() => router.replace('/selfie')}
+      />
+    )
+  );
+  const texts = (
+    <View style={!isLying && styles.texts}>
+      <Text
+        style={[text.title, styles.title, isLying && styles.titleLying]}
+        accessibilityRole="header"
+        numberOfLines={isLying ? 2 : 1}
+        adjustsFontSizeToFit
+      >
+        {t(isTrial ? 'sign.trialTitle' : 'sign.title')}
+      </Text>
+      {!isLying && (
+        <Text style={text.body}>
+          {t(isTrial ? 'sign.trialText' : 'sign.text')}
+        </Text>
+      )}
+    </View>
+  );
+  const canvas = (
+    <View style={styles.area}>
+      <SignatureCanvas
+        canvasSize={canvasSize}
+        width={area.width}
+        paths={signature.paths}
+        color={signature.color}
+        photoUri={photoUri}
+        backgroundColor={signature.backgroundColor}
+        accessibilityLabel={t('sign.canvas')}
+        onStrokeComplete={signature.addPath}
+      />
+      {isEmpty && (
+        <View
+          style={[
+            styles.here,
+            isLying && styles.hereLying,
+            { left: hereSide, right: hereSide },
+          ]}
+          pointerEvents="none"
+        >
+          <Text
+            style={[
+              styles.hereText,
+              { fontSize: hereSize, lineHeight: hereSize * 1.37 },
+            ]}
+            numberOfLines={1}
+          >
+            {t('sign.here')}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+  const tools = (
+    <View style={[styles.tools, isLying && styles.toolsLying]}>
+      <Inks
+        value={signature.color}
+        onChange={signature.changeColor}
+        isSquare={isLying}
+      />
+      <View style={styles.pair}>
+        <RoundButton
+          icon="undo"
+          label={t('sign.undo')}
+          background={palette.sauge100}
+          disabled={isEmpty}
+          onPress={() => {
+            haptics.triggerLight();
+            signature.undo();
+          }}
+        />
+        <RoundButton
+          icon="trash"
+          label={t('sign.clear')}
+          background={palette.sauge100}
+          disabled={isEmpty}
+          onPress={() => {
+            haptics.triggerMedium();
+            signature.clear();
+          }}
+        />
+      </View>
+    </View>
+  );
+  const done = (
+    <PillButton
+      title={t('sign.done')}
+      onPress={() => void finish()}
+      disabled={isEmpty}
+      loading={signature.isSaving}
+      style={isLying ? styles.doneLying : styles.done}
+    />
+  );
+  const over = (
+    <>
+      {notice}
+      <Dialog
+        isOpen={isLeaving}
+        title={t('sign.leaveTitle')}
+        message={t('sign.leaveText')}
+        keep={t('sign.stay')}
+        onKeep={() => setIsLeaving(false)}
+        leave={t('sign.leave')}
+        onLeave={leave}
+        onClose={() => setIsLeaving(false)}
+      />
+    </>
+  );
+  if (isLying) {
+    return (
+      <>
+        <SideBySide
+          corner={close}
+          picture={canvas}
+          sheet={palette.blanc}
+          panelWidth={RAIL}
+        >
+          {other}
+          {texts}
+          {tools}
+          {done}
+        </SideBySide>
+        {over}
+      </>
+    );
+  }
+
+  return (
+    <View style={[styles.page, { paddingBottom: bottom }]}>
+      <TopBar>
+        {close || (
+          <View style={styles.badge}>
+            <TrialBadge
+              title={t('training.badge')}
+              background={palette.sauge100}
+            />
+          </View>
+        )}
+        {other}
+      </TopBar>
+      {texts}
+      <View style={styles.stage}>{canvas}</View>
+      {tools}
+      {done}
+      {over}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  area: {
+    backgroundColor: palette.blanc,
+    borderRadius: 20,
+    boxShadow: '0 10px 24px rgba(30, 34, 15, 0.18)',
+    overflow: 'hidden',
+  },
+  badge: {
+    marginLeft: 12,
+  },
+  done: {
+    marginHorizontal: 24,
+  },
+  doneLying: {
+    paddingHorizontal: 12,
+  },
+  here: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(44, 44, 44, 0.62)',
+    borderColor: palette.blanc,
+    borderRadius: 14,
+    borderStyle: 'dashed',
+    borderWidth: 3,
+    bottom: 20,
+    height: 118,
+    justifyContent: 'center',
+    position: 'absolute',
+  },
+  hereLying: {
+    bottom: 14,
+    height: 80,
+  },
+  hereText: {
+    color: palette.blanc,
+    fontFamily: fonts.handwriting,
+    paddingHorizontal: 10,
+    transform: [{ rotate: '-6deg' }],
+  },
+  page: {
+    flex: 1,
+  },
+  pair: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  stage: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
+  texts: {
+    marginHorizontal: 24,
+    marginTop: 6,
+  },
+  title: {
+    fontSize: 32,
+    lineHeight: 36,
+  },
+  titleLying: {
+    fontSize: 21,
+    letterSpacing: -0.6,
+    lineHeight: 23,
+    textAlign: 'center',
+  },
+  tools: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+    marginHorizontal: 20,
+  },
+  toolsLying: {
+    alignItems: 'center',
+    flexDirection: 'column',
+    gap: 8,
+    marginBottom: 0,
+    marginHorizontal: 0,
+  },
+});

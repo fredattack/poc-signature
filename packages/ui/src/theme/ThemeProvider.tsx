@@ -81,11 +81,14 @@ const createDarkColors = (): ThemeColors => ({
 export type ThemeProviderProps = {
   children: React.ReactNode;
   mode?: ThemeProviderMode;
+  /** Ignore the phone and the saved preference. */
+  forcedMode?: ThemeMode;
 };
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   children,
   mode: initialMode = 'light',
+  forcedMode,
 }) => {
   const systemMode = useColorScheme();
   const [userMode, setUserModeState] = useState<ThemeProviderMode>(initialMode);
@@ -114,29 +117,19 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   }, []);
 
   const setThemeMode = useCallback(async (mode: ThemeProviderMode) => {
-    console.log('🎨 ThemeProvider.setThemeMode called with:', mode);
     try {
       await AsyncStorage.setItem(THEME_STORAGE_KEY, mode);
-      console.log('💾 Saved to AsyncStorage:', mode);
       setUserModeState(mode);
-      console.log('✅ Updated userModeState to:', mode);
     } catch (error) {
       console.error('❌ Failed to save theme preference:', error);
     }
   }, []);
 
-  const resolvedMode = resolveMode(userMode, systemMode);
+  const resolvedMode = forcedMode ?? resolveMode(userMode, systemMode);
 
   const contextValue = useMemo<ThemeContextValue>(() => {
     const themedColors =
       resolvedMode === 'dark' ? createDarkColors() : tokens.colors;
-
-    console.log(
-      '🔄 Context updated - resolvedMode:',
-      resolvedMode,
-      'userMode:',
-      userMode
-    );
 
     return {
       mode: resolvedMode,

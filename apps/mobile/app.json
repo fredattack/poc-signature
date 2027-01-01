@@ -6,29 +6,39 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
       "supportsTablet": true,
-      "bundleIdentifier": "com.signatureapp.app",
+      "bundleIdentifier": "be.hddev.signidol",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "We need access to save your wallpapers to your photo library.",
-        "NSLocationWhenInUseUsageDescription": "We need your location to tag where you captured the signature.",
-        "NSFaceIDUsageDescription": "We use Face ID to secure your account."
+        "NSPhotoLibraryUsageDescription": "Used to pick a photo from your library.",
+        "NSLocationWhenInUseUsageDescription": "Used to note the city where you got the autograph, only when you ask for it.",
+        "NSFaceIDUsageDescription": "Used to protect your account.",
+        "NSPhotoLibraryAddUsageDescription": "Used to save your signed selfies and wallpapers to Photos.",
+        "NSCameraUsageDescription": "The camera takes the selfie. Nothing is filmed.",
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "monochromeImage": "./assets/adaptive-icon-mono.png",
+        "backgroundImage": "./assets/adaptive-icon-background.png",
+        "backgroundColor": "#EC4899"
       },
-      "package": "com.signatureapp.app",
-      "permissions": [
-        "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_EXTERNAL_STORAGE"
+      "package": "be.hddev.signidol",
+      "permissions": ["ACCESS_COARSE_LOCATION", "android.permission.CAMERA"],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
@@ -40,18 +50,73 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/icon.png",
-          "imageWidth": 200,
-          "backgroundColor": "#ffffff"
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "backgroundColor": "#FAF7F3"
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The camera takes the selfie. Nothing is filmed.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Used to note the city where you got the autograph, only when you ask for it.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["fr", "en", "nl", "it", "de", "es"]
+        }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.820559557677-gov7eg1bd63q7ik513198lin01non0ne"
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "iosAppId": "ca-app-pub-6788632821286728~7790846053",
+          "androidAppId": "ca-app-pub-6788632821286728~2482679056",
+          "delayAppMeasurementInit": true,
+          "skAdNetworkItems": ["cstr6suwn9.skadnetwork"]
+        }
+      ]
     ],
-    "scheme": "signatureapp",
+    "scheme": "signidol",
     "extra": {
       "router": {
-        "origin": false
+        "origin": false,
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "8922d9a9-3722-4bba-9bba-dc8754c9c0db"
       }
-    }
+    },
+    "locales": {
+      "fr": "./locales/fr.json",
+      "en": "./locales/en.json",
+      "nl": "./locales/nl.json",
+      "it": "./locales/it.json",
+      "de": "./locales/de.json",
+      "es": "./locales/es.json"
+    },
+    "owner": "fredattack"
   }
 }

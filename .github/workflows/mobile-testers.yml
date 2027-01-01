@@ -1,0 +1,122 @@
+name: Mobile, testers
+
+# Every change of the app goes to the testers: internal testing on Google Play,
+# TestFlight at Apple. The public never gets anything from here.
+# The set-up and the daily use are in docs/PUBLICATION-STORES.md.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/mobile-testers.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time. Of the changes that wait meanwhile, only the last one is built.
+concurrency:
+  group: mobile-testers
+  cancel-in-progress: false
+
+env:
+  EAS_CLI: eas-cli@28.5.0
+  FASTLANE_SKIP_UPDATE_CHECK: '1'
+
+jobs:
+  quality:
+    uses: ./.github/workflows/code-quality.yml
+
+  android:
+    name: Google Play, internal testing
+    needs: quality
+    # Turned on by hand once the accounts are ready
+    if: vars.PUBLISH_ANDROID == '1' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: stores-testers
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+
+      - run: corepack enable
+
+      - name: Free the disk for the native build
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+
+      - name: Build and sign
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes "$EAS_CLI" build --local --platform android --profile stores --non-interactive --output "$RUNNER_TEMP/signidol.aab"
+
+      - name: Send to the testers
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.GOOGLE_PLAY_KEY }}
+          AAB: ${{ runner.temp }}/signidol.aab
+        run: fastlane android testers
+
+      - name: Write the build number in the summary
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          build=$(npx --yes "$EAS_CLI" build:version:get --platform android --profile stores --json --non-interactive | jq -r .versionCode)
+          echo "Android build **$build** sent. Tag for the public release: \`android-$build\`" >> "$GITHUB_STEP_SUMMARY"
+
+  ios:
+    name: TestFlight
+    needs: quality
+    if: vars.PUBLISH_IOS == '1' && github.ref == 'refs/heads/master'
+    runs-on: xcode-27
+    timeout-minutes: 120
+    environment: stores-testers
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+
+      - run: corepack enable
+
+      - name: Put the Apple key in a file
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+        run: printf '%s' "$APPLE_KEY" > "$RUNNER_TEMP/apple.p8"
+
+      - name: Build and sign
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/apple.p8
+          EXPO_ASC_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION
+        run: npx --yes "$EAS_CLI" build --local --platform ios --profile stores --non-interactive --output "$RUNNER_TEMP/signidol.ipa"
+
+      - name: Send to TestFlight
+        env:
+          APPLE_KEY_PATH: ${{ runner.temp }}/apple.p8
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          IPA: ${{ runner.temp }}/signidol.ipa
+        run: fastlane ios testers
+
+      - name: Write the build number in the summary
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          build=$(npx --yes "$EAS_CLI" build:version:get --platform ios --profile stores --json --non-interactive | jq -r .buildNumber)
+          echo "iOS build **$build** sent. Tag for the public release: \`ios-$build\`" >> "$GITHUB_STEP_SUMMARY"

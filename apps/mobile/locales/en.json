@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Used to pick a photo from your library.",
+    "NSPhotoLibraryAddUsageDescription": "Used to save your signed selfies and wallpapers to Photos.",
+    "NSLocationWhenInUseUsageDescription": "Used to note the city where you got the autograph, only when you ask for it.",
+    "NSFaceIDUsageDescription": "Used to protect your account.",
+    "NSCameraUsageDescription": "The camera takes the selfie. Nothing is filmed."
+  }
+}

@@ -1,64 +1,34 @@
-// Tab navigator configuration with theme tokens
+import React, { useEffect } from 'react';
+import { useNavigation, useSegments } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
+import { FloatingBar } from '@/components/design/FloatingBar';
 
-import React from 'react';
-import { Tabs } from 'expo-router';
-import { fonts, useThemeTokens } from '@signature/ui/theme';
-import { Icon } from '@/components/ui/Icon';
+/** The gallery is first in the bar, but the app opens on the big button. */
+export const unstable_settings = { initialRouteName: 'index' };
 
 export default function TabsLayout() {
-  const { colors, tokens } = useThemeTokens();
+  const navigation = useNavigation();
+  const [group, page] = useSegments() as string[];
+
+  // Only the wall is dark
+  useEffect(() => {
+    if (group === '(tabs)') {
+      navigation.setOptions({
+        statusBarStyle: page === 'gallery' ? 'light' : 'dark',
+      });
+    }
+  }, [group, navigation, page]);
 
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.brand.primary,
-        tabBarInactiveTintColor: colors.text.secondary,
-        tabBarStyle: {
-          backgroundColor: colors.surface.card,
-          borderTopColor: colors.border.contour,
-          borderTopWidth: tokens.contour.thin,
-          height: tokens.layout.tabBarHeight,
-          paddingBottom: 4,
-          paddingTop: 4,
-        },
-        tabBarIconStyle: {
-          marginTop: 0,
-        },
-        tabBarLabelStyle: {
-          fontFamily: fonts.semibold,
-          fontSize: tokens.typography.caption.fontSize,
-          letterSpacing: tokens.typography.caption.letterSpacing,
-        },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <FloatingBar {...props} />}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <Icon name="house" size={size} color={color as string} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="gallery"
-        options={{
-          title: 'Gallery',
-          tabBarIcon: ({ color, size }) => (
-            <Icon name="books" size={size} color={color as string} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'Settings',
-          tabBarIcon: ({ color, size }) => (
-            <Icon name="gear" size={size} color={color as string} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="gallery" />
+      <Tabs.Screen name="index" />
+      {/* Always here, so that the bar never loses its place; the bar hides it */}
+      <Tabs.Screen name="fans" />
+      <Tabs.Screen name="settings" />
     </Tabs>
   );
 }

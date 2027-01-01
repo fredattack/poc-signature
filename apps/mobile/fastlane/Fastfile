@@ -1,0 +1,94 @@
+# Called by .github/workflows/mobile-testers.yml and mobile-public.yml.
+
+APP_ID = 'be.hddev.signidol'
+APP_JSON = File.expand_path('../app.json', __dir__)
+
+opt_out_usage
+
+def app_version
+  JSON.parse(File.read(APP_JSON)).dig('expo', 'version')
+end
+
+def apple_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch('APPLE_KEY_ID'),
+    issuer_id: ENV.fetch('APPLE_ISSUER_ID'),
+    key_filepath: ENV.fetch('APPLE_KEY_PATH')
+  )
+end
+
+platform :android do
+  # The texts and the images of the page are filled in Google Play, not here
+  def play(**options)
+    upload_to_play_store(
+      package_name: APP_ID,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      **options
+    )
+  end
+
+  desc 'Send a new build to the internal testers'
+  lane :testers do
+    aab = ENV.fetch('AAB')
+    begin
+      play(track: 'internal', aab: aab, release_status: 'completed')
+    rescue StandardError => e
+      # Until Google has accepted the app once, it takes drafts only
+      raise unless e.message.include?('draft app')
+
+      play(track: 'internal', aab: aab, release_status: 'draft')
+      summary = ENV.fetch('GITHUB_STEP_SUMMARY', nil)
+      text = 'Google Play kept this build as a draft: open the internal testing page and confirm it.'
+      File.write(summary, "#{text}\n", mode: 'a') if summary
+      UI.important(text)
+    end
+  end
+
+  desc 'Give the public a build that the testers have'
+  lane :public do
+    build = ENV.fetch('BUILD')
+    # Google forgets the older builds of the testers, hence the force
+    play(
+      skip_upload_aab: true,
+      track: 'internal',
+      track_promote_to: 'production',
+      track_promote_force: true,
+      track_promote_release_status: 'completed',
+      version_code: Integer(build, 10),
+      version_name: "#{app_version} (#{build})"
+    )
+  end
+end
+
+platform :ios do
+  desc 'Send a new build to TestFlight'
+  lane :testers do
+    upload_to_testflight(
+      api_key: apple_key,
+      app_identifier: APP_ID,
+      ipa: ENV.fetch('IPA'),
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  desc 'Ask Apple to review a build of TestFlight, released once accepted'
+  lane :public do
+    upload_to_app_store(
+      api_key: apple_key,
+      app_identifier: APP_ID,
+      app_version: app_version,
+      build_number: ENV.fetch('BUILD'),
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      run_precheck_before_submit: false,
+      submit_for_review: true,
+      automatic_release: true,
+      force: true
+    )
+  end
+end
