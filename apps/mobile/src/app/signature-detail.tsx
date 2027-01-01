@@ -19,7 +19,7 @@ import { Screen, SideBySide, useStage } from '@/components/design/Screen';
 import { text } from '@/components/design/text';
 import { Autograph } from '@/components/signature/Autograph';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { HAS_PLUS_TRIAL } from '@/constants/app';
+import { HAS_CODES } from '@/constants/app';
 import { variantOptions } from '@/constants/variants';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { useImageExport } from '@/hooks/useImageExport';
@@ -66,7 +66,7 @@ const Detail = ({ signature }: { signature: Signature }) => {
   const { trackSignatureEvent } = useAnalytics();
   const { show, notice } = useNotice();
   const { task, share, save, photosDialog } = useImageExport(show);
-  const { isPlus, setTrial } = usePlusStore();
+  const isPlus = usePlusStore((state) => state.isPlus);
   const removeSignature = useSignaturesStore((state) => state.removeSignature);
   const [variant, setVariant] = useState<ExportVariant>('signed');
   const [isPlusOffered, setIsPlusOffered] = useState(false);
@@ -230,16 +230,14 @@ const Detail = ({ signature }: { signature: Signature }) => {
       <Dialog
         isOpen={isPlusOffered}
         title={t('plus.title')}
-        message={`${t('plus.text')} ${t(HAS_PLUS_TRIAL ? 'plus.trialText' : 'plus.soon')}`}
-        keep={t(HAS_PLUS_TRIAL ? 'plus.try' : 'plus.ok')}
+        message={
+          HAS_CODES ? t('plus.text') : `${t('plus.text')} ${t('plus.soon')}`
+        }
+        keep={t(HAS_CODES ? 'code.title' : 'plus.ok')}
         onKeep={() => {
           setIsPlusOffered(false);
-          if (HAS_PLUS_TRIAL) {
-            setTrial(true);
-            router.push({
-              pathname: '/signature-edit',
-              params: { signatureId: signature.id },
-            });
+          if (HAS_CODES) {
+            router.push('/code');
           }
         }}
         leave={t('common.later')}

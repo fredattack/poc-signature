@@ -7,6 +7,7 @@ import {
   api,
   ApiError,
   isCloudAvailable,
+  type OpenedAccount,
   setSessionLostListener,
 } from '@/services/cloud/api';
 import type {
@@ -14,6 +15,7 @@ import type {
   BrowserLogin,
 } from '@/services/cloud/browser-login';
 import { findSavedIds, syncSignatures } from '@/services/cloud/signatures-sync';
+import { usePlusStore } from './plus-store';
 import { useSignaturesStore } from './signatures-store';
 
 const ACCOUNT_KEY = 'account';
@@ -37,7 +39,13 @@ let running: Promise<void> | null = null;
 let isRequestedAgain = false;
 
 export const useAccountStore = create<AccountState>((set, get) => {
-  const enter = async (account: Account) => {
+  const enter = async ({
+    plusUntil,
+    ...account
+  }: Account & Partial<OpenedAccount>) => {
+    if (plusUntil !== undefined) {
+      usePlusStore.getState().keep(plusUntil);
+    }
     await asyncStorage.set(ACCOUNT_KEY, account);
     await useSignaturesStore.getState().keepForGood();
     set({ account, syncState: 'idle' });
@@ -46,16 +54,33 @@ export const useAccountStore = create<AccountState>((set, get) => {
 
   const leave = async () => {
     await asyncStorage.remove(ACCOUNT_KEY);
+    usePlusStore.getState().keep(null);
     set({ account: null, syncState: 'idle' });
   };
 
   setSessionLostListener(() => void leave());
+
+  /** signIdol+ may have been opened, or ended, somewhere else. */
+  const readPlus = async ({ id }: Account) => {
+    usePlusStore.getState().check();
+    const { until } = usePlusStore.getState();
+    try {
+      const { plusUntil } = await api.me();
+      // Unless a code was accepted, or the account left, in the meantime
+      if (get().account?.id === id && usePlusStore.getState().until === until) {
+        usePlusStore.getState().keep(plusUntil);
+      }
+    } catch {
+      // Without a network, the date kept on the phone is enough
+    }
+  };
 
   const syncOnce = async () => {
     const { account } = get();
     if (!account) {
       return;
     }
+    void readPlus(account);
     set({ syncState: 'syncing' });
     try {
       await syncSignatures(account.id);

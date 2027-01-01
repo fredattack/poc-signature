@@ -16,7 +16,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.signature.hddev.be/api/v1",
-        "EXPO_PUBLIC_PLUS_TRIAL": "1",
+        "EXPO_PUBLIC_PLUS_CODE": "1",
         "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       }
     },

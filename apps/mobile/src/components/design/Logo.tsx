@@ -19,24 +19,33 @@ const IDOL = [
 ];
 const STAR =
   '0,-138 43.5,-59.9 131.2,-42.6 70.4,22.9 81.1,111.6 0,74 -81.1,111.6 -70.4,22.9 -131.2,-42.6 -43.5,-59.9';
-const RATIO = 1273 / 430;
+
+const PLUS = 'M1212 -100H1278V-166H1326V-100H1392V-52H1326V14H1278V-52H1212Z';
+const HEIGHT = 430;
 
 interface LogoProps {
   height: number;
   /** On a coloured background, the letters are light and outlined. */
   outlined?: boolean;
+  /** signIdol+ */
+  hasPlus?: boolean;
 }
 
-export const Logo = ({ height, outlined = false }: LogoProps) => {
+export const Logo = ({
+  height,
+  outlined = false,
+  hasPlus = false,
+}: LogoProps) => {
   const unit = useUnit();
+  const width = hasPlus ? 1470 : 1273;
   return (
     <Svg
-      width={height * RATIO * unit}
+      width={((height * width) / HEIGHT) * unit}
       height={height * unit}
-      viewBox="0 0 1273 430"
+      viewBox={`0 0 ${width} ${HEIGHT}`}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={APP_NAME}
+      accessibilityLabel={hasPlus ? `${APP_NAME}+` : APP_NAME}
     >
       <G transform="translate(40, 310)">
         {outlined && (
@@ -58,6 +67,7 @@ export const Logo = ({ height, outlined = false }: LogoProps) => {
         {IDOL.map((d) => (
           <Path key={d} d={d} fill={outlined ? palette.jaune : palette.rose} />
         ))}
+        {hasPlus && <Path d={PLUS} fill={palette.ink} />}
         <G fill={palette.jaune}>
           <Star />
         </G>

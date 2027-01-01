@@ -1,13 +1,16 @@
+import { Platform } from 'react-native';
 import appName from '../../app-name.json';
 
 /** The name people read. Change it in app-name.json, nowhere else. */
 export const APP_NAME = appName.name;
 
 /**
- * Builds for our own tests: signIdol+ can be switched on without paying. Never
- * set in the builds of the stores.
+ * The page where a code opens signIdol+. Apple refuses such a page (rule 3.1.1):
+ * on an iPhone, only the builds for our own tests have it. Never set this in the
+ * builds for TestFlight and the App Store.
  */
-export const HAS_PLUS_TRIAL = process.env.EXPO_PUBLIC_PLUS_TRIAL === '1';
+export const HAS_CODES =
+  Platform.OS === 'android' || process.env.EXPO_PUBLIC_PLUS_CODE === '1';
 
 /**
  * The ad on the wall, the offer of signIdol+ and the limit below go together.
@@ -75,5 +78,6 @@ export const GOOGLE_IOS_CLIENT_ID =
   '820559557677-gov7eg1bd63q7ik513198lin01non0ne.apps.googleusercontent.com';
 
 export const SUPPORT_EMAIL: string | null = 'info@hddev.be';
-/** Not open yet: the page is not online. */
-export const TERMS_URL: string | null = null;
+/** Two pages of the site, in each language of the app. */
+export const legalUrl = (page: 'privacy' | 'terms', language: string): string =>
+  `https://signature-landing-36tlp.ondigitalocean.app/${language}/${page}/`;

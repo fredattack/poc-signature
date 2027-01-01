@@ -20,13 +20,30 @@ export interface Account {
   provider?: SocialLogin;
 }
 
+/** What the server says of an account when it opens. */
+export interface OpenedAccount extends Account {
+  /** End of signIdol+; null without it. */
+  plusUntil: string | null;
+}
+
+interface User extends Account {
+  is_premium?: boolean;
+  premium_expires_at?: string | null;
+}
+
+const readUser = (user: User): OpenedAccount => ({
+  id: user.id,
+  email: user.email,
+  plusUntil: (user.is_premium && user.premium_expires_at) || null,
+});
+
 interface Session {
   accessToken: string;
   refreshToken: string;
 }
 
 interface SessionResponse {
-  data: { access_token: string; refresh_token: string; user?: Account };
+  data: { access_token: string; refresh_token: string; user?: User };
 }
 
 export class ApiError extends Error {
@@ -147,7 +164,7 @@ const request = async <T>(
 const openSession = async (
   path: string,
   credentials: object
-): Promise<Account> => {
+): Promise<OpenedAccount> => {
   const { data } = await read<SessionResponse>(
     await send(path, { method: 'POST', body: credentials })
   );
@@ -158,7 +175,7 @@ const openSession = async (
     accessToken: data.access_token,
     refreshToken: data.refresh_token,
   });
-  return { id: data.user.id, email: data.user.email };
+  return readUser(data.user);
 };
 
 export const api = {
@@ -209,7 +226,7 @@ export const api = {
   register: (email: string, password: string) =>
     openSession('/auth/register', { email, password }),
 
-  async loginWithGoogle(identityToken: string): Promise<Account> {
+  async loginWithGoogle(identityToken: string): Promise<OpenedAccount> {
     const account = await openSession('/auth/oauth/google', {
       identity_token: identityToken,
     });
@@ -228,7 +245,7 @@ export const api = {
   async loginInBrowser(
     name: BrowserLogin,
     answer: BrowserAnswer
-  ): Promise<Account> {
+  ): Promise<OpenedAccount> {
     const account = await openSession(`/auth/oauth/${name}`, answer);
     return { ...account, provider: name };
   },
@@ -246,9 +263,17 @@ export const api = {
     return data.known;
   },
 
-  async me(): Promise<Account> {
-    const { data } = await request<{ data: Account }>('/me');
-    return { id: data.id, email: data.email };
+  async me(): Promise<OpenedAccount> {
+    return readUser((await request<{ data: User }>('/me')).data);
+  },
+
+  /** One month of signIdol+ against a code. */
+  async redeemCode(code: string): Promise<OpenedAccount> {
+    const { data } = await request<{ data: User }>('/subscription/code', {
+      method: 'POST',
+      body: { code },
+    });
+    return readUser(data);
   },
 
   /** The phone forgets the session even when the server cannot be told. */

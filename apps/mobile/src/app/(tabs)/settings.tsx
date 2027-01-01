@@ -16,13 +16,13 @@ import { text } from '@/components/design/text';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import {
   GUEST_KEEP_DAYS,
-  HAS_PLUS_TRIAL,
+  legalUrl,
+  HAS_CODES,
   HAS_REAL_ADS,
   SOCIAL_NAMES,
   SUPPORT_EMAIL,
-  TERMS_URL,
 } from '@/constants/app';
-import { LANGUAGE_NAMES, t, tCount } from '@/i18n';
+import { formatDay, LANGUAGE_NAMES, t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { type Account, isCloudAvailable } from '@/services/cloud/api';
 import { useIsFree } from '@/lib/free-version';
@@ -48,7 +48,7 @@ const Settings = () => {
   const { height: barSpace } = useBarSpace();
   const account = useAccountStore((state) => state.account);
   const language = useLanguageStore((state) => state.language);
-  const { isPlus, setTrial } = usePlusStore();
+  const { isPlus, until } = usePlusStore();
   const isFree = useIsFree();
   const hasFans = useFansStore((state) => state.isOpen);
   const canChangeAds = useConsentStore((state) => state.canChange);
@@ -95,6 +95,25 @@ const Settings = () => {
   const rows = (
     <>
       <View style={styles.rows}>
+        {isPlus && until && (
+          <Row
+            icon="star"
+            title={t('code.given')}
+            value={formatDay(new Date(until))}
+            onPress={() =>
+              router.push({ pathname: '/code', params: { from: 'given' } })
+            }
+          />
+        )}
+        {HAS_CODES && isCloudAvailable && (
+          <Row
+            icon="ticket"
+            title={t('code.title')}
+            onPress={() =>
+              router.push({ pathname: '/code', params: { from: 'settings' } })
+            }
+          />
+        )}
         <Row
           icon="globe"
           title={t('settings.language')}
@@ -116,8 +135,13 @@ const Settings = () => {
         <Row icon="envelope" title={t('settings.write')} onPress={write} />
         <Row
           icon="lock"
+          title={t('settings.privacy')}
+          onPress={() => open(legalUrl('privacy', language))}
+        />
+        <Row
+          icon="info"
           title={t('settings.terms')}
-          onPress={() => open(TERMS_URL)}
+          onPress={() => open(legalUrl('terms', language))}
         />
         {isFree && canChangeAds && (
           <Row
@@ -126,13 +150,6 @@ const Settings = () => {
             onPress={() =>
               HAS_REAL_ADS ? void changeConsent() : router.push('/ad-choice')
             }
-          />
-        )}
-        {HAS_PLUS_TRIAL && (
-          <Row
-            icon="star"
-            title={t(isPlus ? 'plus.trialOn' : 'plus.trialOff')}
-            onPress={() => setTrial(!isPlus)}
           />
         )}
         {account && (

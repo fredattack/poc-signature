@@ -11,7 +11,7 @@ import { useSignaturesStore } from '@/store/signatures-store';
 export type Start = 'star' | 'blank';
 
 /** Where the account screen leads once it is done. */
-export type Next = Start | 'home' | 'gallery' | 'fans' | 'settings';
+export type Next = Start | 'home' | 'gallery' | 'fans' | 'settings' | 'code';
 
 const ROUTES: Record<Next, Href> = {
   home: '/(tabs)',
@@ -20,6 +20,7 @@ const ROUTES: Record<Next, Href> = {
   settings: '/(tabs)/settings',
   star: '/selfie',
   blank: '/signature-canvas',
+  code: '/code',
 };
 
 /** Leave everything that is open for one of the main pages. */
@@ -49,6 +50,8 @@ export const useGoOn = () => {
             ? { pathname: '/plus', params: { next, reason: 'limit' } }
             : ROUTES[next]
         );
+      } else if (next === 'code') {
+        router.replace(ROUTES.code);
       } else {
         goTo(next);
       }
