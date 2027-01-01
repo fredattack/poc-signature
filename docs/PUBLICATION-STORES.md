@@ -27,6 +27,14 @@ GitHub demande ensuite ton accord : onglet Actions, « Mobile, public release »
 
 Pour Apple, le tag doit être posé sur un commit qui a le même `version` dans `app.json` que le build.
 
+## Donner un APK à télécharger
+
+Pour un testeur qui ne peut pas passer par Google Play. Dans GitHub, Actions, « Mobile, APK to
+download », « Run workflow » sur `master`, avec le numéro d'un build déjà envoyé aux testeurs. Le
+lien Expo est dans le résumé, après quelques minutes. Chaque lancement donne un nouveau lien.
+
+C'est le fichier signé par Google : Google Play peut ensuite le mettre à jour sans désinstaller.
+
 ## Mise en route
 
 ### 1. Environnements GitHub
