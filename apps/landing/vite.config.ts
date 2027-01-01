@@ -14,15 +14,12 @@ process.env.VITE_ROBOTS ??= 'noindex, nofollow';
 process.env.VITE_SITE_URL ??=
   'https://signature-landing-36tlp.ondigitalocean.app';
 
-// Privacy policy and terms: off until VITE_LEGAL_DIR says where the texts are
+// Privacy policy and terms, with their date of publication: change it with the texts
 const legal = readLegal({
-  folder: process.env.VITE_LEGAL_DIR,
-  date: process.env.VITE_LEGAL_DATE,
-  emailService: process.env.VITE_EMAIL_SERVICE,
-  adProvider: process.env.VITE_AD_PROVIDER,
+  folder: path.resolve(__dirname, 'legal'),
+  date: '2027-01-01',
   parts: process.env.VITE_LEGAL_PARTS,
   appName: process.env.VITE_APP_NAME,
-  isPublic: !process.env.VITE_ROBOTS.includes('noindex'),
 });
 
 // https://vitejs.dev/config/

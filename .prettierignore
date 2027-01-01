@@ -31,3 +31,6 @@ README_*.md
 **/tsconfig*.json
 **/app.json
 docs/**/*.md
+
+# Legal texts, kept word for word
+apps/landing/legal/

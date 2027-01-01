@@ -13,17 +13,13 @@ export type Legal<Value> = Record<Locale, Record<LegalPage, Value>>;
 export const legalPages = Object.keys(files) as LegalPage[];
 
 interface LegalOptions {
-  /** Folder of the texts, one folder per language. Without it, no pages. */
-  folder?: string;
+  /** Folder of the texts, one folder per language. */
+  folder: string;
   /** Date of publication, like 2027-01-31. */
-  date?: string;
-  emailService?: string;
-  adProvider?: string;
+  date: string;
   /** Optional parts to show, like "plus,code". */
   parts?: string;
   appName: string;
-  /** Search engines are welcome: the texts must be complete. */
-  isPublic: boolean;
 }
 
 /** Each cell carries the title of its column, for narrow screens. */
@@ -38,25 +34,19 @@ const labelCells = (table: string) => {
   );
 };
 
-/** Reads the legal texts, or returns nothing when the pages are off. */
+/** Reads the legal texts. */
 export const readLegal = (options: LegalOptions) => {
-  const { folder, date, emailService, adProvider, appName, isPublic } = options;
-  if (!folder) return undefined;
-
+  const { folder, date, appName } = options;
   const shown = (options.parts ?? '').split(',').map((part) => part.trim());
 
   const read = (locale: Locale, page: LegalPage) => {
     const file = path.resolve(folder, locale, files[page]);
-    const values: Record<string, string | undefined> = {
-      DATE:
-        date &&
-        new Intl.DateTimeFormat(languages[locale].region, {
-          dateStyle: 'long',
-          timeZone: 'UTC',
-        }).format(new Date(date)),
-      EMAIL_SERVICE: emailService,
-      AD_PROVIDER: adProvider,
-    };
+    const day = new Intl.DateTimeFormat(languages[locale].region, {
+      dateStyle: 'long',
+      timeZone: 'UTC',
+    })
+      .format(new Date(date))
+      .replace(/^1 /, locale === 'fr' ? '1er ' : '1 ');
 
     const markdown = fs
       .readFileSync(file, 'utf8')
@@ -65,11 +55,10 @@ export const readLegal = (options: LegalOptions) => {
         (_match, part: string, text: string) =>
           shown.includes(part) ? text : ''
       )
-      .replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
-        const value = values[key];
-        if (!value && isPublic) throw new Error(`${file}: ${key} is missing`);
-        return value || '\\_\\_\\_\\_\\_\\_';
-      });
+      .replace(/\{\{DATE\}\}/g, day);
+
+    const blank = /\{\{\w+\}\}/.exec(markdown);
+    if (blank) throw new Error(`${file}: ${blank[0]} is missing`);
 
     const title = /^# (.+)$/m.exec(markdown)?.[1];
     if (!title) throw new Error(`${file}: no title`);
