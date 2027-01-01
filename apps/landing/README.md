@@ -102,7 +102,8 @@ Le build statique est généré dans `dist/`.
 
 - `VITE_ROBOTS` : la page est en `noindex, nofollow` par défaut. Mettre `index, follow` au lancement.
 - `VITE_SITE_URL` : adresse publique du site, pour les liens entre langues. Par défaut, l'adresse de test.
-- `VITE_API_URL` : ouvre la liste d'attente. À laisser vide tant que la page de confidentialité n'existe pas.
+- `VITE_API_URL` : ouvre la liste d'attente. À laisser vide tant que les e-mails ne partent pas.
+- `VITE_INVITATIONS_API_URL` : même adresse, pour la liste cachée des codes d'invitation (cinq appuis sur le logo du bas de page). Le mot de passe et les codes restent dans l'API (`INVITATIONS_PASSWORD`). Sans cette variable, le logo ne cache rien.
 
 ### Optimisations
 
@@ -132,15 +133,10 @@ Tous les textes sont dans `src/i18n`, un fichier par langue : `fr`, `en`, `nl`, 
 
 ### Confidentialité et conditions
 
-Les deux pages (`/fr/privacy/`, `/fr/terms/`, et de même dans chaque langue) sont éteintes par défaut : ni page, ni lien. Leurs textes ne sont pas dans ce dépôt. Pour les voir en local :
+Deux pages par langue (`/fr/privacy/`, `/fr/terms/`...), liées en bas de page. Les textes sont dans `legal/<langue>/`, en Markdown.
 
-```bash
-VITE_LEGAL_DIR=/chemin/des/textes pnpm dev
-```
-
-- `VITE_LEGAL_DIR` : dossier des textes, avec `<langue>/confidentialite.md` et `<langue>/conditions.md`.
-- `VITE_LEGAL_DATE` (comme `2027-01-31`), `VITE_EMAIL_SERVICE` et `VITE_AD_PROVIDER` : remplissent les blancs. `{{AD_RETENTION}}` s'écrit dans chaque texte, car la durée se traduit. Avec `VITE_ROBOTS=index, follow`, le build échoue s'il en manque un.
-- `VITE_LEGAL_PARTS` : parties facultatives à montrer, `plus` et `code`. Aucune par défaut.
+- Après un changement de texte, mettre à jour la date de publication dans `vite.config.ts`, qui remplace `{{DATE}}`.
+- `VITE_LEGAL_PARTS` : parties facultatives à montrer, `plus` (l'achat de signIdol+) et `code` (le code cadeau). Aucune par défaut, tant qu'elles n'existent pas dans l'app.
 
 ### Ajouter des Sections
 

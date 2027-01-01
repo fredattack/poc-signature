@@ -1,14 +1,14 @@
 import { colors, outline, typography } from '@signature/ui/theme/web';
-import logo from '@signature/ui/assets/logo-sur-couleur.svg';
-import { APP_NAME } from '../brand';
 import { t } from '../i18n';
 import AppName from './AppName';
 import LegalLinks from './LegalLinks';
 import LanguageLinks from './LanguageLinks';
+import SecretLogo from './SecretLogo';
 
 export default function Footer() {
   return (
     <footer
+      className="lp-footer"
       style={{
         backgroundColor: colors.brand.primaryShade,
         borderTop: outline.thick,
@@ -17,13 +17,7 @@ export default function Footer() {
         textAlign: 'center',
       }}
     >
-      <img
-        src={logo}
-        alt={APP_NAME}
-        width={1683}
-        height={460}
-        style={{ height: 'auto', width: 220 }}
-      />
+      <SecretLogo />
       <p style={{ marginTop: 8 }}>{t.footer.tagline}</p>
       <LanguageLinks />
       <LegalLinks />

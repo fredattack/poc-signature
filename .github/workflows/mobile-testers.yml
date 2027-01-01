@@ -6,7 +6,7 @@ name: Mobile, testers
 
 on:
   push:
-    branches: [selfie-signe]
+    branches: [master]
     paths:
       - 'apps/mobile/**'
       - 'packages/**'
@@ -35,7 +35,7 @@ jobs:
     name: Google Play, internal testing
     needs: quality
     # Turned on by hand once the accounts are ready
-    if: vars.PUBLISH_ANDROID == '1' && github.ref == 'refs/heads/selfie-signe'
+    if: vars.PUBLISH_ANDROID == '1' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     environment: stores-testers
@@ -75,7 +75,7 @@ jobs:
   ios:
     name: TestFlight
     needs: quality
-    if: vars.PUBLISH_IOS == '1' && github.ref == 'refs/heads/selfie-signe'
+    if: vars.PUBLISH_IOS == '1' && github.ref == 'refs/heads/master'
     runs-on: xcode-27
     timeout-minutes: 120
     environment: stores-testers

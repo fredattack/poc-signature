@@ -2,10 +2,16 @@
 
 | Moment | Ce qui se passe | Ton geste |
 |---|---|---|
-| Un changement de l'app arrive sur `selfie-signe` | Tests, compilation, puis envoi en test interne Google Play et sur TestFlight | Aucun |
+| Un changement de l'app arrive sur `master` | Tests, compilation, puis envoi en test interne Google Play et sur TestFlight | Aucun |
 | Tu veux sortir un build en public | Le build déjà essayé part en production Google Play, ou en examen chez Apple, qui le publie une fois accepté | Créer un tag, puis approuver |
 
 Les compilations tournent sur les machines de GitHub, gratuites pour un dépôt public. Elles ne consomment pas le quota de compilations d'Expo. Expo garde seulement les clés de signature et les numéros de build.
+
+## Travailler sur l'app
+
+1. Partir de `master` avec une branche courte.
+2. Ouvrir une PR vers `master` : les tests tournent.
+3. Fusionner : les testeurs reçoivent le build si l'app ou `packages/` a changé. Un changement de la landing seule n'envoie rien.
 
 ## Sortir un build en public
 
@@ -13,7 +19,7 @@ Le numéro du build est dans le résumé de la compilation, dans Google Play et 
 
 ```bash
 git fetch origin
-git tag android-15 origin/selfie-signe   # ou ios-15
+git tag android-15 origin/master   # ou ios-15
 git push origin android-15
 ```
 
@@ -29,7 +35,7 @@ Dans Settings, Environments, à créer **avant** les secrets :
 
 | Environnement | Protection |
 |---|---|
-| `stores-testers` | Deployment branches : `selfie-signe` seulement |
+| `stores-testers` | Deployment branches : `master` seulement |
 | `stores-public` | Required reviewers : toi. Deployment tags : `android-*` et `ios-*` seulement |
 
 Le dépôt est public : les secrets vont dans ces environnements, jamais dans un fichier.

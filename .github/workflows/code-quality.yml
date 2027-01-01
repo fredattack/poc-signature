@@ -4,7 +4,7 @@ on:
   push:
     branches: [master]
   pull_request:
-    branches: [master, selfie-signe]
+    branches: [master]
   workflow_call:
 
 jobs:
