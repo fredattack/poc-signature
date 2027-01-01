@@ -122,8 +122,6 @@ export interface Challenge {
   prize: Record<string, string> | null;
   rules: Record<string, string> | null;
   is_allowed: boolean;
-  /** Playing takes signIdol+, which this fan has not. */
-  needs_plus: boolean;
   state: 'playing' | 'checking' | 'won' | 'refused' | null;
   line: number[] | null;
   cells: { key: CellKey; post: Post | null }[];
@@ -204,6 +202,8 @@ export const fansApi = {
       >
     >
   ) => send<MyFan>('PATCH', '/profile', body),
+  /** The profile and the posts; the selfies stay on the wall. */
+  erase: () => run('DELETE', '/profile'),
   acceptRules: (version: number) => send<MyFan>('POST', '/rules', { version }),
   renewCode: () => send<MyFan>('POST', '/profile/invite-code'),
 

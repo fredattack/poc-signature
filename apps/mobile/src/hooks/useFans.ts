@@ -14,6 +14,7 @@ import {
 } from '@/services/cloud/fans';
 import { useAccountStore } from '@/store/account-store';
 import { useFansStore } from '@/store/fans-store';
+import { useHasFans } from './useHasFans';
 
 /** Others publish at any time: older than this, a page is read again. */
 const FRESH = 30 * 1000;
@@ -21,10 +22,10 @@ const FRESH = 30 * 1000;
 /** The answers of one account never show in another one. */
 const useKey = (path: string) => {
   const accountId = useAccountStore(({ account }) => account?.id);
-  const isOpen = useFansStore((state) => state.isOpen);
+  const isAllowed = useHasFans();
   return {
     key: ['fans', accountId, path],
-    isAllowed: isOpen && accountId !== undefined,
+    isAllowed,
   };
 };
 
@@ -54,6 +55,25 @@ export const useMe = () => {
     isPending,
     refetch,
   };
+};
+
+/**
+ * Whether there is a fan profile to erase. Read without signIdol+ too: a fan
+ * may always take back what they gave.
+ */
+export const useCanErase = (): boolean => {
+  const { key } = useKey('/profile');
+  const isOpen = useFansStore((state) => state.isOpen);
+  const hasAccount = useAccountStore(({ account }) => account !== null);
+  const { data } = useQuery({
+    queryKey: key,
+    queryFn: () => fansApi.me(),
+    enabled: isOpen && hasAccount,
+    staleTime: FRESH,
+    retry,
+  });
+  // Suspended, the selfies are withdrawn one by one
+  return data?.is_suspended === false;
 };
 
 /** A list of selfies, read page after page. */

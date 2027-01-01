@@ -17,8 +17,8 @@ import { t } from '@/i18n';
 import { type Start, useBackButton, useGoOn } from '@/lib/navigation';
 import { useFreeStore } from '@/store/free-store';
 
-/** The wall just got full, a fourth autograph, no more ads, or a challenge. */
-type Reason = 'full' | 'limit' | 'ads' | 'challenges';
+/** The wall just got full, a fourth autograph is wanted, or no more ads. */
+type Reason = 'full' | 'limit' | 'ads';
 
 export default function PlusScreen() {
   // A link must not open what is not for sale yet

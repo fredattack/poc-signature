@@ -172,10 +172,7 @@ export const fr = {
     leave: 'Quitter sans enregistrer',
   },
   plus: {
-    title: 'Retouche avec signIdol+',
-    text: 'Déplace la signature, change sa taille et sa couleur, recadre la photo. L’original reste intact.',
     soon: 'signIdol+ arrive bientôt.',
-    ok: 'D’accord',
   },
   code: {
     title: 'J’ai un code',
@@ -232,11 +229,7 @@ export const fr = {
     wall: 'Autant d’autographes que tu veux',
     retouch:
       'La retouche : déplace la signature, change sa taille et sa couleur',
-    challenges1: 'Joue au bingo',
-    challenges2: 'des stars',
-    challengesText:
-      'Avec signIdol+, remplis ta grille pendant l’événement et tente la ligne de trois.',
-    challenges: 'Les défis et le bingo des stars',
+    fans: 'Les fans : le fil, les groupes et les défis',
     noAds: 'Zéro publicité',
     take: 'Passer à signIdol+',
   },

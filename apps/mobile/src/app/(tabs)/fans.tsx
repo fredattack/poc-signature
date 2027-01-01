@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { fonts, palette } from '@signature/ui/theme';
 import { PillButton, RoundButton } from '@/components/design/Buttons';
 import { useBarSpace, useSideBar } from '@/components/design/FloatingBar';
@@ -16,17 +16,21 @@ import { Groups } from '@/components/fans/Groups';
 import { Loading, Message } from '@/components/fans/Message';
 import { PostGrid } from '@/components/fans/PostGrid';
 import { useFanPosts, useMe } from '@/hooks/useFans';
+import { useHasFans } from '@/hooks/useHasFans';
 import { useWish } from '@/hooks/useWish';
 import { t } from '@/i18n';
 import { useStart } from '@/lib/navigation';
 import type { MyFan } from '@/services/cloud/fans';
-import { useAccountStore } from '@/store/account-store';
 import { useFlash } from '@/store/flash-store';
 
 type Part = 'feed' | 'groups' | 'challenges';
 
 export default function FansScreen() {
   const side = useSideBar();
+  const hasFans = useHasFans();
+  if (!hasFans) {
+    return <Redirect href="/(tabs)" />;
+  }
   return (
     <Screen background={palette.eau} isWide side={side}>
       <Fans />
@@ -38,11 +42,10 @@ const Fans = () => {
   const { show, notice } = useNotice();
   useFlash(show);
   const [part, setPart] = useState<Part>('feed');
-  const hasAccount = useAccountStore(({ account }) => account !== null);
   const { me, hasNone, error, isPending, refetch } = useMe();
 
-  if (!hasAccount || hasNone) {
-    return <Entrance hasAccount={hasAccount} />;
+  if (hasNone) {
+    return <Entrance />;
   }
   if (!me || me.is_suspended) {
     return (
@@ -236,7 +239,7 @@ const Feed = ({
 };
 
 /** What the tab is for, before a name is chosen. */
-const Entrance = ({ hasAccount }: { hasAccount: boolean }) => {
+const Entrance = () => {
   const router = useRouter();
   return (
     <Page header={<Header />}>
@@ -244,21 +247,12 @@ const Entrance = ({ hasAccount }: { hasAccount: boolean }) => {
         title={`${t('fans.enter1')} ${t('fans.enter2')}`}
         action={
           <PillButton
-            title={t(hasAccount ? 'fans.enterStart' : 'account.register')}
-            onPress={() =>
-              hasAccount
-                ? router.push('/fans/join')
-                : router.push({
-                    pathname: '/account',
-                    params: { next: 'fans' },
-                  })
-            }
+            title={t('fans.enterStart')}
+            onPress={() => router.push('/fans/join')}
           />
         }
       >
-        {hasAccount
-          ? t('fans.enterText')
-          : `${t('fans.enterText')} ${t('fans.enterAccount')}`}
+        {t('fans.enterText')}
       </Message>
     </Page>
   );

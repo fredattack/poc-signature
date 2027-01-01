@@ -32,7 +32,7 @@ import { useBackButton, useGoTo } from '@/lib/navigation';
 import { pictureSize } from '@/lib/strokes';
 import type { Group, GroupLists } from '@/services/cloud/fans';
 import { ApiError } from '@/services/cloud/api';
-import { type Publish, usePublish } from '@/services/publishing';
+import { type Publish, sentText, usePublish } from '@/services/publishing';
 import { flash } from '@/store/flash-store';
 import { useFreeStore } from '@/store/free-store';
 import { useSignaturesStore } from '@/store/signatures-store';
@@ -181,12 +181,12 @@ const Signed = ({ signature }: { signature: Signature }) => {
     setIsPublishing(true);
     try {
       const groupId = joins ? event?.group.id : undefined;
-      const isPublished = await toFans(
+      const post = await toFans(
         useSignaturesStore.getState().getById(id) ?? signature,
         groupId ? [groupId] : []
       );
-      if (isPublished) {
-        await leave('fans', t('fans.sent'));
+      if (post) {
+        await leave('fans', sentText(post));
       } else {
         router.push({
           pathname: '/fans/join',

@@ -173,10 +173,7 @@ export const es: Dictionary = {
     leave: 'Salir sin guardar',
   },
   plus: {
-    title: 'Retoca con signIdol+',
-    text: 'Mueve la firma, cambia su tamaño y su color, recorta la foto. El original queda intacto.',
     soon: 'signIdol+ llega muy pronto.',
-    ok: 'De acuerdo',
   },
   code: {
     title: 'Tengo un código',
@@ -232,11 +229,7 @@ export const es: Dictionary = {
     adsText: 'Con signIdol+ solo estáis tú y tus ídolos.',
     wall: 'Todos los autógrafos que quieras',
     retouch: 'Los retoques: mueve la firma, cambia su tamaño y su color',
-    challenges1: 'Juega al bingo',
-    challenges2: 'de estrellas',
-    challengesText:
-      'Con signIdol+, llena tu cartón durante el evento e intenta la línea de tres.',
-    challenges: 'Los retos y el bingo de estrellas',
+    fans: 'Los fans: las novedades, los grupos y los retos',
     noAds: 'Cero publicidad',
     take: 'Pasar a signIdol+',
   },

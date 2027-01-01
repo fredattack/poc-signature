@@ -26,7 +26,6 @@ export const fans: FansTexts = {
   enter2: 'den Fans',
   enterText:
     'Entdecke die signierten Selfies anderer Fans und veröffentliche deine, wenn du magst.',
-  enterAccount: 'Du brauchst ein kostenloses Konto.',
   enterStart: 'Benutzernamen wählen',
   joinTitle: 'Dein Fanname',
   pseudo: 'Benutzername',
@@ -50,7 +49,7 @@ export const fans: FansTexts = {
   rule3: 'Keine gefälschten Autogramme, kein Konto im Namen anderer.',
   rule4: 'Niemals Adressen, Telefonnummern oder private Orte.',
   rule5:
-    'Ein Mensch prüft Bilder und Meldungen. Was nicht geht, wird entfernt, und das Konto kann gesperrt werden.',
+    'Ein Mensch liest die Meldungen. Was nicht geht, wird entfernt, und das Konto kann gesperrt werden.',
   rule6: 'Sagt eine Person auf dem Foto Nein, wird es sofort ausgeblendet.',
   rulesContact: 'Fragen? {email}',
   rulesAccept: 'Ich akzeptiere die Regeln',
@@ -68,6 +67,12 @@ export const fans: FansTexts = {
   withdrawText: 'Es bleibt an deiner Wand, aber die Fans sehen es nicht mehr.',
   withdrawKeep: 'Drin lassen',
   withdrawn: 'Die Fans sehen es nicht mehr.',
+  erase: 'Mein Fanprofil löschen',
+  eraseTitle: 'Die Fans verlassen?',
+  eraseText:
+    'Dein Fanname, deine veröffentlichten Selfies, deine Gruppen und deine Freunde werden gelöscht. Deine Wand bleibt, wie sie ist.',
+  eraseKeep: 'Behalten',
+  erased: 'Dein Fanprofil ist gelöscht.',
   report: 'Melden',
   block: '{name} blockieren',
   blockTitle: '{name} blockieren?',
@@ -142,7 +147,6 @@ export const fans: FansTexts = {
   official: 'Die Teilnahmebedingungen',
   officialAccept: 'Bedingungen akzeptieren und mitspielen',
   adults: 'Dieses Spiel mit Preis ist nur für Erwachsene.',
-  plusOnly: 'Zuschauen können alle. Zum Mitspielen brauchst du signIdol+.',
   stores: 'Apple und Google veranstalten und sponsern dieses Spiel nicht.',
   noChallenge: 'Gerade keine Challenge',
   noChallengeText: 'Die nächste kommt mit einem Event.',
@@ -158,7 +162,7 @@ export const fans: FansTexts = {
   pick: 'Wähle ein Selfie',
   pickEmpty: 'Veröffentliche zuerst ein Selfie in {name}.',
   clear: 'Feld leeren',
-  lineWait: 'Ein Feld zählt, sobald das Bild geprüft ist.',
+  lineWait: 'Ein Feld zählt, sobald die Fans das Bild sehen.',
   lineChecking: 'Reihe voll! Jemand prüft deine drei Selfies.',
   lineRefused:
     'Diese Reihe wurde nicht angenommen. Versuch ein anderes Selfie.',

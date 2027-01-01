@@ -19,8 +19,8 @@ import { t } from '@/i18n';
 import { isYounger, MIN_AGE, readBirthDate, toDay } from '@/lib/birth-date';
 import { useGoTo } from '@/lib/navigation';
 import { ApiError } from '@/services/cloud/api';
-import { fansApi, type MyFan } from '@/services/cloud/fans';
-import { usePublish } from '@/services/publishing';
+import { fansApi, type MyFan, type Post } from '@/services/cloud/fans';
+import { sentText, usePublish } from '@/services/publishing';
 import { flash } from '@/store/flash-store';
 import { useSignaturesStore } from '@/store/signatures-store';
 
@@ -194,11 +194,12 @@ const RulesForm = ({
   const accept = async () => {
     const signature =
       signatureId && useSignaturesStore.getState().getById(signatureId);
+    const sent: { post?: Post | null } = {};
     const isDone = await act(
       async () => {
         await fansApi.acceptRules(me.rules_version);
         if (signature) {
-          await publish?.(signature, groupId ? [groupId] : []);
+          sent.post = await publish?.(signature, groupId ? [groupId] : []);
         }
       },
       (problem) =>
@@ -209,8 +210,8 @@ const RulesForm = ({
             : errorText(problem)
     );
     if (isDone) {
-      if (signature) {
-        flash(t('fans.sent'));
+      if (sent.post) {
+        flash(sentText(sent.post));
       }
       goTo('fans');
     }

@@ -25,6 +25,7 @@ import { Wishes } from '@/components/fans/Wishes';
 import { t, tCount } from '@/i18n';
 import { daysLeft } from '@/lib/guest';
 import { useHasAd } from '@/lib/free-version';
+import { useIsGuest } from '@/hooks/useIsGuest';
 import { useStart } from '@/lib/navigation';
 import { pictureSize } from '@/lib/strokes';
 import { useFlash } from '@/store/flash-store';
@@ -107,6 +108,7 @@ const Header = ({
   isStacked?: boolean;
 }) => {
   const { top } = useStage();
+  const isGuest = useIsGuest();
   return (
     <View
       style={[styles.header, isStacked ? styles.stacked : { paddingTop: top }]}
@@ -122,12 +124,14 @@ const Header = ({
           { text: t('gallery.title2'), color: palette.jaune },
         ]}
       />
-      <PillButton
-        title={t('gallery.share')}
-        onPress={onShare}
-        variant="small"
-        icon="export"
-      />
+      {!isGuest && (
+        <PillButton
+          title={t('gallery.share')}
+          onPress={onShare}
+          variant="small"
+          icon="export"
+        />
+      )}
     </View>
   );
 };

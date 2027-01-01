@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, useFocusEffect } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
@@ -11,6 +11,9 @@ import { fileSystem } from '@/services/storage/file-system';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import { refreshConsent } from '@/services/ads/consent';
 import { useAdSwitchStore } from '@/store/ad-switch-store';
+import { useHasFans } from '@/hooks/useHasFans';
+import { useIsGuest } from '@/hooks/useIsGuest';
+import { useGoTo } from '@/lib/navigation';
 import { useFansStore } from '@/store/fans-store';
 import { useFreeStore } from '@/store/free-store';
 import { useLanguageStore } from '@/store/language-store';
@@ -39,7 +42,23 @@ const NO_SWIPE = [
   'ad-choice',
 ];
 
+/** What is done with an autograph: for an account only. */
+const ACCOUNT_PAGES = ['share', 'wallpaper-editor', 'wallpaper-ready'];
+
+/** A link to a page that is closed to this person, or that just closed. */
+const Closed = () => {
+  const goTo = useGoTo();
+  useFocusEffect(useCallback(() => goTo('home'), [goTo]));
+  return null;
+};
+
 function RootLayoutContent() {
+  const hasFans = useHasFans();
+  const isGuest = useIsGuest();
+  const isClosed = (name: string) =>
+    name.startsWith('fans/')
+      ? !hasFans
+      : isGuest && ACCOUNT_PAGES.includes(name);
   const language = useLanguageStore((state) => state.language);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -50,6 +69,9 @@ function RootLayoutContent() {
             {/* The texts are read while drawing: a new language draws all again */}
             <Stack
               key={language}
+              screenLayout={({ route, children }) =>
+                isClosed(route.name) ? <Closed /> : children
+              }
               screenOptions={{ headerShown: false, statusBarStyle: 'dark' }}
             >
               {/* No way back by a swipe: a stroke would trigger it on the
