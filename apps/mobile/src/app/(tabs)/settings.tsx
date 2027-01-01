@@ -16,9 +16,9 @@ import { text } from '@/components/design/text';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import {
   GUEST_KEEP_DAYS,
-  legalUrl,
   HAS_CODES,
   HAS_REAL_ADS,
+  legalUrl,
   SOCIAL_NAMES,
   SUPPORT_EMAIL,
 } from '@/constants/app';
