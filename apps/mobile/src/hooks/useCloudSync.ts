@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { SignatureStatus, SyncStatus } from '@signature/shared/types';
 import { useAccountStore } from '@/store/account-store';
+import { useFansStore } from '@/store/fans-store';
 import { useSignaturesStore } from '@/store/signatures-store';
 
 /** Long enough to let a name be typed. */
@@ -41,6 +42,8 @@ export const useCloudSync = () => {
       if (state === 'active') {
         void sync();
         void removeExpired();
+        // The fans may have opened while the app slept
+        void useFansStore.getState().load();
       }
     });
     const stopListening = useSignaturesStore.subscribe((state, previous) => {

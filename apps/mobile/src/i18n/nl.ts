@@ -194,6 +194,7 @@ export const nl: Dictionary = {
     until: 'Voor jou tot en met',
     after:
       'Daarna stopt het vanzelf: je betaalt niets. Je selfies blijven op je muur.',
+    where: 'Om te bewerken: open een selfie in je Galerij en kies ‘Bewerken’.',
     selfie: 'Selfie maken',
     toSettings: 'Terug naar instellingen',
     account: 'Eerst een account',

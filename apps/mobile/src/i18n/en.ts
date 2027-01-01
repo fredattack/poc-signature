@@ -194,6 +194,7 @@ export const en: Dictionary = {
     until: 'Yours until',
     after:
       'After that, it stops by itself: nothing to pay. Your selfies stay on your wall.',
+    where: 'To touch up, open a selfie in your Gallery, then “Touch up”.',
     selfie: 'Take a selfie',
     toSettings: 'Back to settings',
     account: 'An account first',

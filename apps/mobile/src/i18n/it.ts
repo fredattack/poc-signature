@@ -195,6 +195,7 @@ export const it: Dictionary = {
     until: 'Tuo fino al',
     after:
       'Poi si ferma da solo: niente da pagare. I tuoi selfie restano sul tuo muro.',
+    where: 'Per ritoccare, apri un selfie nella tua Galleria, poi «Ritocca».',
     selfie: 'Scatta un selfie',
     toSettings: 'Torna alle impostazioni',
     account: 'Prima un account',
