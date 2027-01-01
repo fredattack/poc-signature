@@ -2,7 +2,7 @@
 
 Laatst bijgewerkt: {{DATE}}
 
-Met signIdol neem je een selfie met je idool en laat je die met de vinger signeren. Je selfies zijn privé: we publiceren ze niet en we verkopen ze niet. De gratis versie toont advertenties, signIdol+ toont er geen.
+Met signIdol neem je een selfie met je idool en laat je die met de vinger signeren. Je selfies blijven privé zolang je ze niet zelf publiceert. We verkopen ze niet. De gratis versie toont advertenties, signIdol+ toont er geen.
 
 ## Wie is verantwoordelijk voor je gegevens
 
@@ -37,6 +37,30 @@ Je gesigneerde selfie blijft alleen op je telefoon. Hij wordt na 7 dagen gewist 
 - **Locatie:** alleen als je op de plaatsknop tikt.
 
 Je kunt elke toestemming weigeren of intrekken in de instellingen van je telefoon.
+
+## De tab Fans
+
+De tab Fans hoort bij signIdol+. Dit deel geldt zodra de tab in je app verschijnt. Tot dan ziet niemand anders dan jij je selfies in signIdol.
+
+Er wordt niets gepubliceerd zonder jou: bij elke gesigneerde selfie kies je of je die publiceert of voor jezelf houdt.
+
+- **Wat de fans zien:** de gesigneerde selfie, je gebruikersnaam, je stad als je die hebt ingevuld, je tekst, de naam van je idool, de stad van de selfie en de groepen. Nooit je e-mailadres of je exacte locatie.
+- **Wie het ziet:** de fans met signIdol+ en een profiel, behalve wie je blokkeert. Je kunt het ook beperken tot de fans die je hebt geaccepteerd. Je selfie verschijnt in de feed en in de groepen. Op je muur ziet een fan die je niet hebt geaccepteerd alleen je laatste gepubliceerde selfie.
+- **Wanneer hij verschijnt:** meteen. Niemand controleert hem vooraf. We bekijken de beelden die gemeld worden.
+- **Van gedachten veranderen:** je kunt een gepubliceerde selfie op elk moment weghalen. Hij blijft op je muur, alleen voor jou. Op de telefoon van een andere fan kan hij nog vijf minuten zichtbaar zijn, en een schermafbeelding kunnen we niet wissen.
+- **Als je signIdol+ stopt:** je gepubliceerde selfies worden verborgen voor andere fans. Ze komen terug als je weer signIdol+ neemt, behalve als je ze hebt weggehaald.
+- **Gevonden worden:** fans kunnen je zoeken met je gebruikersnaam op signIdol, of met de namen op Instagram, TikTok en Facebook die je zelf invult. We controleren die niet. In de instellingen kun je jezelf uit de zoekfunctie halen.
+
+**Als je jonger bent dan 18:** alleen de fans die je hebt geaccepteerd zien je gepubliceerde selfies, en de zoekfunctie vindt je niet. Wil je dat een vriend je vindt, geef dan je uitnodigingscode. Je kunt die veranderen wanneer je wilt.
+
+| Gegevens van de tab Fans | Waarom | Rechtsgrond | Hoelang |
+| --- | --- | --- | --- |
+| Gepubliceerde selfie, tekst, naam van je idool, stad en groepen | Hem aan andere fans tonen | Je toestemming | Tot je hem weghaalt, of je account verwijdert |
+| Gebruikersnaam op signIdol en profiel | Je voorstellen aan andere fans | Overeenkomst | Tot het account wordt verwijderd |
+| Stad en namen op Instagram, TikTok en Facebook, als je ze invult | Fans je laten vinden | Je toestemming | Tot je ze wist, of je account verwijdert |
+| Geboortedatum, één keer gevraagd en nooit getoond | Minderjarigen beschermen | Gerechtvaardigd belang: de bescherming van minderjarigen | Tot het account wordt verwijderd |
+| Geaccepteerde of geblokkeerde fans, groepen, bravo’s, idolen die je hoopt te ontmoeten en challenges | De tab laten werken | Overeenkomst | Tot je ze verwijdert, of je account |
+| Meldingen en genomen beslissingen | Weghalen wat er niet hoort en dat uitleggen | Gerechtvaardigd belang: de veiligheid van de fans | Eén jaar na de beslissing |
 
 ## Reclame
 
@@ -73,7 +97,7 @@ Ben je niet tevreden met ons antwoord, dan kun je een klacht indienen bij de [Ge
 
 ## Als jij op de foto staat
 
-Bewaart een fan een selfie met jou, of is die gepubliceerd, en ga je daar niet mee akkoord? Schrijf naar [info@hddev.be](mailto:info@hddev.be) met genoeg details om het beeld te herkennen. We bekijken elk verzoek en halen van onze servers wat weg moet. Voor een beeld dat al op een sociaal netwerk staat, moet je ook contact opnemen met dat netwerk.
+Bewaart een fan een selfie met jou, of is die gepubliceerd, en ga je daar niet mee akkoord? Je hebt geen account nodig: schrijf naar [info@hddev.be](mailto:info@hddev.be) met genoeg details om het beeld te herkennen. Staat het in de tab Fans, dan verbergen we het terwijl we je verzoek bekijken. We halen van onze servers wat weg moet en laten je weten wat we hebben beslist. Voor een beeld op een sociaal netwerk moet je ook contact opnemen met dat netwerk.
 
 ## Minimumleeftijd
 
@@ -81,4 +105,4 @@ signIdol is bedoeld voor mensen vanaf 13 jaar. Geldt in jouw land een hogere lee
 
 ## Beveiliging en wijzigingen
 
-Alle verkeer met onze server is versleuteld en je foto’s zijn alleen beschikbaar voor jouw account. Als deze pagina belangrijk verandert, laten we je dat weten in de app of per e-mail voordat de wijziging ingaat.
+Alle verkeer met onze server is versleuteld en je foto’s zijn alleen beschikbaar voor jouw account, behalve de selfies die je in de tab Fans publiceert. Als deze pagina belangrijk verandert, laten we je dat weten in de app of per e-mail voordat de wijziging ingaat.

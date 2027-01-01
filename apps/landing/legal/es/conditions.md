@@ -22,6 +22,8 @@ Pide siempre permiso a la persona antes de hacerle una foto y de que firme. Hace
 
 **Solo tú respondes de lo que publicas o compartes.** Al publicar un selfie o una firma, declaras que tienes el consentimiento de las personas afectadas.
 
+Antes de publicar en la pestaña Fans, pregúntate si el ídolo sabe que otros fans verán este selfie. Si cambia de idea, retíralo. La app te pide que aceptes las reglas antes de tu primera publicación.
+
 Si alguien se queja de una de tus publicaciones, te corresponde a ti responder. Si tu culpa nos causa un daño, podemos pedirte que lo repares, dentro de los límites de la ley.
 
 ## Lo que está prohibido
@@ -30,13 +32,29 @@ Si alguien se queja de una de tus publicaciones, te corresponde a ti responder. 
 - Vender una firma o usarla para engañar, o para firmar un documento
 - Acosar a una persona, o hacerle una foto contra su voluntad o en un lugar privado
 - Guardar imágenes ilegales, de odio o sexuales
+- Publicar un selfie sin el consentimiento del ídolo o de otra persona reconocible
+- Revelar la casa, el hotel u otro lugar privado de un ídolo
+- Hacerte pasar por otra persona
+- Insultar, amenazar o humillar a alguien en una frase, un nombre de usuario o un grupo
 - Atacar la app, saltarse sus límites o entrar en la cuenta de otra persona
 
 ## Tus imágenes siguen siendo tuyas
 
-No tenemos ningún derecho de propiedad sobre tus selfies. Solo nos autorizas a guardarlos, copiarlos y mostrarlos para que tu cuenta funcione. Esa autorización termina cuando los eliminas. No los usamos en nuestra publicidad sin preguntar, a ti y al ídolo.
+No tenemos ningún derecho de propiedad sobre tus selfies. Solo nos autorizas a guardarlos, copiarlos y mostrarlos para que tu cuenta funcione. Si publicas un selfie, también nos autorizas a mostrarlo a los demás fans en la pestaña Fans, gratis y para nada más. Estas autorizaciones terminan cuando retiras o eliminas el selfie. No los usamos en nuestra publicidad sin preguntar, a ti y al ídolo.
 
 El nombre signIdol, el logo, los dibujos y el código de la app son nuestros.
+
+## La pestaña Fans
+
+La pestaña Fans forma parte de signIdol+. Esta parte se aplica desde que la pestaña aparece en tu app.
+
+- **Lo que comprobamos:** no miramos cada imagen antes de que se publique. Una herramienta automática rechaza palabras ofensivas.
+- **Reportar:** un botón permite reportar un selfie, un fan o un grupo. Sin cuenta, escribe a [info@hddev.be](mailto:info@hddev.be).
+- **Ocultar:** una imagen reportada por tres fans, o por la persona fotografiada, se oculta hasta que decidamos.
+- **Bloquear:** un fan bloqueado deja de ver tus selfies y tú dejas de ver los suyos.
+- **Decidir:** una persona estudia los reportes. Podemos dejar el contenido, retirarlo o suspender el perfil.
+- **Reclamar:** te decimos en la app qué hemos decidido y por qué. Si no te parece bien, una persona lo revisa de nuevo.
+- **Concursos:** algunos eventos pueden ofrecer un premio. En ese caso debes tener al menos 18 años y aceptar las bases del concurso en la app. Apple y Google no organizan estos concursos ni son responsables de ellos.
 
 <!-- plus:start -->
 ## signIdol+
