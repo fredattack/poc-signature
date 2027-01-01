@@ -1,6 +1,6 @@
 name: Android, start check
 
-# Opens an APK in an emulator and keeps what Android says about it
+# Builds the app as the stores do, opens it in an emulator and walks through it
 on:
   push:
     branches: [claude/android-start-check]
@@ -9,44 +9,71 @@ permissions:
   contents: read
 
 jobs:
-  start:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_PUBLIC_API_URL: https://api.signature.hddev.be/api/v1
+      EXPO_PUBLIC_PLUS_CODE: '0'
+      EXPO_PUBLIC_SHOW_ALL: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+      - run: npx expo prebuild --platform android --no-install
+      - run: grep -n Minify android/gradle.properties
+      - run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -Dorg.gradle.jvmargs=-Xmx6g
+        working-directory: apps/mobile/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+
+  start:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        api: [30, 35]
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
       - name: Allow KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Download
-        run: curl -sfL -o app.apk "https://expo.dev/artifacts/eas/jpiFuAgQlKV5WT1butbg-E7lYECLwH6s7om2mGeRp9g.apk"
+          mkdir shots
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
           script: |
-            adb shell getprop ro.product.cpu.abilist
-            adb install -r app.apk
+            adb install -r app-release.apk
             adb logcat -c
-            adb shell monkey -p be.hddev.signidol -c android.intent.category.LAUNCHER 1
-            sleep 40
-            adb exec-out screencap -p > screen.png || true
-            adb shell pidof be.hddev.signidol || echo "APP CLOSED"
-            adb logcat -d > logcat.txt || true
-            adb logcat -d -b crash | head -150 || true
+            python3 .github/check/walk.py; code=$?; adb logcat -d > shots/logcat.txt; exit $code
       - if: always()
-        run: grep -nE "FATAL|AndroidRuntime|signidol.*(died|crash)|ReactNativeJS|SoLoader|UnsatisfiedLink|Fatal signal" logcat.txt | head -120
+        run: grep -nE "FATAL|E AndroidRuntime|Fatal signal|ReactNativeJS" shots/logcat.txt | head -80 || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: start-${{ matrix.api }}
-          path: |
-            screen.png
-            logcat.txt
+          name: shots-${{ matrix.api }}
+          path: shots
