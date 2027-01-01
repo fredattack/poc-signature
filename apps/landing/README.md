@@ -103,6 +103,7 @@ Le build statique est généré dans `dist/`.
 - `VITE_ROBOTS` : la page est en `noindex, nofollow` par défaut. Mettre `index, follow` au lancement.
 - `VITE_SITE_URL` : adresse publique du site, pour les liens entre langues. Par défaut, l'adresse de test.
 - `VITE_API_URL` : ouvre la liste d'attente. À laisser vide tant que la page de confidentialité n'existe pas.
+- `VITE_INVITATIONS_API_URL` : même adresse, pour la liste cachée des codes d'invitation (cinq appuis sur le logo du bas de page). Le mot de passe et les codes restent dans l'API (`INVITATIONS_PASSWORD`). Sans cette variable, le logo ne cache rien.
 
 ### Optimisations
 

@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_NAME: string;
   /** Address of the API, without /api/v1. The waitlist form needs it. */
   readonly VITE_API_URL?: string;
+  /** Same address, for the invitation codes. Apart, so that they do not open the waitlist. */
+  readonly VITE_INVITATIONS_API_URL?: string;
 }
 
 type LegalStrings = Record<
