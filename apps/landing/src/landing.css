@@ -716,6 +716,200 @@ h3 {
   vertical-align: top;
 }
 
+/* Behind five taps on the logo of the footer: the invitation codes */
+.lp-footer {
+  position: relative;
+}
+
+.lp-peek {
+  bottom: 100%;
+  height: 120px;
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  transition:
+    clip-path 180ms,
+    transform 180ms;
+  width: 120px;
+}
+
+.lp-secret-logo,
+.lp-invitations-link {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.lp-secret-logo {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.lp-invitations {
+  background: #faf7f3;
+  border: 0;
+  height: 100dvh;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  overscroll-behavior: contain;
+  padding: 0;
+  text-align: left;
+  width: 100vw;
+}
+
+.lp-invitations-link {
+  font-weight: 700;
+  min-height: 44px;
+  padding: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-invitations-door {
+  align-items: center;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+  min-height: 100%;
+  padding: 24px;
+}
+
+.lp-invitations-door form {
+  max-width: 342px;
+  padding: 22px;
+  width: 100%;
+}
+
+.lp-invitations-head {
+  color: #fff;
+  padding: 18px 20px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.lp-invitations-head > * {
+  margin-inline: auto;
+  max-width: 1120px;
+}
+
+.lp-invitations-head > div:first-child {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lp-invitations-head > p {
+  margin-block: 10px 14px;
+}
+
+.lp-invitations-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.lp-invitations-tab {
+  background: none;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 0 16px;
+}
+
+.lp-invitations-tab[aria-pressed='true'] {
+  background: #fff;
+  color: #2c2c2c;
+}
+
+.lp-invitations-tabs .lp-invitations-tab {
+  flex: 0 1 196px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.lp-invitations-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
+  list-style: none;
+  margin: 0 auto;
+  max-width: 1152px;
+  padding: 16px 16px 96px;
+}
+
+.lp-invitations-list li {
+  background: #fff;
+  padding: 14px;
+}
+
+.lp-invitations-list p {
+  align-items: baseline;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.lp-invitations-list p span {
+  color: #595959;
+  font-size: 14px;
+  min-width: 22px;
+}
+
+.lp-invitations-list strong {
+  font-size: 18px;
+  letter-spacing: 0.06em;
+}
+
+.lp-invitations-list li > div {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.lp-invitations-list .sa-press {
+  flex: 1 1 auto;
+  font-size: 16px !important;
+  padding: 0 12px !important;
+}
+
+.lp-invitations-toast {
+  bottom: 20px;
+  display: flex;
+  justify-content: center;
+  left: 0;
+  pointer-events: none;
+  position: fixed;
+  right: 0;
+}
+
+.lp-invitations-toast p {
+  align-items: center;
+  border-radius: 999px;
+  color: #fff;
+  display: flex;
+  font-weight: 700;
+  gap: 6px;
+  min-height: 52px;
+  padding: 4px 20px;
+  pointer-events: auto;
+}
+
+.lp-invitations-toast .lp-invitations-link {
+  color: #fcd34d;
+}
+
 @media (max-width: 700px) {
   .lp-legal {
     padding-top: 112px;
@@ -919,7 +1113,8 @@ h3 {
     display: none;
   }
 
-  .lp-buzzer-top {
+  .lp-buzzer-top,
+  .lp-peek {
     transition: none;
   }
 }
